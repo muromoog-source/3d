@@ -2,7 +2,7 @@
 window.startSchool=async function(T,UI){
 const {SCALE:S,H,poly,poly3,windows,extDoors,walls,rooms,diag,ext,exits,arrows}=PLAN;
 const X=p=>(p-510)*S, Z=p=>(p-420)*S, PX=x=>x/S+510, PY=z=>z/S+420, CL=3.4, DH=2.1;
-const lite=UI.lite,cl=!!UI.classic,mobile=lite||matchMedia('(pointer:coarse)').matches, FONT='"Golos Text",system-ui,sans-serif';
+const lite=UI.lite,cl=!!UI.classic,phone=matchMedia('(pointer:coarse)').matches,mobile=lite||phone, FONT='"Golos Text",system-ui,sans-serif';
 const C=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, pick=a=>a[Math.floor(rnd()*a.length)];
 
@@ -444,8 +444,8 @@ scene.traverse(o=>{const m=o.material;if(m&&m.isShaderMaterial){m.uniforms.lin=W
 const base={lamp:M.lamp.color.clone(),glow:M.glow.color.clone()};
 let mirS=null;const post=lite||cl?null:buildPost({T,R,scene,cam,U,lin:WX.lin,H,mir:on=>{const f=api.floor();if(on){mirS=G.map(g=>[g.main.visible,g.furn.visible,g.ceil.visible]);G.forEach((g,i)=>{if(i!=f){g.furn.visible=false;g.ceil.visible=false;if(i!=f+1)g.main.visible=false}})}else G.forEach((g,i)=>[g.main.visible,g.furn.visible,g.ceil.visible]=mirS[i])},hdr:on=>{M.lamp.color.copy(base.lamp).multiplyScalar(on?2.6:1);M.glow.color.copy(base.glow).multiplyScalar(on?1.25:1);led.mat.color.setScalar(on?1.35:1)}});
 // Чанарын шатлал: [түвшин, нягтрал]. Удаашрахад нэг шат бууж, тэр түвшнээ дараагийн удаад санана
-const LV=lite?[[0,1.5],[0,1.25],[0,1],[0,.9],[0,.8],[0,.75]]:cl?[[0,1.75],[0,1.4],[0,1.15],[0,1],[0,.85],[0,.75]]:mobile?[[0,1.5],[0,1.2],[0,1],[0,.8],[0,.65]]:[[2,1.5],[2,1.2],[2,1],[1,1],[1,.85],[0,1],[0,.8],[0,.65]],dpr=()=>lite?Math.max(1.25,Math.min(devicePixelRatio||1,1.5)):Math.min(devicePixelRatio||1,3);
-const lv0=UI.level?.()|0;let lv=Math.max(0,Math.min(LV.length-1,lv0%100)),tier=LV[lv][0],ultra=false;quality=Math.min(dpr(),LV[lv][1]);
+const LV=phone&&lite?[[0,1.75],[0,1.5],[0,1.3],[0,1.15]]:phone&&cl?[[0,2],[0,1.75],[0,1.5],[0,1.3],[0,1.15]]:lite?[[0,1.5],[0,1.25],[0,1],[0,.9],[0,.8],[0,.75]]:cl?[[0,1.75],[0,1.4],[0,1.15],[0,1],[0,.85],[0,.75]]:mobile?[[0,1.5],[0,1.2],[0,1],[0,.8],[0,.65]]:[[2,1.5],[2,1.2],[2,1],[1,1],[1,.85],[0,1],[0,.8],[0,.65]],dpr=()=>lite?Math.max(1.25,Math.min(devicePixelRatio||1,phone?1.75:1.5)):Math.min(devicePixelRatio||1,3);
+const auto=lite||cl,lv0=auto?0:UI.level?.()|0;let lv=Math.max(0,Math.min(LV.length-1,lv0%100)),tier=LV[lv][0],ultra=false;quality=Math.min(dpr(),LV[lv][1]);
 const setLevel=(n,save)=>{lv=n;quality=Math.min(dpr(),LV[n][1]);if(tier!=LV[n][0]){tier=LV[n][0];if(post){sized=null;post.set(0);resize();sized=onSize;post.set(tier)}}resize();if(save)UI.level?.(n)};const setTier=t=>{tier=t;post?.set(t)};
 const setUltra=v=>{if(!post)return false;ultra=v;quality=v?Math.min(2.5,Math.max(1.5,(devicePixelRatio||1)*1.25)):Math.min(dpr(),LV[lv][1]);tier=v?3:LV[lv][0];const q=Math.min(R.capabilities.maxTextureSize,v?8192:mobile?2048:4096);if(sun.shadow.mapSize.x!=q){sun.shadow.mapSize.set(q,q);sun.shadow.map?.dispose();sun.shadow.map=null;R.shadowMap.needsUpdate=true}post.set(tier);resize();draw();return true};
 const draw=()=>{if(post&&tier)post.render(mode=='walk'&&!!api.room(),api.floor()*H);else{if(lite||cl)liteFrame();R.render(scene,cam)}};
@@ -497,7 +497,9 @@ const api={
 function frameCam(dt){if(mode=='walk'){cam.position.set(P.x,P.y+eye+bob+Math.max(0,jy),P.z);cam.rotation.set(P.pitch,P.yaw,0)}else{if(mode=='intro')orb.a+=dt*.05;const ty=mode=='intro'?(innerWidth<innerHeight?-22:-13):maxF<3?maxF*H+1:orb.ty,k=innerWidth<innerHeight?1.95:1,d=orb.d*k;cam.position.set(orb.tx+Math.sin(orb.a)*Math.cos(orb.e)*d,ty+Math.sin(orb.e)*d,orb.tz+Math.cos(orb.a)*Math.cos(orb.e)*d);cam.lookAt(orb.tx,ty,orb.tz)}}
 let bad=0,bob=0,ph=0,last=0,slow=0,cnt=0,ui=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Цөөн хэдэн кадр гацсанд биш, тогтмол удаашралд л хариулна. Буулгаад нэмэр болоогүй бол дэлгэц өөрөө удаан гэж үзээд буцаана
-const ad={f:[],wait:0,from:null,ref:0,off:lv0>=100};function adapt(raw,t){if(ad.off||document.hidden)return;if(raw>400||raw<=0){ad.f.length=0;ad.wait=t+2500;return}if(!ad.wait)ad.wait=t+(lite||cl?1500:4000);if(t<ad.wait)return;ad.f.push(raw);if(ad.f.length<(lite||cl?36:90))return;const m=ad.f.sort((a,b)=>a-b)[lite||cl?18:45];ad.f.length=0;
+const ad={f:[],wait:0,good:0,cap:0,up:false,from:null,ref:0,off:lv0>=100};function adapt(raw,t){if(ad.off||document.hidden)return;if(raw>400||raw<=0){ad.f.length=0;ad.wait=t+2500;return}if(!ad.wait)ad.wait=t+(lite||cl?1500:4000);if(t<ad.wait)return;ad.f.push(raw);if(ad.f.length<(lite||cl?36:90))return;const m=ad.f.sort((a,b)=>a-b)[lite||cl?18:45];ad.f.length=0;
+ // Удаашвал нэг шат буулгаж, тогтвортой болмогц буцааж ахиулна. Утсан дээр секундэд 30 кадр хангалттай
+ if(auto){if(ad.cap&&t-ad.capT>120000)ad.cap=0;if(m>(phone?36:27)){ad.good=0;if(ad.up){ad.cap=lv+1;ad.capT=t;ad.up=false}if(lv<LV.length-1){setLevel(lv+1);ad.wait=t+800}else if(m>60)UI.slow?.();else ad.wait=t+3000}else if(m<(phone?24:20)&&lv>ad.cap){if(++ad.good>=5){ad.good=0;ad.up=true;setLevel(lv-1);ad.wait=t+1200}}else{ad.good=0;if(m<27)ad.up=false}return}
  if(m<25){ad.from=null;return}if(lv>=LV.length-1){ad.off=true;if(m>55)UI.slow?.();if(ad.from!=null&&m>ad.ref*.92){setLevel(ad.from);UI.level?.(ad.from+100)}return}if(ad.from==null){ad.from=lv;ad.ref=m}setLevel(Math.min(LV.length-1,lv+(m>40?2:1)),true);ad.wait=t+(lite?500:1500)}
 let stairT=0;function tick(t){if(api.stop)return;requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);const raw=t-last;last=t;if(!ultra&&mode!='intro')adapt(raw,t);
  if(mode=='walk'){let fx=(keys.KeyD||keys.ArrowRight&&!0?1:0)-(keys.KeyA?1:0),fz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);if(keys.ArrowRight&&!keys.KeyD)fx-=1;const tr=(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0);P.yaw+=tr*dt*2;fx+=joy.x;fz-=joy.y;let l=Math.hypot(fx,fz);if(l>1){fx/=l;fz/=l;l=1}
@@ -529,6 +531,6 @@ function onSize(){if(post&&tier)post.size()}sized=onSize;post?.set(tier);showFlo
  const vis=[],cul=[];scene.traverse(o=>{if(!o.visible){vis.push(o);o.visible=true}if(o.isMesh||o.isPoints||o.isLine){if(o.frustumCulled){cul.push(o);o.frustumCulled=false}for(const m of[].concat(o.material))for(const k of['map','envMap'])if(m[k]&&m[k].image&&!m[k].isRenderTargetTexture)try{R.initTexture(m[k])}catch{}}});
  const sv=[P.x,P.y,P.z];try{const t0=tier;if(post&&t0){post.set(0);draw();post.set(t0)}draw()}catch(e){console.warn(e)}[P.x,P.y,P.z]=sv;for(const o of vis)o.visible=false;for(const o of cul)o.frustumCulled=true;R.shadowMap.needsUpdate=true}
 if(lite||cl){// Эхлэхэд богино хэмжилт хийж тохирох түвшнээ сонгоно
- const g=R.getContext(),b=new Uint8Array(4),sync=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b),m0=mode,sv=[P.x,P.y,P.z,P.yaw];setLevel(cl?3:2);const n0=performance.now();mode='walk';for(let i=0;i<2;i++){cullN=0;frameCam(0);draw();sync()}const t=performance.now();for(let i=0;i<3;i++){draw();sync()}const ms=(performance.now()-t)/3;mode=m0;
- const n=cl?(ms<8?0:ms<13?1:ms<17?2:ms<24?3:ms<34?4:5):ms<4?0:ms<7?1:ms<15?2:ms<24?3:ms<36?4:5;setLevel(Math.max(n,Math.min(LV.length-1,lv0%100)));api.bench=ms;if(cl&&ms>45)api.tooSlow=true;cullN=0;frameCam(0)}
+ const g=R.getContext(),b=new Uint8Array(4),sync=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b),m0=mode,sv=[P.x,P.y,P.z,P.yaw];setLevel(2);const n0=performance.now();mode='walk';for(let i=0;i<2;i++){cullN=0;frameCam(0);draw();sync()}const t=performance.now();for(let i=0;i<3;i++){draw();sync()}const ms=(performance.now()-t)/3;mode=m0;
+ const n=cl?(ms<8?0:ms<13?1:ms<17?2:ms<24?3:ms<34?4:5):ms<4?0:ms<7?1:ms<15?2:ms<24?3:ms<36?4:5;setLevel(Math.min(LV.length-1,n));api.bench=ms;if(cl&&ms>45)api.tooSlow=true;cullN=0;frameCam(0)}
 draw();api.start=()=>requestAnimationFrame(tick);return api};

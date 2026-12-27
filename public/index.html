@@ -171,7 +171,7 @@ const store={get(k){try{return localStorage.getItem('school3d-'+k)}catch{return 
 let glMsg='';
 const softGPU=()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();return /swiftshader|llvmpipe|basic render|software/i.test(n)}catch{return true}};
 async function openGL(lite){const c=$('#c');c.addEventListener('webglcontextcreationerror',e=>{if(e.statusMessage)glMsg=e.statusMessage});
- const base={alpha:true,depth:true,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false,failIfMajorPerformanceCaveat:false},aa=!(touch&&devicePixelRatio>=2.5);
+ const base={alpha:true,depth:true,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false,failIfMajorPerformanceCaveat:false},aa=true;
  const tries=[{antialias:lite?aa&&!softGPU():aa,powerPreference:'high-performance'},{antialias:false,powerPreference:'default'},{antialias:false,powerPreference:'low-power'}];
  for(let i=0;i<3;i++){for(const [n,t] of tries.entries()){let g=null;try{g=c.getContext('webgl2',{...base,...t})}catch(e){glMsg=e.message}if(g&&!g.isContextLost())return{gl:g,weak:!lite&&(n>0||i>0)}}
   prog(20,'3D зураглалыг дахин эхлүүлж байна…');await new Promise(r=>setTimeout(r,500+i*700))}return null}
@@ -217,7 +217,7 @@ addEventListener('resize',()=>{if(app&&!$('#map').hidden)drawBig()});
 const inYard=p=>{const f=app.fence;let r=false;for(let i=0,j=f.length-1;i<f.length;j=i++)if((f[i][1]>p.z)!=(f[j][1]>p.z)&&p.x<(f[j][0]-f[i][0])*(p.z-f[i][1])/(f[j][1]-f[i][1])+f[i][0])r=!r;return r};
 (async()=>{try{prog(20,'3D хөдөлгүүрийг ачаалж байна…');const T=await import('./three/three.module.min.js');
  const crashed=store.get('run')=='1',q=crashed?'lite':store.get('q');if(crashed)store.set('q',null);store.set('hi',null);const lite=q=='lite'||!q&&softGPU(),hi=q=='hi';const o=await openGL(lite);if(!o){fail('gl');return}
- UI.gl=o.gl;UI.lite=lite;UI.classic=!lite&&!hi;document.documentElement.classList.toggle('hq',!lite);store.set('run','1');
+ UI.gl=o.gl;UI.lite=lite;UI.classic=!lite&&!hi;document.documentElement.classList.toggle('hq',!lite&&!touch);store.set('run','1');
  let gone=false;$('#c').addEventListener('webglcontextlost',e=>{e.preventDefault();if(gone)return;if(app)app.stop=true;store.set('run','1');store.set('ultra',null);document.exitPointerLock?.();fail('lost')});
  addEventListener('pagehide',()=>{gone=true;store.set('run',null);if(app)app.stop=true;o.gl.getExtension('WEBGL_lose_context')?.loseContext()});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  const setQ=v=>()=>{store.set('q',v);store.set('run',null);location.reload()};$('#bLite').textContent=UI.classic?'Хөнгөн горим':'Энгийн дүрслэл';$('#bLite').onclick=setQ(UI.classic?'lite':'std');$('#bHi').hidden=hi;$('#bHi').onclick=setQ('hi');$('#bSlow').onclick=setQ('lite');UI.slow=()=>{if(UI.classic)$('#bSlow').hidden=false};
