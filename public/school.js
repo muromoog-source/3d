@@ -534,15 +534,19 @@ const MU=(()=>{const VOL=.42;let g=null,an=null,bins8=null,buf=null,src=null,st=
 for(const n of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(n,()=>{if(mode!='walk')return;life.AU.init();MU.init()},true);
 document.addEventListener('visibilitychange',()=>MU.tick(false));
 api.music=MU.info;led.bars=MU.bars;
-let isWin=false;api.winter=()=>isWin;api.season=w=>{isWin=w;WX.snow.value=w?1:0;WX.wet.value=0;WX.rain.value=0;sun.position.set(...(w?[27,33,68]:[-32,42,66]));sky.material.uniforms.sd.value.copy(sun.position).normalize();for(const [k,v] of[['env|leaf',!w],['env|grass',!w],['env|twig',w]])if(meshes[k])meshes[k].visible=v;life.season(w);R.shadowMap.needsUpdate=true;UI.season?.(w)};// Шөнө: 15 минут тутмын сүүлийн 5 минут. Шөнө болоход тог тасарна, 1 давхрын товчлуураар асаана
-api.setClock=t=>{cOff=t-Date.now()};const PH=()=>{const m=NOW()/3e5,k=Math.floor(m)%3;return{night:k==2,from:(Math.floor(m)-(k==2?0:k))*3e5}};let pwS={v:1,t:0},nk=0,pk=1,fk=9,lastOn=true,force=null;
-api.power=()=>{const p=force??PH();return pwS.t>=p.from?!!pwS.v:!p.night};api.isNight=()=>(force??PH()).night;api.light=(v,t)=>{pwS={v:v?1:0,t:t??NOW()}};api.force=(n,on)=>{force=n==null?null:{night:n,from:0};if(on!=null)pwS={v:on?1:0,t:1};nk=n?1:0;pk=on?1:0};
-const dirV=new T.Vector3();api.dark=()=>nk;api.nightTick=dt=>{const n=api.isNight(),on=api.power();nk+=Math.max(-dt/7,Math.min(dt/7,(n?1:0)-nk));if(on!=lastOn){lastOn=on;fk=0;life.night?.clunk(on)}fk+=dt;pk+=Math.max(-dt*7,Math.min(dt*2.2,(on?1:0)-pk));
- const inn=mode=='walk'&&!!api.room(),dk=nk*(inn?1-pk:1);const u=NT.uNt.value;u.x=nk;u.y=pk;u.z+=((mode=='walk'?Math.max(0,dk*1.25-.25):0)-u.z)*Math.min(1,dt*3);u.w=on&&fk<1.1&&!still?1-.35*Math.max(0,Math.sin(fk*9))*(1-fk/1.1):1;cam.getWorldDirection(dirV);NT.uNd.value.lerp(dirV,Math.min(1,dt*14)).normalize();
+let isWin=false;api.winter=()=>isWin;const swap=w=>{sun.position.set(...(w?[27,33,68]:[-32,42,66]));sky.material.uniforms.sd.value.copy(sun.position).normalize();for(const [k,v] of[['env|leaf',!w],['env|grass',!w],['env|twig',w]])if(meshes[k])meshes[k].visible=v;R.shadowMap.needsUpdate=true};
+api.season=(w,soft)=>{isWin=w;life.season(w,soft);if(soft){sGo=w?1:0;sMid=false;return}sGo=null;WX.snow.value=w?1:0;WX.wet.value=0;WX.rain.value=0;swap(w);life.season(w);UI.season?.(w)};// 30 минутын эргэлт: 20 минут өдөр, 10 минут шөнө, 2 минутын турш аажмаар шилжинэ. Тог зөвхөн 1 давхрын товчоор асч унтарна
+api.setClock=t=>{cOff=t-Date.now();nk0=true};const PH=()=>{const m=NOW()/3e5,k=((Math.floor(m)%6)+6)%6+m%1;return{night:k>=4,u:(k>=4?k-4:k)*300}};let pwS={v:1,t:0},nk=0,nk0=true,pk=1,lastOn=true,force=null,sGo=null,sMid=false,wetGo=null;const DUSK=120,cl1=(v,m)=>Math.max(-m,Math.min(m,v));
+api.power=()=>!!pwS.v;api.isNight=()=>(force??PH()).night;api.light=(v,t)=>{pwS={v:v?1:0,t:t??NOW()}};api.force=(n,on)=>{force=n==null?null:{night:n,u:1e9};if(on!=null)pwS={v:on?1:0,t:1};nk=n?1:0;pk=on?1:0};
+const dirV=new T.Vector3();api.dark=()=>nk;api.nightTick=dt=>{const h=force??PH(),on=api.power(),q=Math.min(1,h.u/DUSK),e=q*q*(3-2*q),to=h.night?e:1-e;if(nk0){nk=to;nk0=false}else nk+=cl1(to-nk,dt/20);if(on!=lastOn){lastOn=on;life.night?.clunk(on)}pk+=cl1((on?1:0)-pk,dt/.9);life.calm(q<1||sGo!=null);
+ if(sGo!=null){const v=WX.snow.value+=cl1(sGo-WX.snow.value,dt/40);if(!sMid&&Math.abs(v-sGo)<=.5){sMid=true;swap(isWin)}if(v==sGo)sGo=null}else if(wetGo!=null){life.wet(wetGo);wetGo=null}
+ const inn=mode=='walk'&&!!api.room(),dk=nk*(inn?1-pk:1);const u=NT.uNt.value;u.x=nk;u.y=pk;u.z+=((mode=='walk'?Math.max(0,dk*1.25-.25):0)-u.z)*Math.min(1,dt*3);u.w=1;cam.getWorldDirection(dirV);NT.uNd.value.lerp(dirV,Math.min(1,dt*14)).normalize();
  scene.fog.color.lerp(NC,nk*.965);life.night?.tick(dt,nk,inn,on)};const NC=new T.Color('#070b18');
 // Цаг агаар 5 минут тутам: өвлийн цэлмэг, цас, зуны цэлмэг, аадар. Цагаар тооцох тул бүх хүнд ижил
-let cOff=0;const NOW=()=>Date.now()+cOff;const SKY=[[true,false],[true,true],[false,false],[false,true]];let slot=-1;api.sky=k=>{const [w,r]=SKY[k&3],go=()=>{if(w!=isWin)api.season(w);life.wet(r)};if(w!=isWin&&slot>=0)UI.fade(go);else go();slot=k&3};
-const clock=()=>{const k=Math.floor(NOW()/3e5)&3;if(k!=slot)api.sky(k)};api.season(true);if(!window.NOLOOP){clock();setInterval(clock,1000)}api.fence=envInfo.fence;
+let cOff=0;const NOW=()=>Date.now()+cOff;let slot=-1;
+// 5 минут тутам цэлмэг, хур тунадас ээлжилнэ. Өвөл, зун шөнө дундаа солигдоно
+api.sky=k=>{const w=k<5||k==11,soft=slot>=0;if(w!=isWin)api.season(w,soft);if(soft)wetGo=k%2==1;else life.wet(k%2==1);slot=k};
+const clock=()=>{const k=((Math.floor(NOW()/3e5)%12)+12)%12;if(k!=slot)api.sky(k)};api.season(true);if(!window.NOLOOP){clock();setInterval(clock,1000)}api.fence=envInfo.fence;
 function onSize(){if(post&&tier)post.size()}sized=onSize;post?.set(tier);showFloors(3);frameCam(0);
 {// Бүх зүйлийг нэг удаа урьдчилан зурж, явж байхад анх удаа ачаалагдаж гацахаас сэргийлнэ
  const vis=[],cul=[];scene.traverse(o=>{if(!o.visible){vis.push(o);o.visible=true}if(o.isMesh||o.isPoints||o.isLine){if(o.frustumCulled){cul.push(o);o.frustumCulled=false}for(const m of[].concat(o.material))for(const k of['map','envMap'])if(m[k]&&m[k].image&&!m[k].isRenderTargetTexture)try{R.initTexture(m[k])}catch{}}});

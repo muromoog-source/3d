@@ -41,7 +41,7 @@ button[aria-pressed=true]{background:var(--or);color:#fff}
  <li>Нээлттэй бусад 3D хуудас, тоглоомыг хаана.</li>
  <li>Болохгүй бол өөр хөтөч (Chrome, Edge, Firefox) эсвэл өөр төхөөрөмжөөр нээнэ.</li></ol>
  <button class="main" id="bRetry">Хөнгөн горимоор дахин нээх</button><p id="why"></p></div>
- <div class="go" hidden><button class="main" id="bWalk">Алхаж эхлэх</button><button id="bOver">Дээрээс харах</button><button id="bLite"></button><button id="bHi">Дүрс сайжруулах</button></div></div>
+ <div class="go" hidden><button class="main" id="bWalk">Алхаж эхлэх</button><button id="bOver">Дээрээс харах</button><button id="bLite"></button></div></div>
  <div><p class="help" id="help"></p><p class="help" style="opacity:.8;margin-top:6px">Эргэн тойрныг хиймэл дагуулын зураг, OpenStreetMap, OpenTopoMap-тай тулган дүрслэв.</p></div>
 </section>
 
@@ -57,7 +57,7 @@ button[aria-pressed=true]{background:var(--or);color:#fff}
 #floors button{padding:0 14px;white-space:nowrap}
 #hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#0f4a59e6;color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;pointer-events:none;text-align:center;max-width:min(520px,calc(calc(100*var(--vw)) - 32px))}
 #dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none}
-#sky{position:absolute;right:12px;top:168px;width:148px;display:flex;gap:6px}#sky{flex-wrap:wrap}#sky #tUl,#sky #bSlow{flex:1 0 100%}#sky button{flex:1;padding:0 4px;font-size:14px}
+#sky{position:absolute;right:12px;top:168px;width:148px;display:flex;gap:6px}#sky{flex-wrap:wrap}#sky #bSlow{flex:1 0 100%}#sky button{flex:1;padding:0 4px;font-size:14px}
 .over #sky{top:12px}
 #say{position:absolute;left:0;top:0;margin:0;background:#fff;border-radius:12px;border-bottom:4px solid var(--or);padding:8px 14px;max-width:min(280px,calc(70*var(--vw)));pointer-events:none;font-weight:700}
 #snd{position:absolute;left:50%;top:22%;transform:translateX(-50%);margin:0;background:var(--teal);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;pointer-events:none;text-align:center;width:max-content;max-width:calc(calc(100*var(--vw)) - 32px)}
@@ -113,7 +113,7 @@ html.rot #hud{--l:max(12px,env(safe-area-inset-top));--r:max(12px,env(safe-area-
  <div id="where" aria-live="polite"><b></b><span></span></div>
  <button id="mini" aria-label="Газрын зураг нээх"><canvas width="296" height="296"></canvas></button>
  <div id="dot"></div><p id="hint" style="margin:0"></p>
- <div id="sky"><button id="tSnd" aria-pressed="true">Дуу</button><button id="tUl" aria-pressed="false">Ультра дүрслэл</button><button id="bSlow" hidden>Удаан байна уу? Хөнгөн горим</button></div>
+ <div id="sky"><button id="tSnd" aria-pressed="true">Дуу</button><button id="bSlow" hidden>Удаан байна уу? Хөнгөн горим</button></div>
  <p id="snd" hidden>♪ Дууг сонсохын тулд дэлгэц дээр нэг дарна уу</p>
  <p id="gate" hidden>Хашааны хаалга түгжээтэй. Гадагш гарах боломжгүй.</p>
  <div id="floors" hidden></div>
@@ -218,19 +218,19 @@ $('#floors').replaceChildren(...[[3,'Бүтэн'],[2,'3-р'],[1,'2-р'],[0,'1-р
 $('#bWalk').onclick=()=>{if(root.contains('t')&&FS.ok()&&!FS.el())FS.on();app.walk();$('#c').focus()};$('#bOver').onclick=()=>app.over(3);
 $('#tView').onclick=()=>{app.mode()=='over'?app.walk():app.over(3)};$('#tEv').onclick=e=>{const v=!app.evacOn();app.evac(v);e.currentTarget.setAttribute('aria-pressed',v)};
 $('#tSnd').onclick=e=>{const v=!app.life.AU.on();app.life.AU.init();app.life.AU.set(v);e.currentTarget.setAttribute('aria-pressed',v)};
-$('#tUl').onclick=e=>{const v=!app.isUltra();if(app.setUltra(v)){e.currentTarget.setAttribute('aria-pressed',v);store.set('ultra',v?'1':null)}};
+
 $('#mini').onclick=()=>UI.toggleMap();$('#mClose').onclick=UI.closeMap;document.querySelectorAll('#map [data-f]').forEach(b=>b.onclick=()=>{mf=+b.dataset.f;drawBig()});
 $('#big').onclick=e=>{const c=$('#big'),s=c.clientWidth/850,px=e.offsetX/s+105,py=e.offsetY/s+130;const r=rooms[mf].find(r=>px>=r.x0&&px<=r.x1&&py>=r.y0&&py<=r.y1&&!(r.id=='201.в'&&px+py<1071));if(!r)return;if(r.id){UI.closeMap();app.go(r)}else if(app.goto(px,py,mf))UI.closeMap()};
 addEventListener('resize',()=>{if(app&&!$('#map').hidden)drawBig()});
 const inYard=p=>{const f=app.fence;let r=false;for(let i=0,j=f.length-1;i<f.length;j=i++)if((f[i][1]>p.z)!=(f[j][1]>p.z)&&p.x<(f[j][0]-f[i][0])*(p.z-f[i][1])/(f[j][1]-f[i][1])+f[i][0])r=!r;return r};
 (async()=>{try{prog(20,'3D хөдөлгүүрийг ачаалж байна…');const T=await import('./three/three.module.min.js');
- const crashed=store.get('run')=='1',q=crashed?'lite':store.get('q');if(crashed)store.set('q',null);store.set('hi',null);const lite=q=='lite'||!q&&softGPU(),hi=q=='hi';const o=await openGL(lite);if(!o){fail('gl');return}
+ if(store.get('q')=='hi'&&!window.NOLOOP)store.set('q',null);const crashed=store.get('run')=='1',q=crashed?'lite':store.get('q');if(crashed)store.set('q',null);store.set('hi',null);store.set('ultra',null);const lite=q=='lite'||!q&&softGPU(),hi=q=='hi';const o=await openGL(lite);if(!o){fail('gl');return}
  UI.gl=o.gl;UI.lite=lite;UI.classic=!lite&&!hi;document.documentElement.classList.toggle('hq',!lite&&!touch);store.set('run','1');
  let gone=false;$('#c').addEventListener('webglcontextlost',e=>{e.preventDefault();if(gone)return;if(app)app.stop=true;store.set('run','1');store.set('ultra',null);document.exitPointerLock?.();fail('lost')});
  addEventListener('pagehide',()=>{gone=true;store.set('run',null);if(app)app.stop=true;o.gl.getExtension('WEBGL_lose_context')?.loseContext()});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
- const setQ=v=>()=>{store.set('q',v);store.set('run',null);location.reload()};$('#bLite').textContent=UI.classic?'Хөнгөн горим':'Энгийн дүрслэл';$('#bLite').onclick=setQ(UI.classic?'lite':'std');$('#bHi').hidden=hi;$('#bHi').onclick=setQ('hi');$('#bSlow').onclick=setQ('lite');UI.slow=()=>{if(UI.classic)$('#bSlow').hidden=false};
+ const setQ=v=>()=>{store.set('q',v);store.set('run',null);location.reload()};$('#bLite').textContent=UI.classic?'Хөнгөн горим':'Энгийн дүрслэл';$('#bLite').onclick=setQ(UI.classic?'lite':'std');$('#bSlow').onclick=setQ('lite');UI.slow=()=>{if(UI.classic)$('#bSlow').hidden=false};
  prog(60,'Барилгыг угсарч байна…');await new Promise(r=>setTimeout(r,60));
- app=window.app=await startSchool(T,UI);if(app.tooSlow&&UI.classic&&store.get('q')!='std'){store.set('q','lite');store.set('run',null);prog(70,'Энэ төхөөрөмжид тохируулж байна…');location.reload();return}prog(100,'Гурван давхар, танхим бүр, спорт заал, шат, хашаа. Үүдээр ороод өөрөө алхаж үзээрэй.');$('#bar').hidden=true;$('.go').hidden=false;if(!hi)$('#tUl').hidden=true;else if(store.get('ultra')=='1'&&!crashed){app.setUltra(true);$('#tUl').setAttribute('aria-pressed',true)}
+ app=window.app=await startSchool(T,UI);if(app.tooSlow&&UI.classic&&store.get('q')!='std'){store.set('q','lite');store.set('run',null);prog(70,'Энэ төхөөрөмжид тохируулж байна…');location.reload();return}prog(100,'Гурван давхар, танхим бүр, спорт заал, шат, хашаа. Үүдээр ороод өөрөө алхаж үзээрэй.');$('#bar').hidden=true;$('.go').hidden=false;
  const hot=window.claude?.hot;hot?.snapshot(()=>({p:{...app.pos},m:app.mode()}));if(hot?.ready)hot.ready(d=>{if(d?.p&&d.m=='walk'&&inYard(d.p)){Object.assign(app.pos,d.p);app.walk()}});for(const f of[0,1,2])mini(f);if(!window.NOLOOP)app.start();window.BALL=startBall(T,app,$,UI);startNet(T,app,$).then(n=>window.NET=n).catch(e=>console.error(e));window.LIGHT=startLight(T,app,$);setTimeout(()=>store.set('run',null),15000)}
  catch(e){console.error(e);glMsg=e.message;fail(app||UI.gl?'other':/webgl/i.test(e.message)?'gl':'other')}})();
 }
