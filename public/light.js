@@ -1,6 +1,6 @@
-/* 1 давхрын тогны самбар: асаах, унтраах. Тог зөвхөн эндээс асч унтарна. */
+/* 104 тоотын тогны самбар: асаах, унтраах. Тог зөвхөн эндээс асч унтарна. */
 window.startLight=(T,app,$)=>{const {X,Z,scene}=app,g=new T.Group(),lam=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e||'#000'}),bx=(w,h,d,m,x,y,z,p=g)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);p.add(q);return q};
-g.position.set(X(691.4),0,Z(623.3));g.rotation.y=Math.PI;scene.add(g);
+g.position.set(X(853.9),0,Z(424));g.rotation.y=Math.PI/2;scene.add(g);
 const cv=document.createElement('canvas');cv.width=192;cv.height=256;{const c=cv.getContext('2d');c.fillStyle='#c3c9cc';c.fillRect(0,0,192,256);c.strokeStyle='#868d91';c.lineWidth=5;c.strokeRect(8,8,176,240);c.fillStyle='#f5c518';c.beginPath();c.moveTo(96,20);c.lineTo(136,88);c.lineTo(56,88);c.closePath();c.fill();c.strokeStyle='#1b1b1b';c.lineWidth=5;c.lineJoin='round';c.stroke();c.fillStyle='#1b1b1b';c.beginPath();c.moveTo(100,38);c.lineTo(84,64);c.lineTo(95,64);c.lineTo(90,82);c.lineTo(108,56);c.lineTo(97,56);c.closePath();c.fill();c.font='800 44px "Golos Text",sans-serif';c.textAlign='center';c.fillText('ТОГ',96,236)}
 const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;bx(.42,.56,.1,lam('#aab1b5'),0,1.45,.05);const fc=new T.Mesh(new T.PlaneGeometry(.4,.54),new T.MeshLambertMaterial({map:tx}));fc.position.set(0,1.45,.102);g.add(fc);bx(.05,.9,.05,lam('#8b9296'),0,2.18,.03);
 const lv=new T.Group();lv.position.set(0,1.42,.12);g.add(lv);bx(.05,.17,.045,lam('#c8201c','#3a0503'),0,.085,.02,lv);bx(.13,.05,.03,lam('#3a3f43'),0,1.42,.115);
@@ -14,5 +14,5 @@ let lastT=-9e9,near=false,ph=null,k=0,w=0;const flip=()=>{const t=performance.no
 b.addEventListener('pointerdown',e=>{e.preventDefault();flip()});b.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();flip()}});addEventListener('keydown',e=>{if(e.code=='KeyL'&&!e.repeat&&!e.target.closest?.('input,dialog'))flip()});
 const tick=t=>{const on=app.power(),nt=app.isNight(),wk=app.mode()=='walk';w+=((on?1:0)-w)*.2;lv.rotation.x=-.75+1.5*(1-w)+(w<.5?0:0);led.material.color.set(on?'#35e06a':'#ff3b2a');ha.material.color.set(on?'#2bd160':'#ff3b2a');ha.scale.setScalar(on?.18:.34+.08*Math.sin(t/260));ha.material.opacity=on?.5:.95;
  if(k++%6==0){near=wk&&app.pos.y<1&&Math.hypot(app.pos.x-g.position.x,app.pos.z-g.position.z)<2.4;b.hidden=!near;if(near)b.textContent=(on?'Тог унтраах':'Тог асаах')+(app.phone?'':' (L)');
-  if(wk){const hint='Тог унтарсан байна. 1 давхрын «ТОГ» самбараас асаагаарай.';if(ph==null){ph=nt;if(!on)say(hint)}else if(nt!=ph){ph=nt;say(nt?'Орой болж байна…'+(on?'':' '+hint):'Үүр цайж байна.')}}}};
+  if(wk){const hint='Тог унтарсан байна. 104 тоотын «ТОГ» самбараас асаагаарай.';if(ph==null){ph=nt;if(!on)say(hint)}else if(nt!=ph){ph=nt;say(nt?'Орой болж байна…'+(on?'':' '+hint):'Үүр цайж байна.')}}}};
 const loop=t=>{requestAnimationFrame(loop);tick(t)};requestAnimationFrame(loop);return{flip,tick,pos:g.position,got(v,t,who){const was=app.power();app.light(v,t);if(app.power()!=was)say(app.power()?'Хэн нэгэн тог асаалаа!':'Хэн нэгэн тог унтраалаа…',3500)}}};

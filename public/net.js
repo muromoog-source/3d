@@ -23,9 +23,9 @@ function robot(n,name){const k=n%COL.length,o=new T.Group(),b=new T.Group(),h=ne
  return{o,b,h,A,l,sh,n,hi,k}}
 const place=p=>{const f=Math.max(0,Math.min(2,Math.floor((p.t[1]+.6)/3.6))),x=app.PX(p.t[0]),y=app.PY(p.t[2]),r=app.rooms[f].find(r=>x>=r.x0-1&&x<=r.x1+1&&y>=r.y0-1&&y<=r.y1+1);if(r)return(r.id&&/^\d/.test(r.id)?r.id+' ':'')+r.name+', '+(f+1)+'-р давхар';return p.t[1]<1&&(y>700||x<125||x>890||y<130)?'сургуулийн хашаа':(f+1)+'-р давхар'};
 const names=new Map(),retag=p=>{const l=tag(names.get(p.id)||'Зочин '+p.r.n,COL[p.r.k]);l.position.copy(p.r.l.position);p.r.b.remove(p.r.l);p.r.l.material.map.dispose();p.r.l.material.dispose();p.r.b.add(p.r.l=l)};
-const drop=id=>{const p=peers.get(id);if(!p)return;scene.remove(p.r.o);p.r.l.material.map.dispose();p.r.l.material.dispose();peers.delete(id);count()};
-/* ---------- Өгөгдөл: "x,y,z,yaw,pitch,суусан,дугаар" ---------- */
-const parse=v=>{if(typeof v!='string'||v.length>48)return null;const a=v.split(',').map(Number);return a.length==7&&a.every(Number.isFinite)&&Math.abs(a[0])<200&&Math.abs(a[2])<200&&a[1]>-2&&a[1]<20?a:null};
+const drop=id=>{const p=peers.get(id);if(!p)return;scene.remove(p.r.o);p.end?.();p.r.l.material.map.dispose();p.r.l.material.dispose();peers.delete(id);count()};
+/* ---------- Өгөгдөл: "x,y,z,yaw,pitch,үйлдэл,дугаар" ---------- */
+const parse=v=>{if(typeof v!='string'||v.length>48)return null;const a=v.split(',').map(Number);return a.length==7&&a.every(Number.isFinite)&&Math.abs(a[0])<200&&Math.abs(a[2])<200&&a[1]>-2&&a[1]<20&&a[5]>=0&&a[5]<4096?(a.h=a[5]>>1&31,a.f=a[5]>>6,a[5]&=1,a):null};
 const near=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const h={peer(id,v){const a=parse(v);if(!a)return;let p=peers.get(id);const n=Math.abs(a[6]|0)%1000;if(p&&p.r.n!=n){drop(id);p=null}if(!p){if(peers.size>=60)return;p={id,r:robot(n,names.get(id)),hiT:-9e9,x:a[0],y:a[1],z:a[2],yaw:a[3],pit:a[4],c:a[5],ph:Math.random()*6,sp:0};peers.set(id,p);count()}p.t=a;if(Math.hypot(a[0]-p.x,a[2]-p.z)>6||Math.abs(a[1]-p.y)>2.5){p.x=a[0];p.y=a[1];p.z=a[2]}},
  name(id,t){t=String(t||'').slice(0,14);t?names.set(id,t):names.delete(id);const p=peers.get(id);if(p)retag(p)},
@@ -67,13 +67,20 @@ const HAND='<svg viewBox="0 0 24 24"><path d="M7.2 11.5V5.4a1.3 1.3 0 0 1 2.6 0V
 const el=document.createElement('div');el.id='peers';el.hidden=true;el.setAttribute('role','status');document.querySelector('#where').after(el);
 let shown='';function count(){const t=fail||(net?up?peers.size?`Хамт алхаж буй: ${peers.size+1}`:solo?'':'Одоо ганцаараа байна':'Дахин холбогдож байна…':'');if(t!=shown){el.textContent=shown=t;el.hidden=!t}}
 /* ---------- Кадр бүр ---------- */
+// Ундаа барих, уух, гар угаах, суултуур дээр суух үйлдлийг бусдад харуулна
+const acts=()=>{const d=window.DRINK?.code()||[0,0];return 2*d[0]+64*(window.TOILET?.code()||window.WASH?.code()||d[1])};
+function doing(p,a,dt,t,d){const D=window.DRINK,W=window.WASH,O=window.TOILET,A=p.r.A,h=a.h||0,f=a.f||0;
+ if(h!=p.h0){p.h0=h;if(p.item){A[1].remove(p.item);p.item=null}if(h&&h<22&&D){p.item=D.make((h-1)/7|0,(h-1)%7);p.item.position.set(0,-.38,.05);A[1].add(p.item)}}
+ if(f!=p.f0){p.end?.();p.end=null;p.f0=f;p.ft=0;p.fn=null;if(f>=2&&f<=7&&W){const j=W.jet(),q=W.taps[f-2];if(d<9)W.sound(.1);p.fn=(k,t)=>j(q,Math.min(1,p.ft*4),t,k);p.end=()=>j(null,0,0,0)}else if(f>=10&&f<40&&D){const g=D.ghost(f-10);p.fn=k=>g(k,d>8);p.end=g.end}else if(f==8&&O){let n=0;p.fn=()=>{if(d>7)return;if(n==0&&p.ft>.9){n=1;O.toot(.75,118,.1)}if(n==1&&p.ft>3){n=2;O.plop()}}}}
+ p.ft+=dt;p.fn?.(dt,t);const e=Math.min(1,dt*9),sip=f==1,wash=f>=2&&f<=7;p.ax=(p.ax||0)+((h?sip?-2.35:-1.15:wash?-1.05+Math.sin(t/90)*.08:0)-(p.ax||0))*e;p.aw=(p.aw||0)+((h||wash?1:0)-(p.aw||0))*e;p.bw=(p.bw||0)+((wash?1:0)-(p.bw||0))*e;if(t-p.hiT<3200&&!sip)return;
+ if(p.aw>.01){A[1].rotation.x+=(p.ax-A[1].rotation.x)*p.aw;A[1].rotation.z+=((wash?-.18:sip?-.42:.08)-A[1].rotation.z)*p.aw}if(p.bw>.01){A[0].rotation.x+=(p.ax-A[0].rotation.x)*p.bw;A[0].rotation.z+=(.18-A[0].rotation.z)*p.bw}if(p.item)p.item.rotation.x=sip?1.35:-p.ax}
 let pt=performance.now();function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-pt)/1000);pt=t;const P=app.pos,walk=app.mode()=='walk';el.classList.toggle('off',!walk);
  if(walk&&!net&&!joining&&!fail)join();
- if(net&&walk&&t-lastT>250){const s=[P.x.toFixed(2),P.y.toFixed(2),P.z.toFixed(2),Math.atan2(Math.sin(P.yaw),Math.cos(P.yaw)).toFixed(2),Math.max(-2,Math.min(2,P.pitch)).toFixed(1),app.crouched?.()?1:0].join();if(s!=lastS){lastS=s;lastT=t;net.send(s)}}
+ if(net&&walk&&t-lastT>250){const s=[P.x.toFixed(2),P.y.toFixed(2),P.z.toFixed(2),Math.atan2(Math.sin(P.yaw),Math.cos(P.yaw)).toFixed(2),Math.max(-2,Math.min(2,P.pitch)).toFixed(1),(app.crouched?.()?1:0)+acts()].join();if(s!=lastS){lastS=s;lastT=t;net.send(s)}}
  const k=1-Math.exp(-dt*7),cp=app.cam.position;for(const p of peers.values()){const a=p.t,ox=p.x,oz=p.z;p.x+=(a[0]-p.x)*k;p.y+=(a[1]-p.y)*k;p.z+=(a[2]-p.z)*k;p.yaw+=(near(p.yaw,a[3])-p.yaw)*k;p.pit+=(a[4]-p.pit)*k;p.c+=(a[5]-p.c)*k;
   const v=dt?Math.hypot(p.x-ox,p.z-oz)/dt:0;p.sp+=(Math.min(6,v)-p.sp)*Math.min(1,dt*6);p.ph+=dt*(1.8+p.sp*1.6);const r=p.r,d=Math.hypot(p.x-cp.x,p.y+1-cp.y,p.z-cp.z);
   r.o.visible=!walk||d<90;if(!r.o.visible)continue;r.o.position.set(p.x,p.y,p.z);r.o.rotation.y=p.yaw+Math.PI;const w=Math.min(1,p.sp/3);r.b.position.y=.06+Math.sin(p.ph)*.028-p.c*.3;r.b.rotation.x=w*.1;r.h.rotation.x=-p.pit*.6;
-  r.A.forEach((q,i)=>{const s=i?1:-1,wv=i&&t-p.hiT<3200;if(wv){const e=Math.min(1,dt*14),c2=p.hiK==2;q.rotation.x+=((c2?-2.05+Math.sin(t/140)*.55:0)-q.rotation.x)*e;q.rotation.z+=((c2?.25:2.55+Math.sin(t/110)*.38)-q.rotation.z)*e;return}q.rotation.x=Math.sin(p.ph*1.5+(i?0:Math.PI))*w*.6;q.rotation.z+=(s*(.3+Math.sin(p.ph)*.05)-q.rotation.z)*Math.min(1,dt*9)});r.hi.visible=walk&&t-p.hiT<3200&&d<40;r.hi.scale.set(.8*Math.max(1,d/6),.32*Math.max(1,d/6),1);r.hi.position.y=1.72+.28*Math.max(1,d/7);r.l.visible=walk&&d<28;const z=Math.max(1,d/7);r.l.scale.set(.72*z,.18*z,1);r.l.position.y=1.52+.1*z}}
+  r.A.forEach((q,i)=>{const s=i?1:-1,wv=i&&t-p.hiT<3200;if(wv){const e=Math.min(1,dt*14),c2=p.hiK==2;q.rotation.x+=((c2?-2.05+Math.sin(t/140)*.55:0)-q.rotation.x)*e;q.rotation.z+=((c2?.25:2.55+Math.sin(t/110)*.38)-q.rotation.z)*e;return}q.rotation.x=Math.sin(p.ph*1.5+(i?0:Math.PI))*w*.6;q.rotation.z+=(s*(.3+Math.sin(p.ph)*.05)-q.rotation.z)*Math.min(1,dt*9)});doing(p,a,dt,t,d);r.hi.visible=walk&&t-p.hiT<3200&&d<40;r.hi.scale.set(.8*Math.max(1,d/6),.32*Math.max(1,d/6),1);r.hi.position.y=1.72+.28*Math.max(1,d/7);r.l.visible=walk&&d<28;const z=Math.max(1,d/7);r.l.scale.set(.72*z,.18*z,1);r.l.position.y=1.52+.1*z}}
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{clearTimeout(hid);if(document.hidden)hid=setTimeout(()=>net?.pause(),60000);else net?.resume()});
 addEventListener('pagehide',()=>net?.leave());

@@ -314,7 +314,7 @@ function desk(L,x,z,c){L.b(x,z,1.1,.48,.7,.74,BIRCH);L.b(x,z-.2,1.0,.02,.4,.7,BI
 function shelf(L,x,z,w,h=1.9,books=true,wood=C('#a87646')){const d=.32;L.b(x,z,w,.02,0,h,wood);for(const s of[-1,1])L.b(x+s*(w/2-.015),z,.03,d,0,h,wood);const n=Math.round(h/.38);for(let i=0;i<=n;i++){const y=i*(h-.03)/n;L.b(x,z,w,d,y,y+.03,wood);
   if(books&&i<n)for(const s of[-1,1]){let u=-w/2+.05;while(u<w/2-.12){const t=.05+rnd()*.12;if(rnd()<.9)L.b(x+u+t/2,z+s*.08,t-.008,.13,y+.03,y+.2+rnd()*.12,pick([C('#a33b32'),C('#2c5d8f'),C('#d9a93b'),C('#3e7d57'),C('#e6dfcf'),C('#6a4a86'),C('#c46a34')]));u+=t}}}L.c(x,z,w,d,1.8)}
 function cupboard(L,x,z,w=1,c=C('#c79a62')){L.b(x,z,w,.45,0,1.95,c);L.b(x,z-.23,.012,.015,.1,1.85,C('#6e4d2a'));for(const s of[-1,1])L.b(x+s*.06,z-.24,.02,.03,.95,1.1,MET);L.c(x,z,w,.45,1.8)}
-const MON=[];function tdesk(L,x,z,pc,s=1){L.b(x,z,1.4,.65,.72,.76,C('#a9703f'));L.b(x,z-s*.28,1.3,.03,.2,.72,C('#9a6536'));for(const i of[-1,1])L.b(x+i*.66,z,.04,.6,0,.72,C('#9a6536'));chair(L,x,z+s*.6,C('#3a3f44'),s);if(pc){L.b(x+.2,z,.52,.03,.86,1.18,C('#17191b'));L.b(x+.2,z,.06,.06,.76,.88,MET);L.b(x+.2,z+s*.2,.42,.14,.76,.78,C('#26292b'))}L.c(x,z,1.4,.65)}
+const MON=[],BOWLS=[];function tdesk(L,x,z,pc,s=1){L.b(x,z,1.4,.65,.72,.76,C('#a9703f'));L.b(x,z-s*.28,1.3,.03,.2,.72,C('#9a6536'));for(const i of[-1,1])L.b(x+i*.66,z,.04,.6,0,.72,C('#9a6536'));chair(L,x,z+s*.6,C('#3a3f44'),s);if(pc){L.b(x+.2,z,.52,.03,.86,1.18,C('#17191b'));L.b(x+.2,z,.06,.06,.76,.88,MET);L.b(x+.2,z+s*.2,.42,.14,.76,.78,C('#26292b'))}L.c(x,z,1.4,.65)}
 const SIDE={N:0,E:1,S:2,W:3};let bi=0;
 const BN=9,BUV=(fn,i,n)=>{i=fn(i,n);return[0,1-(i+1)/BN,1,1-(i+1)/BN,1,1-i/BN,0,1-i/BN]};
 const fns={
@@ -336,7 +336,7 @@ const fns={
  psych(){},
  guard(r,L,W,Dp){tdesk(L,-W/2+1,.2,true);MON.push(L.w(-W/2+1.2,.2),L.w(-W/2+1.2,.219))},
 wc(r,L,W,Dp){const f=r.f,y=f*H,B=bin(f,'furn'),c=C('#fbfbfa'),PN=C(r.id=='Эмэгтэй'?'#d9c3d6':'#b9cbd8'),
-  bowl=(px,py)=>{const x=X(px),z=Z(py);B.box(x-.18,y,z-.12,x+.18,y+.4,z+.34,c);B.box(x-.2,y+.4,z-.14,x+.2,y+.43,z+.36,C('#e3e6e6'));B.box(x-.2,y+.4,z-.3,x+.2,y+.8,z-.14,c);solid(x-.2,z-.3,x+.2,z+.34,y,y+1)},
+  bowl=(px,py)=>{const x=X(px),z=Z(py);BOWLS.push({x,y,z});B.box(x-.18,y,z-.12,x+.18,y+.4,z+.34,c);B.box(x-.2,y+.4,z-.14,x+.2,y+.43,z+.36,C('#e3e6e6'));B.box(x-.2,y+.4,z-.3,x+.2,y+.8,z-.14,c);solid(x-.2,z-.3,x+.2,z+.34,y,y+1)},
   wall=(x0,z0,x1,z1,h0=.14,so=true)=>{B.box(x0,y+h0,z0,x1,y+1.95,z1,PN);if(so)solid(x0,z0,x1,z1,y,y+1.95)},
   // Бүхээг: хажуу хаалт, урд хаалт, дотогш онгорхой хаалга
   stall=(p0,p1,last)=>{const a=X(p0),b=X(p1),z0=Z(509.6),z1=Z(527.5),m=(a+b)/2;if(last)wall(b-.03,z0,b,z1);wall(a,z1-.03,m-.33,z1);wall(m+.33,z1-.03,b,z1);wall(m-.33,z1-.66,m-.3,z1-.03,.14,false);B.box(m-.29,y+1,z1-.6,m-.27,y+1.04,z1-.5,MET);for(const q of[a+.02,m-.35,m+.33,b-.04])B.box(q,y,z1-.03,q+.02,y+.14,z1,MET);bowl((p0+p1)/2,516.5);B.box(b-.13,y+.7,z0+.55,b-.03,y+.82,z0+.67,c)},
@@ -484,7 +484,7 @@ const RAD=.27;function push(x,z,y){for(let it=0;it<3;it++){const l=grid.get(Math
 function step(dx,dz){const L=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(L/.12));for(let i=0;i<n;i++){const ox=P.x,oz=P.z;let [x,z]=push(P.x+dx/n,P.z+dz/n,P.y),g=ground(x,z,P.y);
   if(g.block){[x,z]=push(ox+dx/n,oz,P.y);g=ground(x,z,P.y);if(g.block){[x,z]=push(ox,oz+dz/n,P.y);g=ground(x,z,P.y)}if(g.block)return}
   P.x=x;P.z=z;P.y=g.h>P.y?P.y+Math.min(g.h-P.y,.09):Math.max(g.h,P.y-.12)}}
-const keys={},joy={x:0,y:0};let jy=0,vy=0,crouch=false,eye=1.62,held=false;const jump=()=>{if(jy<=0&&mode=='walk'){vy=4.6;jy=.001}};
+const keys={},joy={x:0,y:0};let jy=0,vy=0,crouch=false,eye=1.62,held=false;const jump=()=>{if(jy<=0&&mode=='walk'&&!api.sit){vy=4.6;jy=.001}};
 addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea'))return;keys[e.code]=true;if(mode=='walk'&&/^(Arrow|Space)/.test(e.code))e.preventDefault();if(e.code=='Space'){held=true;jump()}if((e.code=='KeyC'||e.code=='ControlLeft')&&!e.repeat&&mode=='walk')UI.crouch?.(crouch=!crouch);if(e.code=='KeyM'&&mode!='intro')UI.toggleMap();if(e.code=='Escape')UI.closeMap()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code=='Space')held=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const cvs=UI.canvas,ptr=new Map();let jid=null,pinch=0;
@@ -510,7 +510,7 @@ const api={
   const d=r.id=='201.в'?ok.find(d=>Math.abs(d.dx)>.1&&Math.abs(d.dx)<.9):ok[0];let x=cx,z=cz;if(d){let n=[-d.dz,d.dx];if((cx-d.x)*n[0]+(cz-d.z)*n[1]<0)n=[d.dz,-d.dx];x=d.x+n[0]*.75;z=d.z+n[1]*.75}
   P.y=r.f*H;[P.x,P.z]=push(x,z,P.y);P.yaw=Math.atan2(-(cx-P.x),-(cz-P.z));P.pitch=-.05;if(mode!='walk')api.walk()},
  goto(px,py,f){const x=X(px),z=Z(py);P.y=f*H;const g=ground(x,z,P.y);if(g.block||Math.abs(g.h-f*H)>.6)return false;[P.x,P.z]=push(x,z,P.y);if(mode!='walk')api.walk();return true},
- joy,crouched:()=>crouch,jump(h){held=!!h;if(h)jump()},crouch(v){return crouch=v??!crouch},touchDevice:mobile,phone,step,ground,push,X,Z,PX,PY,tris,R,scene,cam,sync(){cullN=0},render(){frameCam(0);draw()},led,setTier,setUltra,isUltra:()=>ultra};
+ joy,crouched:()=>crouch||!!api.sit,jump(h){held=!!h;if(h)jump()},crouch(v){return crouch=v??!crouch},touchDevice:mobile,phone,step,ground,push,X,Z,PX,PY,tris,R,scene,cam,sync(){cullN=0},render(){frameCam(0);draw()},led,setTier,setUltra,isUltra:()=>ultra};
 function frameCam(dt){if(mode=='walk'){cam.position.set(P.x,P.y+eye+bob+(api.hop||0)+Math.max(0,jy),P.z);cam.rotation.set(P.pitch,P.yaw,0)}else{if(mode=='intro')orb.a+=dt*.05;const ty=mode=='intro'?(innerWidth<innerHeight?-22:-13):maxF<3?maxF*H+1:orb.ty,k=innerWidth<innerHeight?1.95:1,d=orb.d*k;cam.position.set(orb.tx+Math.sin(orb.a)*Math.cos(orb.e)*d,ty+Math.sin(orb.e)*d,orb.tz+Math.cos(orb.a)*Math.cos(orb.e)*d);cam.lookAt(orb.tx,ty,orb.tz)}}
 let bad=0,bob=0,ph=0,last=0,slow=0,cnt=0,ui=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Цөөн хэдэн кадр гацсанд биш, тогтмол удаашралд л хариулна. Буулгаад нэмэр болоогүй бол дэлгэц өөрөө удаан гэж үзээд буцаана
@@ -520,7 +520,7 @@ const ad={f:[],wait:0,good:0,cap:0,up:false,from:null,ref:0,off:lv0>=100};functi
  if(m<25){ad.from=null;return}if(lv>=LV.length-1){ad.off=true;if(m>55)UI.slow?.();if(ad.from!=null&&m>ad.ref*.92){setLevel(ad.from);UI.level?.(ad.from+100)}return}if(ad.from==null){ad.from=lv;ad.ref=m}setLevel(Math.min(LV.length-1,lv+(m>40?2:1)),true);ad.wait=t+(lite?500:1500)}
 let stairT=0;function tick(t){if(api.stop)return;requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);const raw=t-last;last=t;if(!ultra&&mode!='intro')adapt(raw,t);
  if(mode=='walk'){let fx=(keys.KeyD||keys.ArrowRight&&!0?1:0)-(keys.KeyA?1:0),fz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);if(keys.ArrowRight&&!keys.KeyD)fx-=1;const tr=(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0);P.yaw+=tr*dt*2;fx+=joy.x;fz-=joy.y;let l=Math.hypot(fx,fz);if(l>1){fx/=l;fz/=l;l=1}
-  const run=keys.ShiftLeft||keys.ShiftRight||UI.run(),v=(crouch?1.35:run?6.2:3.1)*dt;if(jy>0){vy-=13*dt;jy+=vy*dt;if(jy<=0){jy=0;vy=0;life.step(ph+=3.2,!!api.room());if(held)jump()}}eye+=((crouch?1.12:1.62)-eye)*Math.min(1,dt*12);const s=Math.sin(P.yaw),c=Math.cos(P.yaw);step((fx*c-fz*s)*v,(-fx*s-fz*c)*v);if(l>.05){ph+=dt*(run?13:8.5);life.step(ph,!!api.room());if(!still)bob=Math.sin(ph)*.022}else bob*=.85;
+  const run=keys.ShiftLeft||keys.ShiftRight||UI.run(),v=(crouch?1.35:run?6.2:3.1)*dt;if(jy>0){vy-=13*dt;jy+=vy*dt;if(jy<=0){jy=0;vy=0;life.step(ph+=3.2,!!api.room());if(held)jump()}}eye+=((api.sit?1.14:crouch?1.12:1.62)-eye)*Math.min(1,dt*12);const s=Math.sin(P.yaw),c=Math.cos(P.yaw);if(!api.sit)step((fx*c-fz*s)*v,(-fx*s-fz*c)*v);if(l>.05&&!api.sit){ph+=dt*(run?13:8.5);life.step(ph,!!api.room());if(!still)bob=Math.sin(ph)*.022}else bob*=.85;
   for(const d of doors){const e=Math.hypot(d.x-P.x,d.z-P.z),near=Math.abs(P.y-d.y)<1.2&&e<(d.o>.02?2:1.75);if(near&&d.o<.02&&!d.fix){const b=Math.atan2(-d.dz,d.dx);d.sgn=((-Math.sin(b))*(P.x-d.x)+(-Math.cos(b))*(P.z-d.z))<0?1:-1}const o=Math.max(0,Math.min(1,d.o+(near?dt*3.2:-dt*1.6)));if(o!=d.o){d.o=o;d.dirty=true}}setLeaves(false);
   const f=api.floor(),inn=api.room(),mainStair=inn&&/шат|танхим$|хэсэг$/.test(inn.name)&&!inn.id;if(mainStair||!inn)stairT=t+1500;G.forEach((g,i)=>g.furn.visible=!inn||i==f||t<stairT&&Math.abs(i-f)<2)}
  if(evOn&&!still)evac.forEach(m=>m.material.opacity=.65+.35*Math.sin(t/260));
@@ -528,7 +528,7 @@ let stairT=0;function tick(t){if(api.stop)return;requestAnimationFrame(tick);con
  api.pre?.(t);frameCam(dt);sky.position.copy(cam.position);{const px=PX(P.x),py=PY(P.z);led.tick(dt,mode=='walk'&&Math.abs(P.y-H)<1.5&&px>640&&px<860&&py>140&&py<330)}draw();
  if(++ui%(lite?10:6)==0){UI.tick(api);const rm=mode=='walk'&&api.room();MU.tick(!!rm&&rm.id=='201')}}
 const gx=X(755);const life=buildLife({T,C,Bin,W:WX,scene,R,sun,hemi,sky,fog:scene.fog,env:envInfo,sills,envSky,carMat:M.car,inside:()=>api.room(),X,Z,H,solid,P,cam,mobile,lite,UI,FONT,still,mats:[M.glassOut,M.car,M.hall,M.class,M.wc,M.gym].map(m=>(m.userData.e=m.envMapIntensity,m)),
- roofH(x,z){const px=PX(x),py=PY(z);if(px>=709&&px<=844&&py>698&&py<=760)return 3;if(inP(poly3.map(q=>q),px,py)||inP(poly3,px+4,py)||inP(poly3,px-4,py)||inP(poly3,px,py+4)||inP(poly3,px,py-4))return 3*H;if(px>128&&px<330&&py>227&&py<580)return 2*H;return 0}});api.life=life;Object.assign(api,{nt:NT.uNt,skyM:sky,chunks,G,lite,mon:MON.length?MON:null});
+ roofH(x,z){const px=PX(x),py=PY(z);if(px>=709&&px<=844&&py>698&&py<=760)return 3;if(inP(poly3.map(q=>q),px,py)||inP(poly3,px+4,py)||inP(poly3,px-4,py)||inP(poly3,px,py+4)||inP(poly3,px,py-4))return 3*H;if(px>128&&px<330&&py>227&&py<580)return 2*H;return 0}});api.life=life;Object.assign(api,{nt:NT.uNt,skyM:sky,chunks,G,lite,bowls:BOWLS,mon:MON.length?MON:null});
 // Урлаг заалын дуу: заалд ороход аажмаар эгшиглэж, гарахад намдана. Хөтөч дууг зөвхөн дэлгэц дээр дарсны дараа зөвшөөрдөг тул даралт бүрд идэвхжүүлнэ.
 const MU=(()=>{const VOL=.42;let g=null,an=null,bins8=null,buf=null,src=null,st=0,want=false,off=0,t0=0,retry=0,err='';const ctx=()=>life.AU.ctx();
  const load=async()=>{if(st||performance.now()<retry)return;st=1;try{const r=await fetch('music.mp3');if(!r.ok)throw Error('HTTP '+r.status);const d=await r.arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let c=ctx()[0];try{c=new O(2,1,mobile?22050:32000)}catch{}buf=await new Promise((ok,no)=>{const p=c.decodeAudioData(d,ok,no);p?.catch?.(no)});st=2}catch(e){err=String(e?.message||e);console.warn('music',err);st=0;retry=performance.now()+6000}};

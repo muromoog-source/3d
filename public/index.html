@@ -151,6 +151,7 @@ html.rot #hud{--l:max(12px,env(safe-area-inset-top));--r:max(12px,env(safe-area-
 <script src="cctv.js"></script>
 <script src="drink.js"></script>
 <script src="wash.js"></script>
+<script src="toilet.js"></script>
 <script src="school.js"></script>
 <script>
 {
@@ -234,7 +235,7 @@ const inYard=p=>{const f=app.fence;let r=false;for(let i=0,j=f.length-1;i<f.leng
  const setQ=v=>()=>{store.set('q',v);store.set('run',null);location.reload()};$('#bLite').textContent=UI.classic?'Хөнгөн горим':'Энгийн дүрслэл';$('#bLite').onclick=setQ(UI.classic?'lite':'std');$('#bSlow').onclick=setQ('lite');UI.slow=()=>{if(UI.classic)$('#bSlow').hidden=false};
  prog(60,'Барилгыг угсарч байна…');await new Promise(r=>setTimeout(r,60));
  app=window.app=await startSchool(T,UI);if(app.tooSlow&&UI.classic&&store.get('q')!='std'){store.set('q','lite');store.set('run',null);prog(70,'Энэ төхөөрөмжид тохируулж байна…');location.reload();return}prog(100,'Гурван давхар, танхим бүр, спорт заал, шат, хашаа. Үүдээр ороод өөрөө алхаж үзээрэй.');$('#bar').hidden=true;$('.go').hidden=false;
- const hot=window.claude?.hot;hot?.snapshot(()=>({p:{...app.pos},m:app.mode()}));if(hot?.ready)hot.ready(d=>{if(d?.p&&d.m=='walk'&&inYard(d.p)){Object.assign(app.pos,d.p);app.walk()}});for(const f of[0,1,2])mini(f);if(!window.NOLOOP)app.start();window.BALL=startBall(T,app,$,UI);startNet(T,app,$).then(n=>window.NET=n).catch(e=>console.error(e));window.LIGHT=startLight(T,app,$);try{window.WASH=startWash(T,app,$)}catch(e){console.error(e)}try{window.DRINK=startDrink(T,app,$,UI)}catch(e){console.error(e)}try{window.CCTV=startCctv(T,app,$)}catch(e){console.error(e)}setTimeout(()=>store.set('run',null),15000)}
+ const hot=window.claude?.hot;hot?.snapshot(()=>({p:{...app.pos},m:app.mode()}));if(hot?.ready)hot.ready(d=>{if(d?.p&&d.m=='walk'&&inYard(d.p)){Object.assign(app.pos,d.p);app.walk()}});for(const f of[0,1,2])mini(f);if(!window.NOLOOP)app.start();window.BALL=startBall(T,app,$,UI);startNet(T,app,$).then(n=>window.NET=n).catch(e=>console.error(e));window.LIGHT=startLight(T,app,$);try{window.TOILET=startToilet(T,app,$)}catch(e){console.error(e)}try{window.WASH=startWash(T,app,$)}catch(e){console.error(e)}try{window.DRINK=startDrink(T,app,$,UI)}catch(e){console.error(e)}try{window.CCTV=startCctv(T,app,$)}catch(e){console.error(e)}setTimeout(()=>store.set('run',null),15000)}
  catch(e){console.error(e);glMsg=e.message;fail(app||UI.gl?'other':/webgl/i.test(e.message)?'gl':'other')}})();
 }
 </script>
