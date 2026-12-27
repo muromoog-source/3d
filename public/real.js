@@ -1,0 +1,332 @@
+// Зургаас тулгасан дотор засал: үүдний хонгил, Монгол уламжлалын хэсэг, Байгалийн ухааны хэсэг, 201 заал, үүдний саравч.
+window.buildReal=function({mat,T,C,S,H,CL,X,Z,PX,PY,bin,loc,SIDE,seg,solid,surf,stamp,aoF,cv,tex,FONT,M,rnd,pick,MET,DARK,WHITE,doors,TH,mobile,lite}){
+const OR=C('#f0a062'),TE=C('#83bcae'),TE3=C('#86b8ac'),WOOD=C('#b98350'),MAR=C('#6b1230'),GOLD=C('#b08a35'),LB=C('#6f9fd0'),FRN=C('#d9c48a');
+const quad=(b,L,x,z,w,h0,h1,uv,col=[1,1,1])=>{const p=L.w(x-w/2,z),q=L.w(x+w/2,z);b.quad([p[0],L.y+h0,p[1]],[q[0],L.y+h0,q[1]],[q[0],L.y+h1,q[1]],[p[0],L.y+h1,p[1]],col,uv)};
+const UV=(a)=>[a[0],a[1],a[2],a[1],a[2],a[3],a[0],a[3]];
+// Ханан дээрх цэг: +z нь ханаас гадагш
+const at=(f,s,px,py)=>loc(f,X(px),Z(py),SIDE[s]);
+const pic=(f,L,k,x,w,h0,h1,fr)=>{quad(bin(f,'atlas'),L,x,.03,w,h0,h1,UV(ATLAS[k]));if(fr){for(const s of[-1,1]){L.b(x+s*w/2,.02,.05,.05,h0-.03,h1+.03,fr)}L.b(x,.02,w,.05,h0-.05,h0,fr);L.b(x,.02,w,.05,h1,h1+.05,fr)}};
+// Зөөлөн бөмбөлөг
+const ball=(B,x,y,z,r,c,n=9,m=6)=>{const P=(i,j)=>{const a=i/n*6.2832,b=j/m*Math.PI;return[x+Math.cos(a)*Math.sin(b)*r,y+Math.cos(b)*r,z+Math.sin(a)*Math.sin(b)*r]};for(let i=0;i<n;i++)for(let j=0;j<m;j++)j==m-1?B.quad(P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1),c):B.quad(P(i+1,j+1),P(i,j+1),P(i,j),P(i+1,j),c)};
+const extr=(f,L,x,w,pr,c)=>{const B=bin(f,'soft'),P=(u,q)=>{const p=L.w(u,q[0]);return[p[0],L.y+q[1],p[1]]},a=x-w/2+.012,b=x+w/2-.012;for(let i=0;i<pr.length-1;i++)B.quad(P(b,pr[i]),P(a,pr[i]),P(a,pr[i+1]),P(b,pr[i+1]),c);const o=[.35,.2];for(let i=0;i<pr.length-1;i++){B.quad(P(a,o),P(a,pr[i+1]),P(a,pr[i]),P(a,pr[i]),c);B.quad(P(b,o),P(b,pr[i]),P(b,pr[i+1]),P(b,pr[i+1]),c)}};
+const SOF=[[0,.02],[0,.84],[.07,.88],[.16,.84],[.24,.62],[.31,.47],[.4,.43],[.68,.42],[.75,.36],[.73,.02]];
+const sofa=(f,L,x,w,c)=>{extr(f,L,x,w,SOF,c);L.c(x,.37,w,.74)};
+const SY=C('#c99a1e'),SG=C('#3f5530'),SD=C('#2c3a30'),SGT=C('#2f6b5a');
+// Даавуу: долгионтой хөшиг
+const drape=(f,ax,at0,a,b,y0,y1,c,o={})=>{const B=bin(f,'soft'),L=Math.abs(b-a),n=Math.ceil(L/(lite?.075:.045)),am=o.amp??.045,fr=o.fr??38,g=(i,h)=>{const u=a+(b-a)*i/n,t=(i/n),d=Math.sin(u*fr)*am*(1-(h?.0:0))+Math.sin(u*fr*.37+1)*am*.5;return ax=='x'?[u,h?(typeof y1=='function'?y1(t):y1):(typeof y0=='function'?y0(t):y0),at0+d]:[at0+d,h?y1:(typeof y0=='function'?y0(t):y0),u]};
+ for(let i=0;i<n;i++){const p=g(i,0),q=g(i+1,0),r=g(i+1,1),s=g(i,1),k=c.map(v=>v*(.82+.3*(.5+.5*Math.sin((a+(b-a)*i/n)*fr))));B.quad(p,q,r,s,k);B.quad(q,p,s,r,k)}};
+
+/* ---------- Зурагт бичвэрүүд ---------- */
+const tx={},put=(k,x,y,w,h)=>{tx[k]=[x/2048,1-(y+h)/1536,(x+w)/2048,1-y/1536];return[x,y,w,h]};
+M.txt=mat('flat',{alphaTest:.5,map:tex(cv(2048,1536,g=>{const F=(w,s)=>g.font=`${w} ${s}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';
+ {const [x,y,w,h]=put('vision',0,0,2048,220);g.fillStyle='#f3f1ec';g.fillRect(x,y,w,h);g.fillStyle='#1d2f6b';F(800,58);g.fillText('АЛСЫН ХАРАА',1024,42);g.fillStyle='#7a1f22';F(700,44);g.fillText('БИД СУРАГЧ БҮРЭЭ ҮНЭ ЦЭНЭЭ МЭДЭРЧ, АВЬЯАС БОЛОМЖОО БҮРЭН',1024,102);g.fillText('ДАЙЧИЛДАГ, ИРЭЭДҮЙ ЭЭ ИТГЭЛТЭЙ, ӨНДӨР ЁС СУРТАХУУНТАЙ',1024,148);g.fillText('ИРГЭН БОЛГОН ТӨЛӨВШҮҮЛНЭ.',1024,194)}
+ {const [x,y,w,h]=put('mission',0,220,1024,130);g.fillStyle='#f3f1ec';g.fillRect(x,y,w,h);g.fillStyle='#1c5a3a';F(800,64);g.fillText('ЭРХЭМ ЗОРИЛГО',512,y+66)}
+ {const [x,y,w,h]=put('edu',1024,220,640,130);g.fillStyle='#f4f2ec';g.fillRect(x,y,w,h);g.fillStyle='#8c1f3a';F(800,44);g.fillText('Education is knowledge',x+320,y+38);g.fillText('Knowledge is power',x+320,y+94)}
+ {const [x,y,w,h]=put('mural',0,350,1400,560);let q=g.createLinearGradient(0,y,0,y+330);q.addColorStop(0,'#2f56a8');q.addColorStop(.6,'#7fa3dc');q.addColorStop(1,'#d8e6f4');g.fillStyle=q;g.fillRect(x,y,w,h);for(let i=0;i<14;i++){g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(rnd()*1400,y+60+rnd()*150,60+rnd()*110,8+rnd()*18,0,0,7);g.fill()}
+  for(const [b,c1,c2,a] of[[360,'#7d94bd','#eef4fb',170],[395,'#56709f','#ffffff',140]]){for(let i=-1;i<11;i++){const px=i*150+rnd()*60,ph=a*(.6+rnd()*.6),W=130+rnd()*60;g.fillStyle=c1;g.beginPath();g.moveTo(px-W,y+b);g.lineTo(px,y+b-ph);g.lineTo(px+W,y+b);g.fill();g.fillStyle=c2;g.beginPath();g.moveTo(px,y+b-ph);g.lineTo(px-W*.45,y+b-ph*.55);g.lineTo(px-W*.2,y+b-ph*.62);g.lineTo(px-W*.05,y+b-ph*.4);g.lineTo(px+W*.15,y+b-ph*.6);g.lineTo(px+W*.42,y+b-ph*.52);g.fill()}}
+  q=g.createLinearGradient(0,y+370,0,y+h);q.addColorStop(0,'#4f8a45');q.addColorStop(1,'#2f6a2c');g.fillStyle=q;g.beginPath();g.moveTo(0,y+400);for(let i=0;i<=14;i++)g.lineTo(i*100,y+385+Math.sin(i*1.3)*14);g.lineTo(1400,y+h);g.lineTo(0,y+h);g.fill();g.fillStyle='#8fb9e0';g.beginPath();g.moveTo(620,y+400);g.bezierCurveTo(560,y+450,800,y+460,640,y+h);g.lineTo(820,y+h);g.bezierCurveTo(900,y+470,640,y+450,660,y+400);g.fill();for(let i=0;i<1500;i++){g.fillStyle=`hsl(${80+rnd()*50} 45% ${25+rnd()*30}%)`;const yy=y+410+rnd()*145;g.fillRect(rnd()*1400,yy,2,4+rnd()*8)}}
+ const wheel=(k,x,y,blue)=>{put(k,x,y,460,460);const cx=x+230,cy=y+230;g.fillStyle=blue?'#1f5fae':'#f4f4f2';g.beginPath();g.arc(cx,cy,226,0,7);g.fill();g.strokeStyle=blue?'#cfe3f7':'#c9ccd0';g.lineWidth=4;g.stroke();if(blue){g.fillStyle='#fff';F(800,30);for(const [t,a] of[['ХҮН ЧАНАР',1.57],['ХҮНДЭТ ИРГЭН',-1.57],['ГЭР БҮЛ',3.14],['УЛАМЖЛАГЧ',0]]){g.save();g.translate(cx+Math.cos(a)*200,cy+Math.sin(a)*200);g.rotate(a==1.57?0:a==-1.57?0:a==0?1.57:-1.57);g.fillText(t,0,0);g.restore()}}
+  const R=blue?168:214,L=[['ШИНЖЛЭХ','УХААН','#cfe3f4'],['СУРАЛЦАХУЙД','СУРАЛЦАХ','#f3d3dc'],['НИЙГЭМ, СЭТГЭЛ','ХӨДЛӨЛИЙН ХӨГЖИЛ','#f5c9d6'],['КОМПЬЮТЕРИЙН УХААН','БА ЦАХИМ ТЕХНОЛОГИ','#f7d9e6'],['АНГЛИ БОЛОН','БУСАД ГАДААД ХЭЛ','#dfeee0'],['ЭРҮҮЛ МЭНД','САЙН САЙХАН БАЙДАЛ','#fbe9c0']];L.forEach((t,i)=>{const a=-1.57+i*1.0472;g.fillStyle=t[2];g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,a,a+1.0472);g.fill();g.strokeStyle='#fff';g.lineWidth=4;g.stroke();const m=a+.5236;g.fillStyle='#1f3560';F(700,blue?10:t[1].length>12?12.5:15);g.fillText(t[0],cx+Math.cos(m)*R*.68,cy+Math.sin(m)*R*.7-9);g.fillText(t[1],cx+Math.cos(m)*R*.68,cy+Math.sin(m)*R*.7+10)});g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,R*.36,0,7);g.fill();for(const [s,c] of[[-1,'#2f5fae'],[1,'#a8322b']]){g.fillStyle=c;g.beginPath();g.arc(cx+s*24,cy+44,28,Math.PI,0);g.lineTo(cx+s*24+28,cy+60);g.lineTo(cx+s*24-28,cy+60);g.fill();g.fillStyle='#f0c9a4';g.beginPath();g.arc(cx+s*24,cy-4,18,0,7);g.fill();g.fillStyle='#22170f';g.beginPath();g.arc(cx+s*24,cy-9,19,Math.PI,0);g.fill()}};
+ wheel('w1',0,910,0);wheel('w2',460,910,0);wheel('w3',920,910,1);
+ {const [x,y,w]=put('clock',1400,350,400,400);g.fillStyle='#f6f4ee';g.fillRect(x,y,w,w);g.strokeStyle='#15110d';g.lineWidth=9;for(const [a,b] of[[0,0],[1,0],[0,1],[1,1]]){const X0=x+(a?w-14:14),Y0=y+(b?w-14:14),s=a?-1:1,t=b?-1:1;for(const d of[0,22,44]){g.beginPath();g.moveTo(X0+s*d,Y0+t*(80-d));g.lineTo(X0+s*d,Y0+t*d);g.lineTo(X0+s*(80-d),Y0+t*d);g.stroke()}}g.fillStyle='#15110d';for(let i=0;i<12;i++){const a=i*.5236,cx=x+200+Math.cos(a)*138,cy=y+200+Math.sin(a)*138;g.beginPath();g.ellipse(cx,cy,19,11,0,0,7);g.fill();g.beginPath();g.arc(cx+17,cy-10,8,0,7);g.fill();for(const q of[-11,-4,6,12])g.fillRect(cx+q,cy+6,4,14)}g.lineCap='round';g.lineWidth=11;g.beginPath();g.moveTo(x+200,y+200);g.lineTo(x+268,y+252);g.stroke();g.lineWidth=7;g.beginPath();g.moveTo(x+200,y+200);g.lineTo(x+88,y+232);g.stroke();g.beginPath();g.arc(x+200,y+200,20,0,7);g.fill()}
+ for(const [k,x] of[['s1',1800],['s2',1924]]){put(k,x,350,124,400);g.fillStyle='#6b3a24';g.fillRect(x,350,124,400);g.fillStyle='#14110f';g.fillRect(x+7,357,110,386);const q=g.createRadialGradient(x+62,410,8,x+62,410,60);q.addColorStop(0,'#8d7a63');q.addColorStop(1,'#2a221c');g.fillStyle=q;g.fillRect(x+16,366,92,96);g.strokeStyle='#e9dfc6';g.lineWidth=3;for(let c=0;c<5;c++){const cx=x+26+c*18;g.beginPath();g.moveTo(cx,480);g.lineTo(cx,480+190+rnd()*50);g.stroke();for(let r=0;r<16;r++){const yy=484+r*13;g.beginPath();g.moveTo(cx,yy);g.lineTo(cx+(rnd()<.5?-6:6),yy+(rnd()*6-3));g.stroke()}}}
+ {const [x,y,w,h]=put('info',1400,760,600,440);g.fillStyle='#22307c';g.fillRect(x,y,w,h);g.fillStyle='#fff';F(800,56);g.fillText('МЭДЭЭЛЭЛ',x+330,y+48);g.fillStyle='#e9c22d';for(const q of[92,262])g.fillRect(x,y+q,w,30);g.fillStyle='#f4f5f3';for(const q of[132,302])for(let i=0;i<5;i++){g.fillStyle='#f4f5f3';g.fillRect(x+18+i*115,y+q,100,122);g.fillStyle='#9aa3ad';for(let k=0;k<9;k++)g.fillRect(x+26+i*115,y+q+12+k*12,60+rnd()*24,3)}g.fillStyle='#e8f0d8';g.beginPath();g.arc(x+70,y+46,34,0,7);g.fill();g.strokeStyle='#3f8a4a';g.lineWidth=6;g.stroke()}
+ {const [x,y,w,h]=put('ach',1400,1210,600,310);g.fillStyle='#dfe5e8';g.fillRect(x,y,w,h);g.strokeStyle='#4d9a55';g.lineWidth=12;g.strokeRect(x+6,y+6,w-12,h-12);g.fillStyle='#a8322b';F(800,30);g.fillText('БИДНИЙ АМЖИЛТ',x+300,y+36);for(let r=0;r<5;r++)for(let i=0;i<=r*2+1;i++){g.fillStyle=pick(['#5f86ad','#a9774c','#7f9a63','#c9b48a']);g.fillRect(x+300-(r*2+2)*25+i*50,y+66+r*46,44,32)}for(const [a,b] of[[70,80],[530,80],[110,180],[500,190]]){g.strokeStyle='#2c62b0';g.lineWidth=3;for(let k=0;k<10;k++){g.beginPath();g.moveTo(x+a,y+b);g.lineTo(x+a+Math.cos(k*.63)*26,y+b+Math.sin(k*.63)*26);g.stroke()}}}
+ {const [x,y]=put('wcS',1794,220,100,126);g.fillStyle='#b14ac0';g.beginPath();g.arc(x+36,y+17,9,0,7);g.fill();g.beginPath();g.moveTo(x+28,y+28);g.lineTo(x+44,y+28);g.lineTo(x+56,y+70);g.lineTo(x+16,y+70);g.fill();g.fillRect(x+27,y+68,7,28);g.fillRect(x+38,y+68,7,28);g.fillStyle='#4a3128';g.beginPath();g.arc(x+76,y+11,9,0,7);g.fill();g.fillRect(x+64,y+22,24,38);g.fillRect(x+66,y+58,9,36);g.fillRect(x+77,y+58,9,36);g.fillStyle='#2f78bd';g.fillRect(x+30,y+103,70,16);g.beginPath();g.moveTo(x+4,y+111);g.lineTo(x+34,y+93);g.lineTo(x+34,y+129);g.fill();
+  const [u,v]=put('wcE',1894,220,154,126);g.fillStyle='#2f78bd';g.fillRect(u,v+103,140,16);g.fillStyle='#b5352c';F(800,34);g.fillText('TOILET',u+74,v+78);put('wcW',x+13,y+4,46,89);put('wcM',x+58,y+1,36,92)}
+ {const [x,y,w,h]=put('zod',1664,220,130,130);const cc=['#2f7a3a','#d9732a','#8fd05a','#1c2b22','#c04a86','#7a3a5a','#d9b98a','#8a2f2a'];cc.forEach((c,i)=>{const a=i*.785,cx=x+65+Math.cos(a)*46,cy=y+65+Math.sin(a)*46;g.fillStyle=c;g.beginPath();g.arc(cx,cy,17,0,7);g.fill();g.fillStyle='#17110c';g.beginPath();g.ellipse(cx,cy,8,5,0,0,7);g.fill()})}
+}))});
+const txt=(f,L,k,x,w,h0,h1,z=.02)=>quad(bin(f,'txt'),L,x,z,w,h0,h1,UV(tx[k]));
+
+/* ---------- Самбарууд: зураг биш, цэвэр зурсан загвар ---------- */
+const bx={},bput=(k,x,y,w,h)=>{const e=1;bx[k]=[(x+e)/2048,1-(y+h-e)/2048,(x+w-e)/2048,1-(y+e)/2048];return[x,y,w,h]};
+M.brd=mat('flat',{map:tex(cv(2048,2048,g=>{const F=(w,s)=>g.font=`${w} ${s}px ${FONT}`,rr=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()},R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},cir=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+ // Өргөнд нь багтаасан бичвэр
+ const tt=(t,x,y,mw,z,c,w=800,al='center')=>{g.textAlign=al;g.textBaseline='middle';do F(w,z--);while(g.measureText(t).width>mw&&z>8);g.fillStyle=c;g.fillText(t,x,y)};
+ const lines=(x,y,w,n,d,c='#a9b2ba')=>{for(let i=0;i<n;i++)R(x,y+i*d,w*(i%4==3?.55:.82+((i*37)%18)/100),3,c)};
+ const sheet=(x,y,w,h,n)=>{g.save();g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=8;g.shadowOffsetY=3;R(x,y,w,h,'#fdfdfb');g.restore();const d=(h-28)/n;lines(x+12,y+18,w-24,n,d)};
+ const star=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-1.571+i*.6283,q=i%2?r*.42:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};
+ const man=(x,y,s,c)=>{cir(x,y-s*.72,s*.24,'#f0c9a4');rr(x-s*.26,y-s*.46,s*.52,s*.6,s*.16,c);R(x-s*.2,y+s*.1,s*.16,s*.5,'#2f3a4a');R(x+s*.04,y+s*.1,s*.16,s*.5,'#2f3a4a')};
+ {const [x,y,w,h]=bput('board',0,0,1200,592);R(x,y,w,h,'#f6f7f8');R(x,y,w,122,'#23318c');R(x,y+122,w,8,'#e2b93b');cir(x+74,y+61,44,'#fff');cir(x+74,y+61,37,'#2f8a55');star(x+74,y+62,24,'#f4d35e');tt('СУРГУУЛИЙН МЕНЕЖМЕНТ',x+660,y+40,980,44,'#f7d774');tt('ҮЙЛ АЖИЛЛАГААНЫ ТӨЛӨВЛӨЛТ',x+660,y+91,980,40,'#fff');
+  const L=['Сургалт','Хүмүүжил','Хамтын ажиллагаа','Арга зүй','Үнэлгээ','Орчин'],cl=['#c99a2e','#2f6fb0','#3f8a55','#b0453a','#6a4a96','#d07a2c'];L.forEach((t,i)=>{const X0=x+24+(i%2)*196,Y0=y+150+Math.floor(i/2)*144;rr(X0,Y0,184,130,14,cl[i]);const cx=X0+92,cy=Y0+48;g.strokeStyle=g.fillStyle='#fff';g.lineWidth=6;
+   if(i==0){R(cx-34,cy-22,32,42,'#fff');R(cx+2,cy-22,32,42,'#fff')}else if(i==1)star(cx,cy,28,'#fff');else if(i==2)for(const s of[-26,0,26]){cir(cx+s,cy-14,10,'#fff');rr(cx+s-12,cy,24,24,8,'#fff')}else if(i==3){g.strokeRect(cx-32,cy-24,64,42);R(cx-20,cy-8,40,5,'#fff');R(cx-20,cy+4,26,5,'#fff')}else if(i==4)for(let k=0;k<4;k++)R(cx-34+k*18,cy+22-(k+1)*11,13,(k+1)*11,'#fff');else{g.beginPath();g.moveTo(cx-36,cy);g.lineTo(cx,cy-28);g.lineTo(cx+36,cy);g.fill();R(cx-26,cy,52,24,'#fff')}tt(t,cx,Y0+105,170,23,'#fff',700)});
+  const H=[['Жилийн төлөвлөгөө','#a8283c'],['Сарын төлөвлөгөө','#2f8048'],['Долоо хоног','#d9a520'],['Тайлан','#a8283c']],H2=['Хичээлийн хуваарь','Дугуйлан, секц','Зөвлөгөөн','Тушаал, шийдвэр'];H.forEach(([t,c],i)=>{for(let r=0;r<2;r++){const X0=x+428+i*190,Y0=y+150+r*216;rr(X0,Y0,176,34,6,c);tt(r?H2[i]:t,X0+88,Y0+18,162,19,'#fff',700);sheet(X0+4,Y0+42,168,160,10)}})}
+ for(const [k,x,c] of[['ce1',1210,'#b98a2c'],['ce2',1520,'#2f6fb0']]){bput(k,x,0,300,210);R(x,0,300,210,'#6b4423');R(x+12,12,276,186,'#fbf6e6');g.strokeStyle=c;g.lineWidth=5;g.strokeRect(x+22,22,256,166);tt(k=='ce1'?'ӨРГӨМЖЛӨЛ':'БАТЛАМЖ',x+150,62,220,34,c);R(x+60,96,180,4,'#b9b09a');R(x+80,112,140,4,'#b9b09a');R(x+70,128,160,4,'#b9b09a');cir(x+232,160,17,'#b8322b');cir(x+232,160,10,'#e6b93b')}
+ {const [x,y,w,h]=bput('wc',1210,220,400,200);R(x,y,w,h,'#1f5fae');g.strokeStyle='#fff';g.lineWidth=8;g.strokeRect(x+10,y+10,w-20,h-20);tt('WC',x+262,y+104,190,104,'#fff');for(const [q,s] of[[62,0],[122,1]]){const cx=x+q;cir(cx,y+54,14,'#fff');g.fillStyle='#fff';if(s){g.beginPath();g.moveTo(cx,y+68);g.lineTo(cx+26,y+124);g.lineTo(cx-26,y+124);g.fill()}else rr(cx-17,y+72,34,54,8,'#fff');R(cx-12,y+120,10,42,'#fff');R(cx+2,y+120,10,42,'#fff')}}
+ {const [x,y,w,h]=bput('vend',1620,220,420,780);R(x,y,w,h,'#16191d');rr(x+14,y+14,300,630,10,'#dfe6ea');R(x+26,y+28,276,602,'#1b2b3a');const q=g.createLinearGradient(x+26,0,x+302,0);q.addColorStop(0,'rgba(190,225,255,.55)');q.addColorStop(.25,'rgba(190,225,255,.12)');q.addColorStop(1,'rgba(190,225,255,.05)');g.fillStyle=q;g.fillRect(x+26,y+28,276,602);
+  const pc=['#d8433a','#f0b72f','#3f9a55','#2f7fc0','#e87a2c','#8a4fa8','#f1f1ec'];for(let r=0;r<5;r++){const by=y+138+r*120;for(let i=0;i<6;i++){const X0=x+36+i*44,c=pc[(i*3+r*2)%7];if(r<2){rr(X0,by-72,36,70,5,c);R(X0+5,by-50,26,18,'rgba(255,255,255,.75)')}else if(r<4){rr(X0+4,by-66,28,64,8,c);R(X0+12,by-82,12,18,'#f4f4f0');R(X0+4,by-44,28,16,'rgba(255,255,255,.8)')}else{rr(X0+3,by-56,30,54,4,c);R(X0+3,by-38,30,12,'rgba(255,255,255,.7)')}}R(x+26,by,276,8,'#c9d2d8');for(let i=0;i<6;i++)R(x+40+i*44,by+10,28,10,'#f4d35e')}
+  rr(x+328,y+30,78,330,10,'#3f9a45');rr(x+338,y+44,58,70,5,'#0e1a26');tt('24/7',x+367,y+78,50,22,'#8fe0ff',700);for(let i=0;i<12;i++)rr(x+340+(i%3)*19,y+130+Math.floor(i/3)*21,15,16,3,'#eef2f3');rr(x+342,y+226,50,60,5,'#101418');R(x+350,y+252,34,6,'#e8edf0');rr(x+342,y+300,50,44,5,'#d5dade');rr(x+50,y+668,230,82,10,'#3f9a45');rr(x+64,y+682,202,54,6,'#0e1114')}
+ {const [x,y,w,h]=bput('safe',0,600,760,480);R(x,y,w,h,'#f7f8f6');R(x,y,w,104,'#1d6fa8');tt('ЭРСДЭЛГҮЙ ИРЭЭДҮЙ',x+380,y+42,700,54,'#fff');tt('Замын хөдөлгөөний аюулгүй байдал',x+380,y+82,620,24,'#ffe08a',700);
+  R(x,y+104,w,190,'#cfe8f5');R(x,y+196,w,98,'#4b5158');for(let i=0;i<8;i++)R(x+290+i*24,y+200,14,90,'#fff');for(const s of[0,150])R(x+20+s,y+242,80,6,'#f0c93b');for(const s of[540,670])R(x+s,y+242,80,6,'#f0c93b');rr(x+50,y+206,190,50,14,'#c8372f');rr(x+88,y+174,108,44,16,'#c8372f');rr(x+98,y+182,40,28,6,'#dff1fb');rr(x+146,y+182,40,28,6,'#dff1fb');for(const q of[92,200]){cir(x+q,y+256,18,'#1c1f22');cir(x+q,y+256,8,'#c9d0d4')}
+  [['#2f6fb0',330],['#d9632c',380],['#3f8a55',430]].forEach(([c,q])=>man(x+q,y+212,56,c));R(x+640,y+124,10,90,'#33383c');rr(x+622,y+112,46,96,10,'#22262a');['#e03a2f','#f0b72f','#3fb457'].forEach((c,i)=>cir(x+645,y+130+i*30,11,c));
+  ['Гарцаар гар','Гэрэл дохиогоо хар','Хамгаалах бүсээ зүү','Дуулгаа өмс'].forEach((t,i)=>{const X0=x+20+i*183;rr(X0,y+312,172,150,12,['#d9465a','#2f8fa8','#e08a2c','#3f8a55'][i]);cir(X0+86,y+366,38,'#fff');tt(String(i+1),X0+86,y+368,60,46,['#d9465a','#2f8fa8','#e08a2c','#3f8a55'][i]);tt(t,X0+86,y+434,158,21,'#fff',700)})}
+ {const [x,y,w,h]=bput('cls',770,600,700,420);R(x,y,w,h,'#b8432f');R(x,y,w,64,'#8f2f22');R(x,y+64,w,5,'#f0d27a');star(x+42,y+32,20,'#f4d35e');star(x+w-42,y+32,20,'#f4d35e');tt('СУРАГЧДЫН БУЛАН',x+350,y+33,540,38,'#fdf3d0');['Ангийн дүрэм','Хичээлийн хуваарь','Мэдээ','Жижүүр','Төрсөн өдөр','Зарлал'].forEach((t,i)=>{const X0=x+26+(i%3)*222,Y0=y+84+Math.floor(i/3)*166;rr(X0,Y0,204,28,5,'#f4d35e');tt(t,X0+102,Y0+15,190,18,'#5a2016',700);sheet(X0+10,Y0+34,184,118,7)})}
+ {const [x,y,w,h]=bput('goal',0,1090,640,580);R(x,y,w,h,'#c0573f');tt('2025',x+74,y+46,110,44,'#ffe08a');tt('БИДНИЙ ЗОРИЛГО',x+320,y+46,350,40,'#fff');tt('2026',x+566,y+46,110,44,'#ffe08a');for(let r=0;r<4;r++){const Y0=y+104+r*118;g.strokeStyle='#f3e6cf';g.lineWidth=3;g.beginPath();g.moveTo(x+16,Y0);g.quadraticCurveTo(x+320,Y0+20,x+624,Y0);g.stroke();for(let i=0;i<6;i++){const t=(i+.5)/6,X0=x+16+608*t,yy=Y0+40*t*(1-t);g.save();g.translate(X0,yy);g.rotate(((i*7+r*5)%5-2)*.025);R(-38,8,76,72,['#fffdf3','#ffe9a8','#d6efc9','#cfe6f7','#f9d3cf'][(i+r*2)%5]);lines(-30,22,60,4,14,'#8d8a80');R(-4,-6,8,22,'#d9a860');g.restore()}}}
+ {const [x,y,w,h]=bput('daw',1210,424,400,168);R(x,y,w,h,'#1c1f26');R(x,y,w,16,'#2c313b');tt('Мандал 4 студи',x+200,y+9,160,12,'#cfd6e0',700);for(let i=0;i<6;i++)R(x+8+i*14,y+4,9,8,i==2?'#e8503a':'#525a68');const cl=['#e8503a','#f0b72f','#4fb0e8','#5dc97a','#b07af0','#e87ab0'];for(let r=0;r<6;r++){const Y0=y+19+r*20;R(x+2,Y0,58,18,'#2a2f39');R(x+5,Y0+4,5,10,cl[r]);R(x+15,Y0+7,34,3,'#77808e');let u=x+64+(r*37)%40;while(u<x+w-20){const L0=40+((u*7+r*31)%70),W=Math.min(L0,x+w-6-u);g.globalAlpha=.35;R(u,Y0,W,18,cl[r]);g.globalAlpha=1;for(let k=2;k<W-2;k+=2){const a=2+7*Math.abs(Math.sin((u+k)*.31+r)*Math.sin((u+k)*.077));R(u+k,Y0+9-a,1.2,a*2,cl[r])}u+=L0+6+((u*3)%22)}}R(x+212,y+16,2,124,'#fff');R(x,y+140,w,28,'#262b34');for(let i=0;i<24;i++){const a=4+((i*13)%17);R(x+8+i*16,y+164-a,9,a,a>16?'#e8503a':'#5dc97a')}}
+ {const [x,y,w,h]=bput('rec',1420,1026,400,60);R(x,y,w,h,'#3a0a0a');cir(x+30,y+31,13,'#ff4a3a');tt('БИЧЛЭГ ЯВАГДАЖ БАЙНА',x+224,y+32,330,32,'#ffb0a0')}
+ {const [x,y,w,h]=bput('stu',1537,1660,510,115);R(x,y,w,h,'#20242e');g.strokeStyle='#c8935a';g.lineWidth=4;g.strokeRect(x+8,y+8,w-16,h-16);g.lineCap='round';rr(x+36,y+22,26,44,13,'#e8503a');g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(x+49,y+54,22,0,Math.PI);g.moveTo(x+49,y+76);g.lineTo(x+49,y+92);g.moveTo(x+36,y+93);g.lineTo(x+62,y+93);g.stroke();tt('ДУУ БИЧЛЭГИЙН СТУДИ',x+290,y+59,400,40,'#fff')}
+ {const gold=(x,y,w,h)=>{const q=g.createLinearGradient(x,y,x+w,y+h);q.addColorStop(0,'#b98a2c');q.addColorStop(.5,'#f0d27a');q.addColorStop(1,'#b98a2c');return q};
+  {const [x,y,w,h]=bput('dir',0,1690,640,150);g.fillStyle=gold(x,y,w,h);g.fillRect(x,y,w,h);g.strokeStyle='#4a2712';g.lineWidth=5;g.strokeRect(x+12,y+12,w-24,h-24);tt('ЗАХИРЛЫН ӨРӨӨ',x+320,y+78,560,66,'#3a1c0c')}
+   {const [x,y,w,h]=bput('warn',444,1844,204,202);R(x,y,w,h,'#f3d9c4');rr(x+5,y+5,98,30,5,'#c8322f');tt('АНХААР!',x+54,y+21,88,24,'#fff');tt('СУУЛТУУР БОЛ ХОГИЙН',x+54,y+44,96,10,'#a8262a');tt('САВ БИШ!',x+54,y+55,90,11,'#a8262a');rr(x+38,y+74,28,22,5,'#fff');rr(x+34,y+94,38,14,7,'#fff');R(x+44,y+106,18,20,'#fff');g.strokeStyle='#c8322f';g.lineWidth=6;g.beginPath();g.arc(x+53,y+98,33,0,7);g.stroke();g.beginPath();g.moveTo(x+30,y+75);g.lineTo(x+76,y+121);g.stroke();rr(x+8,y+137,94,24,5,'#c8322f');tt('СУУЛТУУРТ БҮҮ ХАЯ',x+55,y+150,86,11,'#fff');const q=['#2f8a55','#2f7fc0','#d9822c','#a8432f','#2f8fa8','#3a4a9c'];q.forEach((c,i)=>{const Y0=y+8+i*26;R(x+108,Y0,91,22,i%2?'#dfeaf6':'#fdf6ea');cir(x+119,Y0+11,8,c);lines(x+132,Y0+6,62,3,6,'#7f8890')});R(x,y+168,w,34,'#1f5fae');tt('Усаа хаана уу?',x+102,y+186,150,17,'#fff')}
+  {const [x,y,w,h]=bput('npl',0,1850,440,88);g.fillStyle=gold(x,y,w,h);g.fillRect(x,y,w,h);tt('ЗАХИРАЛ',x+220,y+47,380,60,'#3a1c0c')}
+  {const [x,y,w,h]=bput('dname',650,1780,1200,266);R(x,y,w,h,'#3f1f10');const e=y+133;cir(x+140,e,98,'#e6c15a');cir(x+140,e,88,'#1f5a3c');star(x+140,e-26,40,'#f4d35e');g.fillStyle='#fff';g.beginPath();g.moveTo(x+140,e+34);g.quadraticCurveTo(x+108,e+14,x+76,e+24);g.lineTo(x+76,e+56);g.quadraticCurveTo(x+108,e+46,x+140,e+66);g.quadraticCurveTo(x+172,e+46,x+204,e+56);g.lineTo(x+204,e+24);g.quadraticCurveTo(x+172,e+14,x+140,e+34);g.fill();R(x+138,e+34,4,32,'#1f5a3c');tt('МАНДАЛ СУМЫН',x+710,y+88,880,74,'#f0d27a');tt('IV СУРГУУЛЬ',x+710,y+182,880,92,'#f7e3a0')}}
+ // Хүснэгт хоёр самбар: гарчиг, багана, мөр нь тод
+ const T1='ИРГЭДИЙН ДУУ ХООЛОЙ БА ТҮҮНИЙ ҮР НӨЛӨӨ СУРГАЛТ, ХЭЛЭЛЦҮҮЛГЭЭС',T2='ЭЦЭГ ЭХ, БАГШ, СУРАГЧДЫН ГАРГАСАН АСУУДЛЫГ';
+ {const [x,y,w,h]=bput('plan1',650,1090,880,680);R(x,y,w,h,'#f4f7fa');R(x,y,w,84,'#2a5d9c');tt(T1,x+440,y+27,840,24,'#fff',700);tt(T2+' ШИЙДВЭРЛЭХ АЖЛЫН ТӨЛӨВЛӨГӨӨ',x+440,y+59,840,24,'#ffe08a',700);const tx0=x+20,ty=y+98,cw=43,c0=x+344,rh=34;R(tx0,ty,840,58,'#d5e3f1');tt('№',tx0+22,ty+29,36,20,'#1d2f4b');tt('Шийдвэрлэх асуудал',tx0+184,ty+29,250,21,'#1d2f4b',700);['9','10','11','12','1','2','3','4','5','6','7','8'].forEach((m,i)=>tt(m,c0+i*cw+21,ty+42,40,18,'#1d2f4b',700));tt('Хугацаа (сар)',c0+258,ty+16,300,18,'#1d2f4b',700);g.strokeStyle='#9fb2c6';g.lineWidth=2;for(let r=0;r<15;r++){const Y0=ty+58+r*rh;if(r%2)R(tx0,Y0,840,rh,'#e9f0f7');tt(String(r+1),tx0+22,Y0+18,34,17,'#33475f',700);R(tx0+54,Y0+15,170+(r*53)%90,4,'#8796a8');const a=(r*7)%11,n=1+(r*3)%3;for(let i=a;i<Math.min(12,a+n);i++)rr(c0+i*cw+5,Y0+8,33,18,5,['#3f9a55','#e0a52c','#2f7fc0'][r%3])}for(let r=0;r<=15;r++){g.beginPath();g.moveTo(tx0,ty+58+r*rh);g.lineTo(tx0+840,ty+58+r*rh);g.stroke()}for(const q of[tx0,tx0+44,...Array.from({length:13},(_,i)=>c0+i*cw)]){g.beginPath();g.moveTo(q,ty);g.lineTo(q,ty+58+15*rh);g.stroke()}}
+ {const [x,y,w,h]=bput('plan2',1537,1090,510,560);R(x,y,w,h,'#f4f7fa');R(x,y,w,70,'#2a5d9c');tt(T2,x+255,y+24,480,22,'#fff',700);tt('ШИЙДВЭРЛЭСЭН БАЙДАЛ',x+255,y+51,480,22,'#ffe08a',700);R(x+14,y+82,482,34,'#d5e3f1');tt('Асуудал',x+130,y+100,200,19,'#1d2f4b',700);tt('Авсан арга хэмжээ',x+370,y+100,230,19,'#1d2f4b',700);for(let r=0;r<12;r++){const Y0=y+116+r*36;if(r%2)R(x+14,Y0,482,36,'#e9f0f7');cir(x+30,Y0+18,6,'#2a5d9c');R(x+46,Y0+16,120+(r*47)%70,4,'#8796a8');R(x+262,Y0+11,150+(r*31)%70,4,'#8796a8');R(x+262,Y0+22,90+(r*59)%80,4,'#8796a8')}g.strokeStyle='#9fb2c6';g.lineWidth=2;g.strokeRect(x+14,y+82,482,466);g.beginPath();g.moveTo(x+250,y+82);g.lineTo(x+250,y+548);g.stroke()}
+}))});
+M.scr=new T.MeshBasicMaterial({map:M.brd.map});
+const brd=(f,L,k,x,w,h0,h1,fr,z=.03)=>{quad(bin(f,'brd'),L,x,z,w,h0,h1,UV(bx[k]));if(fr){for(const s of[-1,1])L.b(x+s*(w/2+.02),.02,.04,.05,h0-.04,h1+.04,fr);L.b(x,.02,w,.05,h0-.04,h0,fr);L.b(x,.02,w,.05,h1,h1+.04,fr)}};
+// Цомын шүүгээ: тавиур, цом, өргөмжлөлийг бодит биетээр
+const trophies=L=>{const w=3.1,h0=1.02,h1=2.42,d=.3,G=C('#c9a24a'),B=bin(0,'furn'),S=bin(0,'soft');L.b(0,.015,w,.02,h0,h1,C('#efe6d2'));for(const h of[h0,1.52,h1-.03])L.b(0,d/2,w,d,h,h+.03,C('#8a5a33'));for(let i=0;i<4;i++)L.b(-w/2+i*w/3,d/2,.035,d,h0,h1,C('#8a5a33'));for(const h of[h0-.02,h1-.01])L.b(0,d,w+.04,.03,h,h+.04,G);
+ for(const [x,h,q] of[[-1.3,1.09,.9],[-.8,1.09,.9],[-.27,1.09,.9],[.27,1.09,.9],[.78,1.09,.9],[1.28,1.09,.9],[-1.03,1.88,1.05],[0,1.88,1.05],[1.03,1.88,1.05]]){const W=.44*q,k=(x*10|0)%2?'ce1':'ce2';quad(bin(0,'brd'),L,x,h<1.5?.12:.045,W,h,h+W*.7,UV(bx[k]))}
+ const cup=(x,z,s,c)=>{const p=L.w(x,z),y=1.55,q=(a,b,r0,r1,k)=>S.cyl(p[0],y+a*s,y+b*s,p[1],r0*s,r1*s,14,k),D=C('#2a1d18');q(0,.16,.13,.12,D);q(.16,.2,.09,.05,c);q(.2,.42,.03,.035,c);q(.42,.5,.04,.13,c);q(.5,.82,.13,.18,c);q(.82,.85,.19,.19,c);for(const t of[-1,1]){const e=u=>{const a=-1.3+u*2.6,o=L.w(x+t*(.15+Math.cos(a)*.1)*s,z);return[o[0],y+(.66+Math.sin(a)*.12)*s,o[1]]};for(let i=0;i<5;i++)B.bar(e(i/5),e((i+1)/5),.02*s,.02*s,c)}};
+ const g1=C('#e0b23a'),g2=C('#cfd6da'),g3=C('#b9743a');[[-1.38,.62,g1],[-1.12,.5,g2],[-.86,.7,g1],[-.66,.46,g3],[-.36,.62,g2],[-.05,.92,g1],[.3,.66,g1],[.7,.5,g3],[.92,.74,g1],[1.18,.56,g2],[1.4,.64,g1]].forEach(([x,s,c],i)=>cup(x,.2,s,c))};
+
+/* ---------- Ерөнхий тоног ---------- */
+const locker=(f,L,x)=>{L.b(x,.23,.92,.45,0,1.85,C('#23272d'));for(let i=0;i<3;i++)for(let j=0;j<4;j++){const u=x-.3+i*.3,h=.06+j*.445;L.b(u,.46,.27,.02,h,h+.415,C(j==1&&i==1?'#d9dad8':'#eceeec'));L.b(u+.09,.475,.02,.02,h+.18,h+.28,DARK)}L.c(x,.23,.92,.46,1.8)};
+const cooler=(f,L,x)=>{L.b(x,.2,.34,.36,0,1.12,C('#f2f3f3'));L.b(x,.385,.26,.02,.72,.98,C('#3a4046'));for(const s of[-.06,.06])L.b(x+s,.4,.03,.04,.84,.88,C('#e3e6e8'));L.c(x,.2,.34,.4)};
+const plant=(f,x,z,h=1,y0=0)=>{const B=bin(f,'furn'),y=f*H+y0,r=.13+h*.06;B.cyl(x,y,y+.28,z,r*.8,r,9,pick([C('#a2543a'),C('#e8e6df'),C('#6d7a80')]));const n=9+Math.round(h*7);for(let i=0;i<n;i++){const a=rnd()*6.3,q=h*(.45+rnd()*.6),w=.07+rnd()*.06,o=.12+rnd()*.3*h,g=pick(['#3c7a35','#4f9142','#2e6630','#6aa24b'].map(C)),p=[x,y+.26,z],m=[x+Math.cos(a)*o*.55,y+.26+q*.75,z+Math.sin(a)*o*.55],e=[x+Math.cos(a)*o*1.3,y+.26+q*.8,z+Math.sin(a)*o*1.3],s=[-Math.sin(a)*w,0,Math.cos(a)*w],A=(k,d)=>k.map((v,i)=>v+s[i]*d);B.quad(A(p,-.2),A(p,.2),A(m,1),A(m,-1),g);B.quad(A(p,.2),A(p,-.2),A(m,-1),A(m,1),g);B.quad(A(m,-1),A(m,1),e,e,g);B.quad(A(m,1),A(m,-1),e,e,g)}};
+const beam=(f,x0,y0,x1,y1,b=2.95,w=.3)=>{const B=bin('c'+f,'paint'),y=f*H,h=w/2;x0==x1?B.box(X(x0)-h,y+b,Z(y0),X(x0)+h,y+CL,Z(y1),WHITE):B.box(X(x0),y+b,Z(y0)-h,X(x1),y+CL,Z(y0)+h,WHITE)};
+const mirror=(f,L,x,w,h0,h1)=>{quad(bin(f,'mirror'),L,x,.025,w,h0,h1,[0,0,1,0,1,1,0,1]);L.b(x,.01,w+.04,.02,h0-.02,h1+.02,C('#c9cdd0'))};
+const blind=(f,L,x,w,h0)=>{for(let i=0;i<Math.round((2.75-h0)/.11);i++){const h=2.75-i*.11;L.b(x,-.02,w,.012,h-.075,h,C('#f7f5ef'));L.b(x,-.02,w,.004,h-.11,h-.075,C('#d3dde2'))}L.b(x,-.02,w+.04,.07,2.75,2.84,C('#e8e6df'))};
+const xmas=(f,x,z,h,y0=0)=>{const F=bin(f,'fir'),B=bin(f,'soft'),W=bin(f,'glow'),y=f*H+y0;bin(f,'furn').cyl(x,y,y+h*.2,z,.05,.05,7,C('#4a3626'));const n=lite?70:150;for(let i=0;i<n;i++){const t=i/n,a=i*2.4,r=h*.34*(1-t)*(.55+.45*rnd())+.03,yy=y+h*(.12+t*.83),s=h*.085*(1.25-t*.7),q=Math.cos(a),e=Math.sin(a);F.card([x+q*r,yy,z+e*r],[-e*s,0,q*s],[q*s*.75,s*.5,e*s*.75],C('#3d7046').map(v=>v*(.7+.5*rnd())),[q*.7,.7,e*.7])}
+ const cc=['#c8262b','#e2b33a','#d9dde2','#2f62b8','#c94f8a'].map(C);for(let i=0;i<34;i++){const t=(i+.5)/36,a=i*2.61,r=h*.35*(1-t)+.02;ball(B,x+Math.cos(a)*r,y+h*(.14+t*.78),z+Math.sin(a)*r,h*.017+.012,pick(cc),7,5)}for(let i=0;i<46;i++){const t=(i+.5)/48,a=i*.83,r=h*.355*(1-t)+.02,p=[x+Math.cos(a)*r,y+h*(.13+t*.8),z+Math.sin(a)*r];W.box(p[0]-.011,p[1]-.011,p[2]-.011,p[0]+.011,p[1]+.011,p[2]+.011,pick(['#fff1b0','#7fd0ff','#ff8a7a','#a8ff9a'].map(C)))}ball(W,x,y+h,z,.06,C('#ffd34d'));solid(x-h*.24,z-h*.24,x+h*.24,z+h*.24,y,y+1.6)};
+const garland=(f,a,b)=>{const W=bin(f,'glow'),n=Math.round(Math.hypot(b[0]-a[0],b[2]-a[2],b[1]-a[1])/(lite?.26:.1)),cc=['#ff5a4a','#58b7ff','#6cff7a','#ffd34d','#c98aff'].map(C);for(let i=0;i<n;i++){const t=i/n,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-.32*4*t*(1-t)*.6,a[2]+(b[2]-a[2])*t];W.box(p[0]-.013,p[1]-.013,p[2]-.013,p[0]+.013,p[1]+.013,p[2]+.013,cc[i%5])}};
+const balloons=(f,x,y,z,n=6)=>{for(let i=0;i<n;i++)ball(bin(f,'soft'),x+(rnd()-.5)*.4,f*H+y+(rnd()-.5)*.34,z+(rnd()-.5)*.4,.11+rnd()*.05,pick(['#2f7a4a','#e8b0b4','#f4f1ea','#c8372f','#d8b54a'].map(C)),10,7)};
+
+/* ---------- Хаалганы хүрээ будаг, өрөөний дугаарын дэвсгэр ---------- */
+const surround=(f,x,z,ux,uz,nx,nz,hw,top,c)=>{const B=bin(f,'paint'),y=f*H,o=.104,e=.27,P=(u,h)=>[x+ux*u+nx*o,y+h,z+uz*u+nz*o],q=(a,b,h0,h1)=>B.quad(P(a,h0),P(b,h0),P(b,h1),P(a,h1),c);q(-hw-e,-hw,.0,CL);q(hw,hw+e,.0,CL);q(-hw,hw,top,CL)};
+const portal=(f,ax,p,a,b)=>{const m=(a+b)/2,hw=(b-a)/2*S,c=f?OR:TE;for(const s of[-1,1])ax=='V'?surround(f,X(p),Z(m),0,-s,s,0,hw,2.5,c):surround(f,X(m),Z(p),s,0,0,s,hw,2.5,c)};
+portal(0,'V',697,590,614);portal(0,'H',506,817,844);portal(1,'H',505.5,817,843);portal(2,'H',506.5,816,843);portal(1,'V',218,592,610);portal(1,'H',243,819,837);portal(2,'V',221,593,611);portal(2,'H',243,821,839);
+
+/* ================= 1-Р ДАВХАР: ҮҮДНИЙ ТАНХИМ ================= */
+{const W=at(0,'W',716.4,0),w=(py)=>at(0,'W',716.4,py),e=(py)=>at(0,'E',797.1,py);
+ {const L=w(684);L.b(0,.4,1.05,.78,.0,1.95,C('#14171a'));brd(0,L,'vend',0,1.03,.03,1.94,null,.795);L.c(0,.4,1.05,.8,1.9)}
+ brd(0,w(650),'board',0,2.9,1.12,2.55,C('#c9ced2'));
+ sofa(0,w(668),0,1.12,SY);sofa(0,w(653),0,1.1,SG);sofa(0,w(638),0,1.1,SY);
+ {const L=at(0,'S',755,693.6);sofa(0,L,0,1.3,SD)}
+ trophies(e(655))
+ for(const [p,c] of[[634,SG],[649,SY],[664,SY],[679,SG]])sofa(0,e(p),0,1.1,c);brd(0,e(685),'safe',0,1.1,1.5,2.2,C('#2b3f66'));mirror(0,e(614),0,1.1,1.0,2.15);
+ // Улаан хивс
+ bin(0,'paint').quad([X(767),.012,Z(693)],[X(784),.012,Z(693)],[X(784),.012,Z(650)],[X(767),.012,Z(650)],C('#7d2019'));
+ // Угтах ширээ
+ {const L=loc(0,X(786),Z(601),0);L.b(0,0,1.5,.55,.98,1.03,C('#e9e2d2'));L.b(0,.24,1.5,.04,0,.98,WHITE);L.b(-.73,0,.04,.5,0,.98,C('#d8b98a'));L.b(.2,-.3,.5,.03,1.05,1.38,DARK);L.c(0,0,1.5,.55,1.1);const K=loc(0,X(757),Z(604),0);K.b(0,0,1.2,.5,.76,.8,C('#e7c999'));for(const s of[-1,1])K.b(s*.57,0,.04,.46,0,.76,C('#e7c999'));K.c(0,0,1.2,.5)}
+ // Дам нуруу, алсын хараа
+ beam(0,716,624,797.5,624,2.62,.36);beam(0,716,586,797.5,586,2.78,.3);{const L=loc(0,X(757),Z(624)+.185,0);txt(0,L,'vision',0,5.7,2.68,3.3,.004);const K=loc(0,X(757),Z(586)+.155,0);txt(0,K,'mission',0,3.4,2.86,3.3,.004)}
+ // Шатны доорх бие даан суралцах булан
+ {const L=loc(0,X(741),Z(536),0),K=C('#efe3c2'),V=C('#f3f1ea');L.b(0,.04,3.1,.05,0,2.25,K);for(let i=0;i<4;i++)L.b(-1.53+i*1.02,.52,.07,1.0,0,2.25,V);L.b(0,.52,3.13,1.0,2.2,2.55,V);txt(0,L,'edu',0,1.7,2.22,2.54,1.03);L.b(0,.52,3.05,.98,0,.03,C('#8a6a4a'));for(let i=0;i<3;i++){const x=-1.02+i*1.02;L.b(x,.35,.9,.42,.7,.73,C('#f0e6c8'));L.b(x,.78,.42,.34,.42,.45,WOOD);L.b(x,.95,.42,.03,.5,.86,WOOD);for(const s of[-1,1])L.b(x+s*.17,.8,.04,.3,0,.42,C('#8d979c'));bin(0,'glow').box(...((p)=>[p[0]-.06,2.185,p[1]-.06,p[0]+.06,2.195,p[1]+.06])(L.w(x,.5)),C('#fff3d6'))}L.b(1.53,-.035,.07,.13,0,2.55,V);L.c(0,.48,3.13,1.12,2.5)}
+ xmas(0,X(733),Z(564),2.35);{const cx=X(733),cz=Z(564);for(let i=0;i<20;i++){const a=i/20*6.283;bin(0,'furn').box(cx+Math.cos(a)*.74-.03,0,cz+Math.sin(a)*.74-.03,cx+Math.cos(a)*.74+.03,.32,cz+Math.sin(a)*.74+.03,C('#c99b62'))}}
+ // Цахилгааны өрөө, номын сангийн өмнөх хэсэг
+ {const L=at(0,'S',831,583.6);L.b(0,.17,.9,.32,0,1.75,C('#dcb983'));for(let i=0;i<4;i++)L.b(0,.33,.84,.02,.06+i*.42,.1+i*.42+.02,C('#b98f58'));L.c(0,.17,.9,.34,1.7);for(const h of[1.95,2.4])L.b(.1,.15,1.1,.26,h,h+.03,DARK);const D=at(0,'E',834.2,565);quad(bin(0,'paint'),at(0,'E',834.2,556),0,.012,.24,1.5,1.74,undefined,C('#f2c21b'))}
+ sofa(0,at(0,'N',870,509),0,1.3,SGT);sofa(0,at(0,'E',878.8,528),0,1.3,SGT);
+ // Коридор: лангуу, ус, хогийн сав, гэрлэн чимэг
+ {const L=at(0,'N',637,580.5);L.b(0,.16,1.7,.3,1.0,1.06,C('#e4e4e2'));L.b(0,.14,1.65,.03,0,1.0,WHITE);L.c(0,.16,1.7,.32,1.05);cooler(0,at(0,'S',664,623.6),0);const K=at(0,'N',607.6,580.4);for(let i=0;i<3;i++){K.b(.05+i*.42,.22,.36,.4,0,.68,C(['#2b2f33','#3a3f44','#8a9196'][i]));K.b(.05+i*.42,.22,.38,.42,.68,.74,C(['#17191b','#7d1f1f','#c9ced1'][i]))}K.c(.47,.22,1.25,.42)}
+ for(let i=0;i<11;i++){const x=X(226+i*42),z=[Z(581),Z(622.5)];garland(0,[x,3.3,z[i%2]],[x+42*S,3.3,z[1-i%2]]);if(i%3==1)balloons(0,x,2.95,z[i%2]+(i%2?-.25:.25))}
+ balloons(0,X(699.5),2.75,Z(589));balloons(0,X(699.5),2.75,Z(615));for(let i=0;i<4;i++)beam(0,300+i*110,581,300+i*110,623,3.12,.28);
+ beam(0,808,330,851,330,3.05);beam(0,808,420,851,420,3.05)}
+for(const [f,s,px,py,h] of[[0,'N',446,580.4,2.62]])brd(f,at(f,s,px,py),'wc',0,.62,h,h+.31,C('#dfe5ea'));
+/* Шатны хана: сурлагын хүрд зургууд */
+for(const f of[0,1]){const L=at(f,'W',695.2,522);txt(f,L,'w1',-.48,.92,2.55,3.47,.02);txt(f,L,'w2',.48,.92,2.55,3.47,.02);const K=at(f,'N',741,509.2);txt(f,K,'w3',0,1.45,3.75,5.2,.02)}
+
+/* ================= 2-Р ДАВХАР: МОНГОЛ УЛАМЖЛАЛ ================= */
+{const L=at(1,'S',849,623.6),O=C('#b9481c'),O2=C('#d9702c'),B=bin(1,'furn'),P=(x,h,z)=>{const p=L.w(x,z);return[p[0],L.y+h,p[1]]};
+ L.b(0,.008,3.5,.012,0,3.35,C('#eae7de'));L.b(0,.03,2.9,.02,.03,.72,C('#47602f'));
+ for(const s of[-1,1]){L.b(s*1.5,.09,.13,.13,0,2.95,O);L.b(s*1.5,.17,.05,.02,.2,2.6,C('#d9a93b'));for(let i=0;i<4;i++)L.b(s*(1.42-i*.07),.1+i*.05,.1,.1,2.35+i*.13,2.5+i*.13,O2)}
+ // Хана: модон тор
+ for(let i=-16;i<30;i++)for(const s of[-1,1]){let a=-1.42+i*.13,b=a+s*1.0,h0=.05,h1=1.75;if(s<0){a=1.42-i*.13;b=a-1.0}const cl=(x,h,X2,h2,lim)=>{if(x<-lim){const t=(-lim-x)/(X2-x);return[-lim,h+(h2-h)*t]}if(x>lim){const t=(lim-x)/(X2-x);return[lim,h+(h2-h)*t]}return[x,h]};if(Math.max(a,b)<-1.42||Math.min(a,b)>1.42)continue;const p=cl(a,h0,b,h1,1.42),q=cl(b,h1,a,h0,1.42);if(Math.abs(p[0]-q[0])<.03)continue;B.bar(P(p[0],p[1],s>0?.055:.07),P(q[0],q[1],s>0?.055:.07),.026,.012,C(s>0?'#a9743f':'#b98350'))}
+ L.b(0,.06,2.9,.03,1.74,1.79,O);
+ // Унь
+ for(const s of[-1,1])for(let i=0;i<4;i++){const a=s*(1.32-i*.2),b=s*(.86-i*.1),m=[(a+b)/2,2.32];B.bar(P(a,1.82,.05),P(m[0],m[1],.05),.035,.02,C('#a8251f'));B.bar(P(m[0],m[1],.05),P(b,2.86,.05),.035,.02,C('#27507a'))}
+ txt(1,L,'clock',0,.86,1.9,2.76,.05);L.b(0,.025,.92,.03,1.87,2.79,C('#1a140f'));
+ // Тооно: хагас дугуй сийлбэр
+ const ring=(r,y0,y1,t,c,n=20)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI,b=(i+1)/n*Math.PI,q=(k,R)=>[Math.cos(k)*R,Math.sin(k)*R*.78+.06],E=(v,h)=>P(v[0],h,v[1]),o0=q(a,r),o1=q(b,r),i0=q(a,r-t),i1=q(b,r-t),k=c.map(v=>v*(i%2?1:.8));B.quad(E(o0,y0),E(o1,y0),E(o1,y1),E(o0,y1),k);B.quad(E(o1,y0),E(o0,y0),E(o0,y1),E(o1,y1),k);B.quad(E(i1,y0),E(i0,y0),E(i0,y1),E(i1,y1),k);B.quad(E(i0,y0),E(i1,y0),E(i1,y1),E(i0,y1),k);B.quad(E(i0,y0),E(i1,y0),E(o1,y0),E(o0,y0),k);B.quad(E(i1,y0),E(i0,y0),E(o0,y0),E(o1,y0),k)}};
+ ring(1.56,2.92,3.2,.16,O);ring(1.58,2.98,3.03,.02,C('#d9a93b'));ring(.5,2.96,3.16,.1,O2,12);for(let i=1;i<6;i++){const a=i/6*Math.PI;B.bar(P(Math.cos(a)*.45,3.06,Math.sin(a)*.35+.06),P(Math.cos(a)*1.45,3.06,Math.sin(a)*1.13+.06),.08,.08,O)}for(let i=1;i<6;i++){const a=i/6*Math.PI,p=P(Math.cos(a)*1.47,2.91,Math.sin(a)*1.15+.06);bin(1,'glow').box(p[0]-.04,p[1]-.012,p[2]-.04,p[0]+.04,p[1],p[2]+.04,C('#fff6dc'))}
+ // Сийлбэртэй ширээ, авдар
+ const chest=(x,z,w,d,y0,h)=>{L.b(x,z,w,d,y0+h-.05,y0+h,O2);L.b(x,z,w*.92,d*.9,y0+h*.6,y0+h-.05,O);for(const i of[-1,1])for(const j of[-1,1]){L.b(x+i*(w/2-.05),z+j*(d/2-.05),.08,.08,y0+.05,y0+h*.62,O2);L.b(x+i*(w/2-.025),z+j*(d/2-.025),.1,.1,y0,y0+.06,C('#8f3314'))}for(let i=0;i<Math.round(w/.13);i++){const u=x-w*.42+(i+.5)*w*.84/Math.round(w/.13);L.b(u,z+d*.455,.07,.012,y0+h*.68,y0+h*.84,C(i%2?'#e0b23a':'#3f7f5a'))}};
+ chest(-.25,.52,1.35,.52,0,.5);for(let i=0;i<3;i++)chest(-.72+i*.44,.5,.38,.34,.5,.34);L.c(0,.45,3.1,.75,1.6);
+ txt(1,at(1,'S',823,623.6),'zod',0,.8,2.15,2.95,.02);{const K=at(1,'S',803,623.6);locker(1,K,.47);locker(1,K,-.47)}
+ // Багана, монгол бичгийн самбар
+ {const x=X(800),z=Z(566),h=.23;bin(1,'paint').box(x-h,H,z-h,x+h,H+CL,z+h,TE);bin(1,'paint').box(x-h-.02,H,z-h-.02,x+h+.02,H+.12,z+h+.02,OR);solid(x-h,z-h,x+h,z+h,H,2*H);for(const [s,k] of[['N','s1'],['W','s2'],['S','s1'],['E','s2']]){const K=loc(1,x,z,SIDE[s]);txt(1,K,k,0,.42,1.05,2.5,h+.012)}}
+ // Цонхны ширээ, сандал
+ for(const f of[1,2])for(const py of[526,564,602]){const K=at(f,'E',878.9,py);K.b(0,.25,2.4,.45,.92,.96,C('#d9b27a'));K.b(0,.03,2.4,.02,.96,1.12,C('#cfa56b'));for(const s of[-1,1]){K.b(s*1.12,.42,.05,.05,0,.92,WHITE);K.b(s*1.12,.08,.05,.05,0,.92,WHITE)}K.c(0,.25,2.4,.46,1);for(const u of[-.6,.35]){K.b(u,.72,.3,.3,.62,.65,C('#ecd9b4'));for(const s of[-1,1])for(const t of[-1,1])K.b(u+s*.12,.72+t*.12,.03,.03,0,.62,WHITE)}}
+ for(const f of[1,2]){for(const c of[524.5,564.5,604.5]){const K=at(f,'E',883.5-4.6,c);blind(f,K,0,1.75,f==1?1.75:2.1)}for(let i=0;i<4;i++)plant(f,X(880.6),Z(556+i*5.5),.32,.93)}
+ cooler(1,at(1,'E',878.9,545),0);
+ // Шатны хашлагыг тойрсон ширээ
+ {const a=[X(766),H+.96,Z(540)],b=[X(727),H+.96,Z(564)],B=bin(1,'furn');B.bar(a,b,.42,.05,C('#dcb884'));for(const t of[.04,.5,.96]){const p=[a[0]+(b[0]-a[0])*t,0,a[2]+(b[2]-a[2])*t];B.box(p[0]-.03,H,p[2]-.03,p[0]+.03,H+.94,p[2]+.03,WHITE)}seg(a[0],a[2],b[0],b[2],.2,H,H+1)}
+ mirror(1,at(1,'N',795,507.8),0,1.25,.55,2.1);sofa(1,at(1,'N',868,509),0,1.5,SGT);
+ for(const f of[1,2]){beam(f,770,566,879,566);beam(f,800,508,800,566);beam(f,800,566,800,623);for(let i=0;i<4;i++)beam(f,300+i*110,581,300+i*110,623,3.12,.28);beam(f,808,300,851,300,3.0);beam(f,808,400,851,400,3.0)}}
+/* Хашлагын ногоон тор */
+for(const f of[1,2]){const N=(a,b)=>{const B=bin(f,'net'),y=f*H,L=Math.hypot(b[0]-a[0],b[1]-a[1])*S;const p=[X(a[0]),Z(a[1])],q=[X(b[0]),Z(b[1])];B.quad([p[0],y+.05,p[1]],[q[0],y+.05,q[1]],[q[0],y+.93,q[1]],[p[0],y+.93,p[1]],[1,1,1],[0,0,L,0,L,.9,0,.9])};N([762,536.3],[721,560.8]);if(f==2)N([694,560.8],[721,560.8])}
+
+/* ---------- Төв шатны хажуугийн нойлын үүд, 3 давхарт ижил ---------- */
+for(const f of[0,1,2]){const y=f*H,cx=[693.5,693,693.5][f],wy=[560,559,559.5][f],sy=[579,578.5,579][f],wx=[623,621.5,622.5][f],UP=[OR,TE,TE3][f],b=(x0,y0,x1,y1,h0,h1,c,m='furn')=>bin(f,m).box(X(x0),y+h0,Z(y0),X(x1),y+h1,Z(y1),c),W=C('#f1f1ee'),e=1.35;
+ // Шавар угаах цагаан тосгуур
+ const L=at(f,'N',685.5,wy+1.4);for(const s of[-1,1])L.b(s*.34,.33,.07,.62,0,.64,W);L.b(0,.62,.75,.05,0,.64,W);L.b(0,.03,.75,.05,0,.64,W);L.b(0,.33,.66,.6,0,.22,C('#8e9294'));for(const s of[-1,1])L.b(s*.34,.33,.1,.66,.64,.67,C('#fbfbf9'));L.b(0,.62,.78,.1,.64,.67,C('#fbfbf9'));L.b(0,.04,.78,.08,.64,.67,C('#fbfbf9'));L.c(0,.33,.75,.66,.9);
+ L.b(.2,.05,.34,.03,.67,1.0,W);L.b(.2,.09,.03,.08,.8,.83,C('#c2a14a'));L.b(.2,.09,.09,.03,.85,.87,C('#2d4fae'));
+ const T1=at(f,'N',677.5,wy+1.4);for(const [x,c] of[[0,'#c9ced1'],[.06,'#aeb5b9']]){T1.b(x,.07,.022,.022,.05,1.2,C(c));T1.b(x,.07,.03,.03,1.2,1.42,C('#7fc0b8'))}T1.b(.03,.12,.32,.1,0,.05,C('#6fa9b5'));
+ brd(f,at(f,'N',672.5,wy+1.4),'warn',0,.5,1.33,1.83,C('#e6e6e0'));
+ // TOILET тэмдэг: буланг тойрсон
+ txt(f,at(f,'N',689.4,wy+1.4),'wcS',0,.62,1.72,2.42,.012);txt(f,f?at(f,'W',cx+1.45,555):at(0,'W',698.45,571),'wcE',0,.72,1.72,2.42,.012);
+ // Эмэгтэй, эрэгтэй өрөөний тэмдэг: хаалга бүрийн зүүн талд
+ for(const [k,px,w] of[['wcW',[628.2,627.4,627.8][f],.21],['wcM',656,.16]]){const K=at(f,'N',px,[545,544,544.5][f]+1.4);K.b(0,.02,.34,.03,1.42,1.94,W);K.b(0,.008,.38,.02,1.4,1.96,C(k=='wcW'?'#b14ac0':'#2f78bd'));txt(f,K,k,0,w,1.47,1.88,.05)}
+ // Цагаан булангийн хүрээ, суурь
+ const tr=(px,py,h=2.95)=>b(px-.55,py-.55,px+.55,py+.55,0,h,W);if(f)tr(cx+1.4,wy+1.4,CL);tr(668.9,sy-1.3);tr(668.9,sy+1.4);b(652,sy+1.3,659,sy+3.2,0,CL,[1,1,1],'wall');tr(659,sy+3.2,CL);tr(652,sy+3.2,CL);
+ // Дээд дам нуруу, хувин, хяналтын хуудас
+ b(666.5,wy+1.4,670.5,sy-1.3,2.75,CL,WHITE,'paint');b(wx+1.5,wy-1.4,668,wy+1.4,2.8,CL,UP,'paint');
+ bin(f,'furn').cyl(X(661),y,y+.27,Z(573),.11,.14,12,C('#a9b83a'));
+ {const K=at(f,'W',wx+1.4,573.3);K.b(0,.01,.72,.012,1.25,1.72,C('#232634'));for(const h of[1.32,1.5])for(let i=0;i<7;i++)for(let j=0;j<2;j++)K.b(-.29+i*.097,.02,.082,.006,h+j*.062,h+j*.062+.05,W);K.b(0,.02,.64,.006,1.64,1.69,W)}
+ // Коридорын намхан цагаан шүүгээ
+ if(f==2){const K=at(f,'S',681,623.2);for(const s of[-1,1]){const x=s*.46;K.b(x,.22,.9,.44,0,1.2,C('#d3d6d6'));for(let i=0;i<3;i++)for(let j=0;j<3;j++){const u=x-.295+i*.295,h=.05+j*.38;K.b(u,.445,.275,.015,h,h+.36,C('#f3f4f2'));K.b(u+.1,.458,.015,.012,h+.16,h+.22,DARK)}K.b(x,.22,.94,.48,1.2,1.24,W)}K.c(0,.22,1.86,.46,1.25)}}
+
+/* ================= 209.б ДУУ БИЧЛЭГИЙН СТУДИ ================= */
+// Орон нутгийн координат: -z нь цонхтой хойд хана (дууны бүхээг), +z нь коридорын хаалга
+{const f=1,L=loc(f,X(351.5),Z(543.5),0),y=f*H,B=bin(f,'furn'),SF=bin(f,'soft'),GW=bin(f,'glow'),SL=C('#2b3140'),SL2=C('#39415a'),FM=C('#23262c'),FM2=C('#3a3e47'),AC=C('#8a2f3c'),OK=C('#b07a45'),OK2=C('#c8935a'),BK=C('#15171a'),GY=C('#8d949b'),LED=C('#7a5cff'),w=1.54,d=2.5,zp=-.62;
+ // Хана: дуу намсгагч хөөсөн хавтан, модон судал
+ const foam=(K,x,h,c,v)=>{K.b(x,.03,.47,.05,h,h+.47,FM);for(let i=0;i<5;i++)v?K.b(x-.19+i*.095,.07,.05,.05,h+.01,h+.46,c):K.b(x,.07,.45,.05,h+.015+i*.092,h+.06+i*.092,c)};
+ const wW=at(f,'W',329.9,543.5),wE=at(f,'E',372.6,543.5),wS=at(f,'S',351.5,577.1),wN=at(f,'N',351.5,509);
+ for(const K of[wW,wE]){K.b(0,.012,2*d,.024,0,CL,SL);K.b(0,.03,2*d,.05,0,.1,BK);K.b(0,.03,2*d,.03,3.05,3.09,OK)}
+ for(const [a,b] of[[-1.62,-.71],[.414,1.62]]){wS.b((a+b)/2,.012,b-a,.024,0,CL,SL);wS.b((a+b)/2,.03,b-a,.05,0,.1,BK)}wS.b(-.148,.012,1.18,.024,2.13,CL,SL);
+ // Баруун хананд x+ нь хойд зүг, зүүн хананд x+ нь урд зүг
+ for(let i=0;i<4;i++)for(let j=0;j<5;j++){foam(wW,.95+i*.49-.06,.2+j*.5,(i+j)%3==0?AC:FM2,(i+j)%2);foam(wE,-.89-i*.49,.2+j*.5,(i+j)%3==1?AC:FM2,(i+j)%2)}
+ for(let i=0;i<4;i++)for(let j=0;j<2;j++)foam(wE,-.02+i*.52,1.75+j*.52,(i+j)%2?FM2:AC,(i+j)%2);
+ for(let i=0;i<26;i++)wW.b(-2.4+i*.115,.05,.055,.05,.1,3.05,i%2?OK:OK2);
+ GW.box(...(p=>[p[0]-.01,y+3.1,p[1]-2.45,p[0]+.01,y+3.115,p[1]+2.45])(wW.w(0,.05)),LED);GW.box(...(p=>[p[0]-.01,y+3.1,p[1]-2.45,p[0]+.01,y+3.115,p[1]+2.45])(wE.w(0,.05)),LED);
+ // Хивсэнцэр
+ {const p=L.w(-w,-d),q=L.w(w,d);B.box(p[0],y+.004,p[1],q[0],y+.016,q[1],C('#30343c'));const a=L.w(-.95,.3),b=L.w(.75,1.5);B.box(a[0],y+.016,a[1],b[0],y+.024,b[1],C('#5a2430'));const e=L.w(-.88,.37),g=L.w(.68,1.43);B.box(e[0],y+.024,e[1],g[0],y+.028,g[1],C('#7a3040'))}
+ // Цонхыг хаасан зузаан хөшиг
+ drape(f,'x',Z(509)+.16,X(329.6),X(372.8),y+.03,y+3.05,C('#4a1a2a'),{amp:.045,fr:34});L.b(0,-d+.12,3.0,.04,3.05,3.09,OK);
+ // Шилэн хана, бүхээгийн хаалга
+ const gx0=-w,gx1=.48,gx2=1.4;L.b((gx0+gx1)/2,zp,gx1-gx0,.12,0,.98,SL2);L.b((gx0+gx1)/2,zp,gx1-gx0,.16,.98,1.03,OK);L.b(0,zp,2*w,.12,2.3,CL,SL2);L.b(0,zp,2*w,.15,2.26,2.32,OK);L.b(gx1,zp,.09,.15,0,2.3,OK);L.b(gx2+.07,zp,.15,.15,0,2.3,OK);L.b(gx0+.03,zp,.06,.15,1,2.3,OK);
+ for(const o of[0])quad(bin(f,'glassIn'),L,(gx0+gx1)/2,zp+o,gx1-gx0-.1,1.03,2.26);
+ {const a=L.w(gx0,zp),b=L.w(gx1,zp),c=L.w(gx2+.05,zp),e=L.w(w+.05,zp);seg(a[0],a[1],b[0],b[1],.06,y,y+2.3);seg(c[0],c[1],e[0],e[1],.06,y,y+2.3)}
+ // Нээлттэй шилэн хаалга (бүхээг рүү)
+ L.b(gx2,zp-.48,.045,.07,.03,2.22,OK);for(const [a,b] of[[.03,.16],[1.0,1.08],[2.14,2.22]])L.b(gx2,zp-.48,.04,.84,a,b,OK);for(const z of[-.08,-.88])L.b(gx2,zp+z,.045,.07,.03,2.22,OK);L.b(gx2-.04,zp-.84,.05,.03,.95,1.15,GY);
+ // Бүхээг дотор: микрофон, поп шүүлтүүр, нотны тавиур, сандал, чихэвч
+ {const m=L.w(-.45,-1.55),P=(u,h,v)=>[m[0]+u,y+h,m[1]+v];B.cyl(m[0],y+.016,y+.04,m[1],.16,.15,18,BK);B.cyl(m[0],y+.04,y+1.62,m[1],.013,.013,10,GY);B.bar(P(0,1.6,0),P(.24,1.68,.0),.018,.018,GY);SF.cyl(m[0]+.27,y+1.4,y+1.52,m[1],.032,.032,14,C('#c9ced3'));SF.cyl(m[0]+.27,y+1.52,y+1.63,m[1],.036,.03,14,C('#6f767d'));for(let i=0;i<12;i++){const a=i*.5236,b=a+.5236;B.bar(P(.27+Math.cos(a)*.07,1.53+Math.sin(a)*.09,0),P(.27+Math.cos(b)*.07,1.53+Math.sin(b)*.09,0),.007,.007,BK)}
+  for(let i=0;i<16;i++){const a=i*.3927,b=a+.3927;B.bar(P(.27+Math.cos(a)*.085,1.53+Math.sin(a)*.085,-.14),P(.27+Math.cos(b)*.085,1.53+Math.sin(b)*.085,-.14),.01,.01,BK)}bin(f,'glassIn').quad(P(.19,1.45,-.14),P(.35,1.45,-.14),P(.35,1.61,-.14),P(.19,1.61,-.14),[.1,.1,.1]);B.bar(P(.27,1.445,-.14),P(0,1.3,0),.009,.009,GY);
+  // чихэвч тавиур дээр
+  for(const s of[-1,1])SF.cyl(m[0]+s*.0-.05,y+1.14,y+1.22,m[1]+s*.075,.035,.035,12,BK);for(let i=0;i<8;i++){const a=i*.3927,b=a+.3927;B.bar(P(-.05,1.2+Math.sin(a)*.1,Math.cos(a)*.08),P(-.05,1.2+Math.sin(b)*.1,Math.cos(b)*.08),.018,.014,BK)}
+  const L2=L,n=L.w(.32,-1.85);B.cyl(n[0],y+.016,y+1.1,n[1],.012,.012,8,BK);for(let i=0;i<3;i++){const a=i*2.094;B.bar([n[0],y+.2,n[1]],[n[0]+Math.cos(a)*.24,y+.02,n[1]+Math.sin(a)*.24],.014,.014,BK)}L2.b(.32,-1.86,.46,.02,1.08,1.4,BK);L2.b(.32,-1.83,.46,.06,1.06,1.08,BK);L2.b(.24,-1.845,.2,.006,1.09,1.36,C('#fbfaf4'));L2.b(.45,-1.845,.18,.006,1.09,1.34,C('#f4f1e4'));for(let i=0;i<5;i++)for(const x of[.24,.45])L2.b(x,-1.84,.15,.004,1.12+i*.045,1.123+i*.045,C('#50545a'));
+  const s=L.w(-1.1,-2.0);SF.cyl(s[0],y+.66,y+.72,s[1],.17,.17,18,AC);for(let i=0;i<4;i++){const a=.785+i*1.571;B.bar([s[0]+Math.cos(a)*.1,y+.66,s[1]+Math.sin(a)*.1],[s[0]+Math.cos(a)*.19,y+.02,s[1]+Math.sin(a)*.19],.022,.022,GY)}L.c(-.45,-1.55,.3,.3,1.6);L.c(.32,-1.86,.4,.2,1.3);L.c(-1.1,-2,.34,.34,.7)}
+ // Удлага: ширээ, микшер, дэлгэц, хянагч чанга яригч
+ {const x=-.55,z=-.17;L.b(x,z,1.92,.76,.7,.745,OK);L.b(x,z+.37,1.92,.03,.68,.75,BK);for(const s of[-1,1])L.b(x+s*.92,z,.06,.7,0,.7,BK);L.b(x,z-.24,1.92,.26,.86,.89,OK2);for(const s of[-1,1])L.b(x+s*.9,z-.24,.03,.24,.745,.86,BK);L.c(x,z,1.92,.76,.9);
+  L.b(x,z-.27,.95,.035,1.0,1.42,BK);L.b(x,z-.29,.08,.05,.89,1.05,GY);L.b(x,z-.27,.3,.17,.89,.9,GY);quad(bin(f,'scr'),L,x,z-.249,.92,1.02,1.405,UV(bx.daw));
+  for(const s of[-1,1]){const u=x+s*.76,q=L.w(u,z-.135);L.b(u,z-.25,.24,.22,.89,1.27,BK);for(const [h,r] of[[1.0,.082],[1.17,.04]]){const n=20;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,P=(t,k,o)=>[q[0]+Math.cos(t)*k,y+h+Math.sin(t)*k,q[1]+o];B.quad(P(a,r,.004),P(b,r,.004),P(b,.0001,-.006),P(a,.0001,-.006),h<1.1?C('#d8b23c'):C('#c9ced3'));B.quad(P(a,r*1.14,.002),P(b,r*1.14,.002),P(b,r,.006),P(a,r,.006),C('#30343a'))}}GW.box(q[0]-.1,y+.915,q[1]+.001,q[0]-.085,y+.93,q[1]+.006,C('#55b6ff'))}
+  // Микшер: өнгөт товч, гулсуур
+  L.b(x+.12,z+.12,1.0,.42,.745,.79,C('#24282e'));L.b(x+.12,z+.12,1.04,.44,.745,.765,OK);for(let i=0;i<14;i++){const u=x-.32+i*.068,c=['#e8503a','#f0b72f','#4fb0e8'].map(C);for(let j=0;j<4;j++)L.b(u,z-.045+j*.04,.02,.02,.79,.806,c[j%3]);L.b(u,z+.22,.007,.16,.79,.7915,BK);L.b(u,z+.17+((i*7)%5)*.022,.024,.035,.79,.808,i==13?C('#d8433a'):C('#e6e9ec'));const p=L.w(u,z+.12);GW.box(p[0]-.006,y+.79,p[1]-.006,p[0]+.006,y+.795,p[1]+.006,i%4?C('#5dff7a'):C('#ff5a4a'))}
+  L.b(x-.68,z+.14,.44,.15,.745,.765,C('#e6e9ec'));for(let i=0;i<13;i++)L.b(x-.875+i*.0325,z+.15,.029,.12,.765,.773,C('#fbfbf8'));for(const i of[0,1,3,4,5,7,8,10,11])L.b(x-.859+i*.0325,z+.12,.016,.07,.773,.782,BK);
+  L.b(x+.8,z+.08,.1,.2,.745,.76,BK);
+  // Сандал
+  const c=L.w(x+.05,.78);B.cyl(c[0],y+.1,y+.44,c[1],.03,.03,10,GY);for(let i=0;i<5;i++){const a=i*1.2566+.3;B.bar([c[0],y+.1,c[1]],[c[0]+Math.cos(a)*.27,y+.06,c[1]+Math.sin(a)*.27],.04,.04,BK)}L.b(x+.05,.78,.5,.48,.44,.53,FM);L.b(x+.05,1.02,.46,.07,.6,1.16,FM);L.b(x+.05,1.065,.2,.02,.5,1.0,AC);for(const s of[-1,1]){L.b(x+.05+s*.28,.8,.05,.3,.7,.73,BK);L.b(x+.05+s*.28,.8,.03,.04,.5,.7,GY)}L.c(x+.05,.82,.46,.46,1)}
+ // Гитарууд, шүүгээ, буйдан
+ const guitar=(K,x,h,c,c2)=>{const S2=B,q=(u,hh)=>{const p=K.w(x+u,.1);return[p[0],y+h+hh,p[1]]},n=22,rad=t=>{const a=t*6.2832,s=Math.sin(a);return[Math.cos(a)*(s<0?.19:.145)*(1-.2*Math.exp(-((s-.12)**2)*18)),s*.24]};for(let i=0;i<n;i++){const a=rad(i/n),b=rad((i+1)/n),F=(p,z)=>{const e=K.w(x+p[0],z);return[e[0],y+h+p[1],e[1]]};S2.quad(F(a,.15),F(b,.15),F([0,0],.151),F([0,0],.151),c);S2.quad(F(b,.15),F(a,.15),F([0,0],.151),F([0,0],.151),c);S2.quad(F(a,.06),F(b,.06),F(b,.15),F(a,.15),c2);S2.quad(F(b,.06),F(a,.06),F(a,.15),F(b,.15),c2)}
+  K.b(x,.155,.09,.006,h-.01,h+.08,BK);K.b(x,.158,.12,.012,h-.12,h-.095,BK);K.b(x,.155,.05,.02,h+.1,h+.62,C('#3a2114'));K.b(x,.15,.075,.02,h+.62,h+.78,C('#3a2114'));for(let i=0;i<4;i++)K.b(x-.015+i*.01,.168,.0025,.0025,h-.1,h+.66,C('#e6e2d0'));K.b(x,.05,.08,.1,h+.6,h+.64,BK)};
+ guitar(wE,.38,.72,C('#d99a4a'),C('#7a4522'));guitar(wE,.98,.72,C('#8a2a22'),C('#3a1512'));
+ {const K=wE;K.b(1.75,.16,.8,.3,0,.62,BK);for(let i=0;i<3;i++){K.b(1.75,.315,.72,.012,.06+i*.18,.21+i*.18,C('#2f343b'));for(let j=0;j<7;j++){const p=K.w(1.47+j*.05,.325);GW.box(p[0]-.004,y+.13+i*.18,p[1]-.01,p[0]+.004,y+.145+i*.18,p[1]+.01,j<5?C('#5dff7a'):C('#ffb03a'))}K.b(2.0,.325,.06,.02,.1+i*.18,.16+i*.18,GY)}K.c(1.75,.16,.8,.32,.7);plant(f,...K.w(1.95,.16),.35,.62)}
+ {const K=at(f,'W',329.9,569);sofa(f,K,0,1.25,C('#46506a'))}
+ // Гэрэлт самбар, хаяг
+ {const K=loc(f,...L.w(-.53,zp+.075),0);K.b(0,.02,.92,.05,2.5,2.68,BK);quad(bin(f,'scr'),K,0,.047,.88,2.52,2.66,UV(bx.rec))}
+ {const K=at(f,'N',353.5,579.95);brd(f,K,'stu',0,1.15,2.92,3.18,OK)}
+ for(const [x,z] of[[-.5,-1.5],[.5,1.2],[-.7,.4]]){const p=L.w(x,z);SF.cyl(p[0],y+3.3,y+CL,p[1],.09,.07,16,BK);GW.cyl(p[0],y+3.293,y+3.3,p[1],.07,.07,14,C('#ffe6b8'))}}
+/* ================= 304.а ЗАХИРЛЫН ӨРӨӨ ================= */
+// Орон нутгийн координат: -z нь урд хана (захирлын ард), +x нь цонхтой баруун хана
+{const f=2,L=loc(f,X(771),Z(436),2),V=C('#5a3018'),V2=C('#6e3d20'),V3=C('#43230f'),GD=C('#d2a63f'),CR=C('#f1e6cf'),LE=C('#241b18'),GR=C('#1f4a38'),B=bin(f,'furn'),SF=bin(f,'soft'),w=2.49,d=2.775,y=f*H;
+ // Хананы модон хавтан, бор шар өнгийн ханын цаас, алтлаг хүрээ
+ const wall=(K,len,skip=[])=>{const free=(a,b)=>!skip.some(s=>b>s[0]&&a<s[1]);const parts=[];let k=-len/2;for(const s of[...skip,[len/2,len/2]]){if(s[0]>k)parts.push([k,s[0]]);k=s[1]}
+  for(const [a,b] of parts){const m=(a+b)/2,l=b-a;K.b(m,.012,l,.024,.95,CL,CR);K.b(m,.018,l,.036,0,.95,V2);K.b(m,.035,l,.07,.95,1.0,V);K.b(m,.03,l,.06,0,.12,V3);const n=Math.max(1,Math.round(l/.62)),q=l/n;for(let i=0;i<n;i++){const c=a+q*(i+.5);K.b(c,.04,q-.12,.016,.2,.87,V);K.b(c,.05,q-.2,.012,.24,.83,V2)}}
+  K.b(0,.05,len,.1,CL-.1,CL-.004,C('#fbf6ea'));K.b(0,.08,len,.02,CL-.13,CL-.1,GD)};
+ wall(at(f,'S',771,473.6),2*w);wall(at(f,'E',805.6,436),2*d);wall(at(f,'N',771,397.9),2*w,[[X(795)-X(771)-.585,X(795)-X(771)+.585]]);
+ {const K=at(f,'W',736.1,436);K.b(0,.035,2*d,.07,0,.82,V2);K.b(0,.045,2*d,.09,0,.12,V3);K.b(0,.05,2*d,.1,CL-.1,CL-.004,C('#fbf6ea'))}
+ // Хивс
+ const rug=(x0,z0,x1,z1,h,c)=>{const p=L.w(x0,z0),q=L.w(x1,z1);B.box(p[0],y+.004,p[1],q[0],y+h,q[1],c)};rug(-1.45,-1.1,1.25,1.75,.012,C('#5c1420'));rug(-1.36,-1.01,1.16,1.66,.0145,GD);rug(-1.32,-.97,1.12,1.62,.017,C('#74202b'));rug(-1.12,-.77,.92,1.42,.0195,C('#c9a566'));rug(-1.09,-.74,.89,1.39,.022,C('#5c1420'));
+ // Ажлын ширээ
+ const cx=-.1,dz=-1.12;L.b(cx,dz,2.1,.92,.72,.78,V3);L.b(cx,dz,2.14,.96,.78,.8,V);L.b(cx,dz-.03,1.0,.56,.8,.804,GR);for(const s of[-1,1]){L.b(cx+s*.78,dz,.48,.82,.06,.72,V2);for(let i=0;i<3;i++){L.b(cx+s*.78,dz-.415,.42,.02,.12+i*.2,.29+i*.2,V);L.b(cx+s*.78,dz-.435,.12,.02,.2+i*.2,.215+i*.2,GD)}}
+ L.b(cx,dz+.4,1.1,.04,.1,.72,V2);for(const s of[-1,0,1]){L.b(cx+s*.7,dz+.425,.6,.02,.16,.64,V);L.b(cx+s*.7,dz+.44,.48,.012,.22,.58,V2)}L.c(cx,dz,2.1,.92);
+ // Хурлын ширээ, 6 сандал
+ L.b(cx,.42,.95,2.1,.7,.75,V3);L.b(cx,.42,.99,2.14,.75,.765,V);for(const z of[-.3,1.1]){L.b(cx,z,.5,.12,.05,.7,V2);L.b(cx,z,.7,.2,0,.06,V3)}L.c(cx,.42,.95,2.1);
+ const arm=(x,z,s)=>{L.b(x,z,.46,.46,.42,.5,LE);for(const t of[-1,1]){L.b(x+s*.2,z+t*.2,.04,.04,0,.98,V3);L.b(x-s*.2,z+t*.2,.04,.04,0,.42,V3)}L.b(x+s*.21,z,.06,.4,.56,1.0,LE);L.b(x+s*.21,z,.05,.46,.98,1.03,V);L.c(x,z,.46,.46)};for(const s of[-1,1])for(const z of[-.2,.45,1.1])arm(cx+s*.72,z,s);
+ // Захирлын сандал: өндөр арьсан түшлэг
+ {const q=L.w(cx,-2.02);B.cyl(q[0],y+.08,y+.42,q[1],.035,.035,10,MET);for(let i=0;i<5;i++){const a=i*1.2566;B.bar([q[0],y+.08,q[1]],[q[0]+Math.cos(a)*.32,y+.05,q[1]+Math.sin(a)*.32],.05,.04,DARK)}
+  L.b(cx,-2.0,.6,.56,.42,.54,LE);L.b(cx,-2.27,.58,.11,.54,.96,LE);L.b(cx,-2.3,.56,.11,.97,1.28,LE);L.b(cx,-2.31,.48,.12,1.29,1.46,LE);L.b(cx,-2.35,.5,.03,.6,1.4,V3);
+  for(const s of[-1,1]){L.b(cx+s*.33,-2.0,.07,.42,.68,.73,V);L.b(cx+s*.33,-2.02,.04,.05,.46,.68,MET)}L.c(cx,-2.05,.6,.6)}
+ // Ширээн дээр: дэлгэц, утас, ном, гэрэл, нэрийн хавтан, жижиг туг
+ L.b(cx+.62,dz+.05,.58,.03,.94,1.28,DARK);L.b(cx+.62,dz+.05,.06,.05,.8,.96,MET);L.b(cx+.62,dz+.05,.24,.16,.8,.812,MET);L.b(cx+.55,dz-.24,.42,.14,.8,.82,DARK);
+ L.b(cx-.7,dz-.22,.2,.22,.8,.84,DARK);L.b(cx-.76,dz-.22,.06,.24,.84,.88,C('#15171a'));for(const [i,c] of[[0,'#7a2320'],[1,'#234a6e'],[2,'#c9a227']])L.b(cx-.585,dz+.16,.3-i*.02,.22,.8+i*.035,.835+i*.035,C(c));L.b(cx-.05,dz-.05,.23,.32,.804,.809,C('#fbfaf5'));
+ {const q=L.w(cx-.98,dz+.2);B.cyl(q[0],y+.8,y+.83,q[1],.09,.09,16,GD);B.cyl(q[0],y+.83,y+1.12,q[1],.013,.013,8,GD);SF.cyl(q[0],y+1.12,y+1.27,q[1],.14,.08,18,GR);bin(f,'glow').cyl(q[0],y+1.105,y+1.12,q[1],.11,.11,14,C('#fff0c4'))}
+ {const K=loc(f,...L.w(cx,dz+.38),0);K.b(0,0,.46,.06,.8,.9,GD);quad(bin(f,'brd'),K,0,.032,.44,.806,.894,UV(bx.npl))}
+ // Захирлын ард: сургуулийн нэртэй модон хана
+ {const K=at(f,'S',771,473.6);K.b(0,.04,3.3,.05,1.0,2.95,V2);for(let i=0;i<=11;i++)K.b(-1.65+i*.3,.07,.035,.02,1.0,2.95,V3);K.b(0,.07,3.34,.03,2.93,2.98,GD);quad(bin(f,'brd'),K,0,.092,2.7,2.02,2.62,UV(bx.dname));for(const [a,b] of[[2.62,2.65],[1.99,2.02]])K.b(0,.09,2.76,.03,a,b,GD);for(const s of[-1,1])K.b(s*1.365,.09,.03,.03,1.99,2.65,GD);
+  bin(f,'glow').box(...(p=>[p[0]-1.6,y+2.99,p[1]-.01,p[0]+1.6,y+3.005,p[1]+.01])(K.w(0,.05)),C('#ffdf9a'));
+  // Намхан тавиур, цом, төрийн далбаа
+  K.b(0,.2,1.9,.32,0,.8,V2);K.b(0,.2,1.96,.36,.8,.84,V3);for(let i=0;i<4;i++){K.b(-.71+i*.475,.365,.43,.02,.08,.74,V);K.b(-.71+i*.475+(i%2?-.16:.16),.385,.02,.03,.36,.48,GD)}K.c(0,.2,1.9,.34);
+  for(const [x,s] of[[-.75,.3],[-.52,.38],[.52,.38],[.75,.3]]){const q=K.w(x,.2),c=(a,b,r0,r1,k)=>SF.cyl(q[0],y+.84+a*s,y+.84+b*s,q[1],r0*s,r1*s,14,k);c(0,.16,.16,.15,DARK);c(.16,.45,.05,.05,GD);c(.45,.9,.08,.24,GD);c(.9,.95,.25,.25,GD)}
+  const q=K.w(-2.05,.36);B.cyl(q[0],y,y+.06,q[1],.17,.17,16,GD);B.cyl(q[0],y+.06,y+2.35,q[1],.016,.016,8,GD);SF.cyl(q[0],y+2.35,y+2.45,q[1],.035,.002,8,GD);const FR=C('#c8202f'),FB=C('#1a5fb4');[[FR,0],[FB,.15],[FR,.3]].forEach(([c,o])=>drape(f,'x',q[1],q[0]+.02+o,q[0]+.17+o,y+1.0,y+2.28,c,{amp:.03,fr:26}))}
+ // Шилтэй номын шүүгээ (зүүн хана)
+ {const K=at(f,'E',805.6,440),W=2.7;K.b(0,.03,W,.03,0,2.35,V);for(const h of[0,.72,1.12,1.52,1.92,2.32])K.b(0,.19,W,.36,h,h+.035,V);for(let i=0;i<=4;i++)K.b(-W/2+i*W/4,.19,.04,.36,0,2.35,V2);K.b(0,.2,W+.08,.42,2.35,2.42,V3);K.b(0,.41,W+.08,.02,2.33,2.35,GD);
+  for(let i=0;i<4;i++){const c=-W/2+(i+.5)*W/4;K.b(c,.375,W/4-.05,.02,.05,.71,V2);K.b(c,.39,W/4-.2,.012,.13,.63,V);K.b(c+(i%2?-.24:.24),.4,.02,.03,.36,.46,GD);
+   for(let r=0;r<4;r++){let u=c-W/8+.05;const e=c+W/8-.06,h=.755+r*.4;if((i+r)%4==1){const q=K.w(c,.2);SF.cyl(q[0],y+h,y+h+.05,q[1],.07,.06,12,DARK);SF.cyl(q[0],y+h+.05,y+h+.12,q[1],.015,.015,8,GD);SF.cyl(q[0],y+h+.12,y+h+.26,q[1],.03,.08,14,GD);quad(bin(f,'brd'),K,c-.18,.12,.2,h,h+.14,UV(bx.ce1));quad(bin(f,'brd'),K,c+.18,.12,.2,h,h+.14,UV(bx.ce2));continue}while(u<e){const t=.028+rnd()*.03;K.b(u+t/2,.17,t-.004,.2,h,h+.22+rnd()*.1,pick(['#6b1f1f','#1f3f5f','#2f5a3c','#8a6a2a','#3a2a4a','#d8cba8'].map(C)));u+=t}}
+   quad(bin(f,'glassIn'),K,c,.385,W/4-.05,.76,2.31)}K.c(0,.2,W,.42,2.2)}
+ // Цонхны дэргэд: арьсан буйдан, кофены ширээ, зузаан хөшиг
+ {const K=at(f,'W',736.4,437);sofa(f,K,0,1.05,LE);for(const s of[-1,1])K.b(s*.6,.42,.16,.72,.02,.6,LE);K.b(0,1.12,.8,.4,.38,.42,V);for(const s of[-1,1])K.b(s*.34,1.12,.05,.34,0,.38,V3);const q=K.w(.15,1.12);SF.cyl(q[0],y+.42,y+.52,q[1],.035,.05,12,WHITE);K.c(0,1.12,.8,.4,.5);
+  for(const c of[417,457])for(const s of[-1,1])drape(f,'z',X(736.1)+.13,Z(c+s*12),Z(c+s*17.5),y+.03,y+2.9,C('#6b1530'),{amp:.035,fr:42});for(const c of[417,457]){drape(f,'z',X(736.1)+.17,Z(c-18),Z(c+18),t=>y+2.62-.16*Math.abs(Math.sin(t*9.42)),y+2.98,C('#a8842f'),{amp:.02,fr:42})}}
+ // Лааны хэлбэртэй зүүлтэт гэрэл
+ {const q=L.w(cx,.42),R0=.42;B.cyl(q[0],y+2.78,y+CL,q[1],.012,.012,8,GD);SF.cyl(q[0],y+2.62,y+2.8,q[1],.05,.03,14,GD);SF.cyl(q[0],y+3.36,y+CL,q[1],.05,.1,16,GD);for(let i=0;i<8;i++){const a=i*.7854,c=Math.cos(a),s=Math.sin(a),P=(r,h)=>[q[0]+c*r,y+h,q[1]+s*r];B.bar(P(.04,2.68),P(R0*.55,2.58),.018,.018,GD);B.bar(P(R0*.55,2.58),P(R0,2.68),.018,.018,GD);const p=P(R0,0);SF.cyl(p[0],y+2.68,y+2.7,p[2],.05,.05,10,GD);SF.cyl(p[0],y+2.7,y+2.78,p[2],.014,.014,8,WHITE);ball(bin(f,'glow'),p[0],y+2.82,p[2],.034,C('#ffe2a0'),8,6)}}
+ // Зураг, цэцэг, хаяг
+ {const K=at(f,'N',757,397.9);for(const [a,b] of[[1.42,1.48],[2.3,2.36]])K.b(0,.045,1.75,.05,a,b,GD);for(const s of[-1,1])K.b(s*.845,.045,.06,.05,1.42,2.36,GD);txt(f,K,'mural',0,1.64,1.48,2.3,.05);const J=at(f,'N',743,399);plant(f,...J.w(0,.35),1.25)}plant(f,X(801),Z(468.5),1.35);
+ {const K=at(f,'S',795,394.95);brd(f,K,'dir',0,.95,2.9,3.12,GD)}brd(f,at(f,'W',808.2,398),'dir',0,1.1,1.5,1.76,GD)}
+/* ================= 3-Р ДАВХАР: БАЙГАЛИЙН УХААН ================= */
+{const L=at(2,'S',842,623);txt(2,L,'mural',0,5.0,.55,2.75,.02);L.b(0,.012,5.1,.02,.5,.55,C('#4a3a2a'));L.b(0,.012,5.1,.02,2.75,2.8,C('#4a3a2a'));for(let i=0;i<13;i++){const p=L.w(-2.4+i*.4,.3+(i%2)*.25);plant(2,p[0],p[1],.55+rnd()*.75)}L.b(0,.62,5.1,.06,0,.14,C('#5b4a3a'));L.c(0,.35,5.1,.7,1.2);
+ const K=at(2,'W',808.2,428);brd(2,K,'plan1',0,2.2,.85,2.55,C('#b98a45'));brd(2,at(2,'W',808.2,455),'plan2',0,1.55,.85,2.55,C('#b98a45'));txt(2,at(2,'W',808.2,345),'info',0,1.5,1.2,2.3,.025);
+ locker(2,at(2,'W',808.2,486),0);{const D=at(2,'E',850.6,288);D.b(0,.25,1.5,.5,.06,.44,C('#241d1e'));D.b(-.375,.25,.73,.5,.44,.5,C('#2f2627'));D.b(.375,.25,.73,.5,.44,.5,C('#2f2627'));D.c(0,.25,1.5,.5)}
+ {const x=X(800),z=Z(566),h=.23;bin(2,'paint').box(x-h,2*H,z-h,x+h,2*H+CL,z+h,TE3);bin(2,'paint').box(x-h-.02,2*H,z-h-.02,x+h+.02,2*H+.12,z+h+.02,OR);solid(x-h,z-h,x+h,z+h,2*H,3*H)}
+ for(const [px,py] of[[812,512],[870,512],[772,618]])plant(2,X(px),Z(py),1.1)}
+
+/* ================= 201 УРЛАГ ЗААЛ ================= */
+{const f=1,B=bin(1,'furn'),y=H,b=(x0,y0,x1,y1,h0,h1,c,m='furn')=>bin(1,m).box(X(x0),y+h0,Z(y0),X(x1),y+h1,Z(y1),c),TOP=6.55;
+ // Тайз
+ b(661,268,736,313,0,.76,C('#6f7f8a'));b(661,267.6,736,313,.76,.8,C('#b9935a'));surf.push({x0:X(661),z0:Z(268),x1:X(736),z1:Z(313),ax:'x',h0:y+.8,h1:y+.8});
+ for(const [i,h] of[[0,.53],[1,.27]]){b(736+i*5,284,741+i*5,302,0,h,C('#d1a73a'));surf.push({x0:X(736+i*5),z0:Z(284),x1:X(741+i*5),z1:Z(302),ax:'x',h0:y+h,h1:y+h})}
+ const zf=Z(267),dr=(a,c,y0,y1,col,o)=>drape(1,'x',o?.z??zf,X(a),X(c),typeof y0=='function'?t=>y+y0(t):y+y0,y+y1,col,o);
+ dr(661,804,t=>3.55+.25*Math.sin(t*3.14),TOP,MAR,{amp:.06,fr:30});dr(661,804,t=>3.33+.25*Math.sin(t*3.14),3.62,FRN,{amp:.03,fr:60,z:zf-.05});
+ dr(661,668,.8,3.7,MAR,{z:zf+.12});dr(726,737,.0,3.7,MAR,{z:zf+.12});
+ dr(738,803.5,2.0,3.6,LB,{z:zf+.03});dr(738,803.5,.12,2.15,LB,{z:zf+.1});
+ dr(661,676,.8,4.6,GOLD,{z:Z(306)});dr(716,736,.8,4.6,GOLD,{z:Z(306)});dr(661,736,t=>3.7+.35*Math.sin(t*3.14),4.8,GOLD,{z:Z(284),amp:.04});dr(661,736,t=>3.45+.4*Math.sin(t*3.14),4.1,LB,{z:Z(285.5),amp:.04});dr(668,673,.8,4.6,LB,{z:Z(300)});dr(719,724,.8,4.6,LB,{z:Z(300)});
+ b(661,309,736,313,.8,5.2,C('#2a2224'));{const K1=C('#0c0e10'),K2=C('#2a2e33');b(667.1,296.8,729.9,300.4,.98,3.66,K1);for(const [x0,x1] of[[667.1,667.5],[729.5,729.9]])b(x0,296.2,x1,296.9,.98,3.66,K1);b(667.1,296.2,729.9,296.9,.98,1.03,K1);b(667.1,296.2,729.9,296.9,3.61,3.66,K1);b(667.1,295.2,729.9,300.8,.8,.98,K2);
+ for(const x of[676,698.5,721]){b(x-.7,300.4,x+.7,301.8,.8,3.6,K2);b(x-.7,300.4,x+.7,308,.8,.86,K2)}solid(X(667),Z(295),X(730),Z(303),y+.8,y+3.6)}
+ for(const x of[665.5,731]){for(const h of[.8,1.42])b(x-3.6,270,x+3.6,277.5,h,h+.6,C('#17191b'));for(const h of[1.1,1.72])for(const o of[-.0])bin(1,'furn').cyl(X(x),y+h-.17,y+h-.17+.001,Z(269.9),.17,.17,12,C('#2b2e31'))}
+ b(670,279,728,279.5,4.05,4.09,C('#d8dcde'));for(let i=0;i<8;i++){const x=674+i*7;b(x-1,277.6,x+1,280.6,3.78,4.02,C('#17181a'));b(x-.8,277.3,x+.8,277.6,3.82,3.98,C('#fff2c8'),'glow')}
+ xmas(1,X(727.5),Z(257.5),1.95,0);for(let i=0;i<4;i++)b(716+i*3.8,250-(i%2)*2.6,719.2+i*3.8,253-(i%2)*2.6,0,.26+(i%3)*.07,pick([C('#c8262b'),C('#d9dde2'),C('#c94f8a'),C('#2f7a4a')]));
+ // Хана: цонхыг далдалсан хавтан, LED, модон хаяавч нь шэйдэрт
+ const w=(x0,y0,x1,y1,h0,h1)=>bin(1,'wall').box(X(x0),y+h0,Z(y0),X(x1),y+h1,Z(y1));w(659.9,154,661,279,0,TOP);w(659.9,279,661,313,2.75,TOP);w(661,153.1,805,154.3,2.75,TOP);
+ for(const h of[2.76,3.32]){b(661,155,661.4,266,h-.015,h+.015,WHITE,'lamp');b(661,154.3,805,154.7,h-.015,h+.015,WHITE,'lamp');b(804.7,155,805.1,246,h-.015,h+.015,WHITE,'lamp')}
+ b(661,234,805,239,TOP-.5,TOP,C('#d8c08a'));b(661,234,665,239,0,TOP-.5,C('#dcc074'));solid(X(661),Z(234),X(665),Z(239),y,y+3);
+ // Тааз
+ {const c=[[659,153],[806,153],[806,265],[760,311],[754,314],[659,314]].map(p=>[X(p[0]),y+TOP,Z(p[1])]),q=[0,0,0,0,0,0,0,0],G=bin('c2','grid'),u=(...p)=>p.flatMap(v=>[v[0]/.6,v[2]/.6]);G.quad(c[0],c[1],c[2],c[3],[1,1,1],u(c[0],c[1],c[2],c[3]));G.quad(c[0],c[3],c[4],c[5],[1,1,1],u(c[0],c[3],c[4],c[5]));for(let i=0;i<4;i++)for(const py of[178,212,252])for(let k=-1;k<2;k++){const x=X(678+i*34),z=Z(py);bin('c2','lamp').box(x-.27,y+TOP-.03,z+k*.19-.05,x+.27,y+TOP-.01,z+k*.19+.05)}}
+ // Ханын зургууд
+ const W=py=>at(1,'W',661.05,py);pic(1,W(291),'mur1',0,2.2,3.75,6.25);brd(1,W(257),'cls',0,1.25,1.35,2.1,C('#e3c46a'));brd(1,W(222),'goal',0,1.6,1.15,2.6,C('#8a5a33'));txt(1,W(192),'ach',0,2.6,1.15,2.55,.02);pic(1,at(1,'N',722,154.35),'mur2',0,3.1,3.75,6.2);
+ blind(1,at(1,'W',656+4.6,293.5),0,1.8,1.1);for(const c of[750,787])blind(1,at(1,'N',c,149+4.6),0,1.8,1.2);
+ {const N=at(1,'N',676,154.4);for(let i=0;i<3;i++)locker(1,N,-.92+i*.93);const K=at(1,'E',805,205);mirror(1,K,0,5.2,.35,2.2)}
+ // Ширээ, сандал
+ const cR=C('#b5432f'),cB=C('#8a5536'),cW=C('#e6e3dc'),chr=C('#b9c0c4');const seat=(L,x,z,c)=>{L.b(x,z,.42,.42,.42,.48,c);extr(1,{y:L.y,w:(u,v)=>L.w(x+u,z+.2-v)},0,.42,[[-.03,.55],[-.05,.75],[-.04,.92],[0,.96],[.03,.92],[.02,.75],[.02,.55]],c);for(const s of[-1,1]){L.b(x+s*.2,z+.2,.025,.025,0,.9,chr);L.b(x+s*.2,z-.18,.025,.025,0,.44,chr);L.b(x+s*.2,z,.025,.4,.0,.025,chr)}};
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){const px=682+i*30,py=186+j*19;if(doors.some(d=>d.f==1&&Math.hypot(d.x-X(px),d.z-Z(py))<1.6))continue;const L=loc(1,X(px),Z(py),2);L.b(0,0,1.25,.5,.72,.75,C('#eef0f0'));for(const s of[-1,1]){L.b(s*.55,0,.05,.06,.05,.72,C('#9aa3a8'));L.b(s*.55,0,.06,.5,0,.05,C('#9aa3a8'))}seat(L,-.3,.45,pick([cR,cB,cR]));seat(L,.3,.45,pick([cR,cW,cB]));if(rnd()<.6)L.b(rnd()*.6-.3,0,.3,.22,.75,.765,WHITE);L.c(0,.18,1.25,.85)}
+ {const L=loc(1,X(775),Z(258),0);L.b(0,0,1.8,.04,.95,2.05,C('#f4f6f6'));L.b(0,0,1.86,.03,.9,.95,C('#c3c9cc'));for(const s of[-1,1]){L.b(s*.4,0,.05,.05,.1,.95,DARK);L.b(s*.4,0,.06,.6,.04,.1,DARK)}L.c(0,0,1.8,.3)}
+ {const L=loc(1,X(700),Z(228),0);L.b(0,.3,.05,.05,TOP-1.1,TOP,DARK);L.b(0,.3,.42,.34,TOP-1.25,TOP-1.08,C('#eef0f0'));L.b(0,.48,.1,.02,TOP-1.2,TOP-1.12,DARK)}}
+
+/* ================= ҮҮДНИЙ САРАВЧ (гадна) ================= */
+{const B=bin('out','paint'),BRN=C('#3a2a26'),x0=X(713),x1=X(840),z0=Z(698)+TH/2,z1=z0+3.9,mx=(x0+x1)/2,h=t=>2.75+1.0*Math.sin(Math.PI*(.04+.92*t)),K=bin('out','turf');
+ K.quad([x0,.016,z1+1.6],[x1,.016,z1+1.6],[x1,.016,z0-.3],[x0,.016,z0-.3],[1,1,1],[x0,0,x1,0,x1,z1+1.6-z0,x0,z1+1.6-z0]);K.quad([-15.5,.014,z0+6.2],[x0-.3,.014,z0+6.2],[x0-.3,.014,z0+.15],[-15.5,.014,z0+.15],[1,1,1],[-15.5,0,x0-.3,0,x0-.3,6,-15.5,6]);
+ const n=14,a=x0-.35,b=x1+.35,zz=[z0+.02,z0+1.3,z0+2.6,z1+.25];for(let i=0;i<n;i++){const t=i/n,u=(i+1)/n,p=[a+(b-a)*t,h(t)],q=[a+(b-a)*u,h(u)];bin('out','poly').quad([p[0],p[1]+.05,zz[3]],[q[0],q[1]+.05,zz[3]],[q[0],q[1]+.05,zz[0]],[p[0],p[1]+.05,zz[0]],[1,1,1],[t*3,0,u*3,0,u*3,1.3,t*3,1.3]);for(const z of zz)B.bar([p[0],p[1],z],[q[0],q[1],z],.08,.08,BRN);if(i%2==0)B.bar([p[0],p[1],zz[0]],[p[0],p[1],zz[3]],.07,.07,BRN)}B.bar([b,h(1),zz[0]],[b,h(1),zz[3]],.08,.08,BRN);
+ const orn=(p,q,y0,y1,big)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]),k=Math.max(2,Math.round(L/(big?.17:.24)));for(let i=1;i<k;i++){const x=p[0]+(q[0]-p[0])*i/k,z=p[1]+(q[1]-p[1])*i/k;B.box(x-.009,y0,z-.009,x+.009,y1,z+.009,BRN);if(!big)ball(bin('out','paint'),x,(y0+y1)/2,z,.035,BRN,5,3);else if(i%3==1){const dx=(q[0]-p[0])/L,dz=(q[1]-p[1])/L;for(const [cy,s] of[[.62,1],[.36,-1]])for(let m=0;m<9;m++){const a0=m/9*5.2,a1=(m+1)/9*5.2,r=t=>.1-.012*t,P=t=>[x+dx*Math.cos(t)*r(t)*s,cy+Math.sin(t)*r(t),z+dz*Math.cos(t)*r(t)*s];B.bar(P(a0),P(a1),.014,.014,BRN)}}}};
+ for(const s of[-1,1]){const X0=s<0?x0:x1,X2=X0-s*1.15,post=(x,z)=>{B.box(x-.06,0,z-.06,x+.06,2.72,z+.06,BRN);solid(x-.06,z-.06,x+.06,z+.06,-1,3)};post(X0,z1);post(X2,z1);
+  B.bar([X0,2.72,z0],[X0,2.72,z1],.09,.09,BRN);B.bar([X0,2.36,z0],[X0,2.36,z1],.05,.05,BRN);orn([X0,z0],[X0,z1],2.36,2.72);B.bar([X0,2.36,z1],[X2,2.36,z1],.05,.05,BRN);orn([X0,z1],[X2,z1],2.36,2.72);
+  B.bar([X0,.95,z0],[X0,.95,z1],.07,.06,BRN);B.bar([X0,.12,z0],[X0,.12,z1],.04,.04,BRN);orn([X0,z0],[X0,z1],.12,.95,1);B.bar([X0,.95,z1],[X2,.95,z1],.07,.06,BRN);B.bar([X0,.12,z1],[X2,.12,z1],.04,.04,BRN);orn([X0,z1],[X2,z1],.12,.95,1);seg(X0,z0,X0,z1,.05,-1,3);seg(X0,z1,X2,z1,.05,-1,3);
+  B.bar([X2,.95,z1],[X2,.75,z1+1.4],.06,.05,BRN);B.box(X2-.04,0,z1+1.36,X2+.04,.78,z1+1.44,BRN);for(let i=1;i<9;i++){const z=z1+i*.155;B.box(X2-.009,0,z-.009,X2+.009,.95-.2*i*.155/1.4,z+.009,BRN)}seg(X2,z1,X2,z1+1.4,.05,-1,3);
+  for(let i=0;i<6;i++){const t0=i/6*1.57,t1=(i+1)/6*1.57,P=t=>[X2-s*(.75-Math.cos(t)*.75),1.95+Math.sin(t)*.75,z1];B.bar(P(t0),P(t1),.05,.05,BRN)}
+  // Шар сандал
+  const L=loc(0,X0-s*.42,z0+2,s<0?3:1),Y=C('#d8a522');for(let i=0;i<4;i++)L.b(0,-.12+i*.11,1.9,.09,.43,.46,Y);for(let i=0;i<3;i++)L.b(0,-.26-i*.02,1.9,.03,.55+i*.13,.65+i*.13,Y);for(const u of[-.85,.85]){L.b(u,-.18,.05,.05,0,.92,DARK);L.b(u,.22,.05,.05,0,.45,DARK);L.b(u,0,.05,.45,.62,.66,DARK)}solid(X0-s*.1,z0+1,X0-s*.7,z0+3,-1,1)}
+ B.bar([x0,2.72,z1],[x1,2.72,z1],.09,.09,BRN);{const x=x0+.55,z=z1-.45;B.box(x-.22,0,z-.22,x+.22,.85,z+.22,C('#6d7276'));B.box(x-.25,.85,z-.25,x+.25,.92,z+.25,C('#d8dcde'));solid(x-.22,z-.22,x+.22,z+.22,-1,1)}
+ bin('out','lamp').box(mx-.6,h(.5)-.12,z0+1.9,mx+.6,h(.5)-.07,z0+2)}
+/* Давхар хоорондын хананы завсрыг битүүлнэ */
+{const g=(f,x0,y0,x1,y1)=>bin(f,'wall').box(X(x0),(f+1)*H-.22,Z(y0),X(x1),(f+1)*H+.02,Z(y1)),h=1.35;for(const f of[0,1]){g(f,806.5-h,149,806.5+h,f?266:213);g(f,853-h,149,853+h,213);g(f,135,578.7-h,f?197:326,578.7+h);g(f,135,625-h,197,625+h);g(f,693.3-h,508,693.3+h,560)}g(1,659,317.5-h,807,317.5+h);bin(1,'wall').bar([X(806.5),2*H-.1,Z(265)],[X(760),2*H-.1,Z(311.5)],.2,.24,[1,1,1])}
+return{surround,OR,TE,TE3,plant}};
