@@ -314,7 +314,7 @@ function desk(L,x,z,c){L.b(x,z,1.1,.48,.7,.74,BIRCH);L.b(x,z-.2,1.0,.02,.4,.7,BI
 function shelf(L,x,z,w,h=1.9,books=true,wood=C('#a87646')){const d=.32;L.b(x,z,w,.02,0,h,wood);for(const s of[-1,1])L.b(x+s*(w/2-.015),z,.03,d,0,h,wood);const n=Math.round(h/.38);for(let i=0;i<=n;i++){const y=i*(h-.03)/n;L.b(x,z,w,d,y,y+.03,wood);
   if(books&&i<n)for(const s of[-1,1]){let u=-w/2+.05;while(u<w/2-.12){const t=.05+rnd()*.12;if(rnd()<.9)L.b(x+u+t/2,z+s*.08,t-.008,.13,y+.03,y+.2+rnd()*.12,pick([C('#a33b32'),C('#2c5d8f'),C('#d9a93b'),C('#3e7d57'),C('#e6dfcf'),C('#6a4a86'),C('#c46a34')]));u+=t}}}L.c(x,z,w,d,1.8)}
 function cupboard(L,x,z,w=1,c=C('#c79a62')){L.b(x,z,w,.45,0,1.95,c);L.b(x,z-.23,.012,.015,.1,1.85,C('#6e4d2a'));for(const s of[-1,1])L.b(x+s*.06,z-.24,.02,.03,.95,1.1,MET);L.c(x,z,w,.45,1.8)}
-function tdesk(L,x,z,pc,s=1){L.b(x,z,1.4,.65,.72,.76,C('#a9703f'));L.b(x,z-s*.28,1.3,.03,.2,.72,C('#9a6536'));for(const i of[-1,1])L.b(x+i*.66,z,.04,.6,0,.72,C('#9a6536'));chair(L,x,z+s*.6,C('#3a3f44'),s);if(pc){L.b(x+.2,z,.52,.03,.86,1.18,C('#17191b'));L.b(x+.2,z,.06,.06,.76,.88,MET);L.b(x+.2,z+s*.2,.42,.14,.76,.78,C('#26292b'))}L.c(x,z,1.4,.65)}
+const MON=[];function tdesk(L,x,z,pc,s=1){L.b(x,z,1.4,.65,.72,.76,C('#a9703f'));L.b(x,z-s*.28,1.3,.03,.2,.72,C('#9a6536'));for(const i of[-1,1])L.b(x+i*.66,z,.04,.6,0,.72,C('#9a6536'));chair(L,x,z+s*.6,C('#3a3f44'),s);if(pc){L.b(x+.2,z,.52,.03,.86,1.18,C('#17191b'));L.b(x+.2,z,.06,.06,.76,.88,MET);L.b(x+.2,z+s*.2,.42,.14,.76,.78,C('#26292b'))}L.c(x,z,1.4,.65)}
 const SIDE={N:0,E:1,S:2,W:3};let bi=0;
 const fns={
  class(r,L,W,Dp){const bx=r.off;L.b(bx,-Dp/2+.05,3.3,.06,.85,2.15,C('#b98a55'));L.quad('board',bx,-Dp/2+.085,3.16,.92,2.08,(i=>[0,1-(i+1)/4,1,1-(i+1)/4,1,1-i/4,0,1-i/4])(bi++%4));L.b(bx,-Dp/2+.12,3,.08,.84,.87,MET);
@@ -332,7 +332,7 @@ const fns={
  doctor(r,L,W,Dp){L.b(-W/2+.5,.9,.8,1.9,.45,.6,C('#e9f1f2'));L.b(-W/2+.5,.15,.7,.35,.6,.7,C('#fff'));for(const i of[-1,1])L.b(-W/2+.5+i*.33,.9,.04,1.8,0,.45,MET);L.c(-W/2+.5,.9,.8,1.9);cupboard(L,W/2-.55,Dp/2-.3,.9,C('#eef2f2'));tdesk(L,W/2-.8,.6,true);L.b(W/2-.02,-1,.02,.5,1.5,2,C('#fff'));L.b(W/2-.035,-1,.02,.36,1.71,1.79,C('#d22'));L.b(W/2-.035,-1,.02,.08,1.57,1.93,C('#d22'))},
  dining(r,L,W,Dp){for(let i=0;i<2;i++)for(let j=0;j<4;j++){const x=i?1.35:-1.35,z=-Dp/2+1.3+j*1.75;L.b(x,z,1.7,.7,.7,.74,C('#e9e4d6'));for(const s of[-1,1]){L.b(x+s*.7,z,.06,.5,0,.7,MET);L.b(x,z+s*.55,1.6,.26,.4,.44,CH[1]);L.b(x+s*.6,z+.55,.04,.2,0,.4,MET);L.b(x+s*.6,z-.55,.04,.2,0,.4,MET)}L.c(x,z,1.7,1.36)}},
  kitchen(r,L,W,Dp){const c=C('#c5cbce');L.b(-W/2+.4,0,.65,Dp-.4,0,.88,c);L.b(-W/2+.4,-.6,.5,.7,.88,.92,C('#26292b'));L.b(-W/2+.4,-.75,.3,.3,.92,1.2,MET);L.b(-W/2+.4,.6,.35,.35,.88,1.3,C('#dfe4e6'));L.c(-W/2+.4,0,.65,Dp-.4)},
- guard(r,L,W,Dp){tdesk(L,-W/2+1,.2,true)},
+ guard(r,L,W,Dp){tdesk(L,-W/2+1,.2,true);MON.push(L.w(-W/2+1.2,.2),L.w(-W/2+1.2,.219))},
 wc(r,L,W,Dp){const f=r.f,y=f*H,B=bin(f,'furn'),c=C('#fbfbfa'),PN=C(r.id=='Эмэгтэй'?'#d9c3d6':'#b9cbd8'),
   bowl=(px,py)=>{const x=X(px),z=Z(py);B.box(x-.18,y,z-.12,x+.18,y+.4,z+.34,c);B.box(x-.2,y+.4,z-.14,x+.2,y+.43,z+.36,C('#e3e6e6'));B.box(x-.2,y+.4,z-.3,x+.2,y+.8,z-.14,c);solid(x-.2,z-.3,x+.2,z+.34,y,y+1)},
   wall=(x0,z0,x1,z1,h0=.14,so=true)=>{B.box(x0,y+h0,z0,x1,y+1.95,z1,PN);if(so)solid(x0,z0,x1,z1,y,y+1.95)},
@@ -485,7 +485,7 @@ const cvs=UI.canvas,ptr=new Map();let jid=null,pinch=0;
 const look=(dx,dy,k)=>{P.yaw-=dx*k;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-dy*k))};
 cvs.addEventListener('pointerdown',e=>{UI.closeMap();ptr.set(e.pointerId,UI.pt(e));try{cvs.setPointerCapture(e.pointerId)}catch{}
  if(mode=='walk'){if(e.pointerType=='mouse'){if(document.pointerLockElement!=cvs)try{cvs.requestPointerLock()?.catch?.(()=>{})}catch{}}else UI.touch?.()}});
-cvs.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(document.pointerLockElement==cvs){if(mode=='walk')look(e.movementX,e.movementY,.0022);return}if(!p)return;const q=UI.pt(e),dx=q.x-p.x,dy=q.y-p.y;
+cvs.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(document.pointerLockElement==cvs){if(mode=='walk'&&!api.grab)look(e.movementX,e.movementY,.0022);return}if(!p)return;const q=UI.pt(e),dx=q.x-p.x,dy=q.y-p.y;
  if(e.pointerId==jid){const l=Math.hypot(dx,dy),m=52,k=l>m?m/l:1;joy.x=dx*k/m;joy.y=dy*k/m;UI.joy(p.x,p.y,dx*k,dy*k,true);return}
  if(mode=='walk')look(dx,dy,e.pointerType=='touch'?2.6/Math.max(420,Math.min(innerWidth,innerHeight)*1.25):.0052);else if(mode=='over'){if(ptr.size==2){const [a,b]=[...ptr.values()];p.x=q.x;p.y=q.y;const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)orb.d=Math.max(18,Math.min(240,orb.d*pinch/d));pinch=d;return}orb.a-=dx*.006;orb.e=Math.max(.12,Math.min(1.5,orb.e+dy*.005))}p.x=q.x;p.y=q.y});
 const up=e=>{ptr.delete(e.pointerId);pinch=0;if(e.pointerId==jid){jid=null;joy.x=joy.y=0;UI.joy(0,0,0,0,false)}};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
@@ -519,10 +519,10 @@ let stairT=0;function tick(t){if(api.stop)return;requestAnimationFrame(tick);con
   const f=api.floor(),inn=api.room(),mainStair=inn&&/шат|танхим$|хэсэг$/.test(inn.name)&&!inn.id;if(mainStair||!inn)stairT=t+1500;G.forEach((g,i)=>g.furn.visible=!inn||i==f||t<stairT&&Math.abs(i-f)<2)}
  if(evOn&&!still)evac.forEach(m=>m.material.opacity=.65+.35*Math.sin(t/260));
  life.update(dt,mode);api.nightTick(dt);if(mode=='walk'){const g=envInfo.gate;UI.gate(Math.hypot(P.x-g[0],P.z-g[1])<2.1)}
- frameCam(dt);sky.position.copy(cam.position);{const px=PX(P.x),py=PY(P.z);led.tick(dt,mode=='walk'&&Math.abs(P.y-H)<1.5&&px>640&&px<860&&py>140&&py<330)}draw();
+ api.pre?.(t);frameCam(dt);sky.position.copy(cam.position);{const px=PX(P.x),py=PY(P.z);led.tick(dt,mode=='walk'&&Math.abs(P.y-H)<1.5&&px>640&&px<860&&py>140&&py<330)}draw();
  if(++ui%(lite?10:6)==0){UI.tick(api);const rm=mode=='walk'&&api.room();MU.tick(!!rm&&rm.id=='201')}}
 const gx=X(755);const life=buildLife({T,C,Bin,W:WX,scene,R,sun,hemi,sky,fog:scene.fog,env:envInfo,sills,envSky,carMat:M.car,inside:()=>api.room(),X,Z,H,solid,P,cam,mobile,lite,UI,FONT,still,mats:[M.glassOut,M.car,M.hall,M.class,M.wc,M.gym].map(m=>(m.userData.e=m.envMapIntensity,m)),
- roofH(x,z){const px=PX(x),py=PY(z);if(px>=709&&px<=844&&py>698&&py<=760)return 3;if(inP(poly3.map(q=>q),px,py)||inP(poly3,px+4,py)||inP(poly3,px-4,py)||inP(poly3,px,py+4)||inP(poly3,px,py-4))return 3*H;if(px>128&&px<330&&py>227&&py<580)return 2*H;return 0}});api.life=life;
+ roofH(x,z){const px=PX(x),py=PY(z);if(px>=709&&px<=844&&py>698&&py<=760)return 3;if(inP(poly3.map(q=>q),px,py)||inP(poly3,px+4,py)||inP(poly3,px-4,py)||inP(poly3,px,py+4)||inP(poly3,px,py-4))return 3*H;if(px>128&&px<330&&py>227&&py<580)return 2*H;return 0}});api.life=life;Object.assign(api,{nt:NT.uNt,skyM:sky,chunks,G,lite,mon:MON.length?MON:null});
 // Урлаг заалын дуу: заалд ороход аажмаар эгшиглэж, гарахад намдана. Хөтөч дууг зөвхөн дэлгэц дээр дарсны дараа зөвшөөрдөг тул даралт бүрд идэвхжүүлнэ.
 const MU=(()=>{const VOL=.42;let g=null,an=null,bins8=null,buf=null,src=null,st=0,want=false,off=0,t0=0,retry=0,err='';const ctx=()=>life.AU.ctx();
  const load=async()=>{if(st||performance.now()<retry)return;st=1;try{const r=await fetch('music.mp3');if(!r.ok)throw Error('HTTP '+r.status);const d=await r.arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let c=ctx()[0];try{c=new O(2,1,mobile?22050:32000)}catch{}buf=await new Promise((ok,no)=>{const p=c.decodeAudioData(d,ok,no);p?.catch?.(no)});st=2}catch(e){err=String(e?.message||e);console.warn('music',err);st=0;retry=performance.now()+6000}};
