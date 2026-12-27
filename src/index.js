@@ -33,7 +33,8 @@ export default {
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.moved = new Set(); this.named = new Set(); this.waves = new Set(); this.gone = []; this.timer = null; this.rate = new WeakMap();
+    this.moved = new Set(); this.named = new Set(); this.lamp = null; this.lampT = 0; ctx.blockConcurrencyWhile(async () => { this.lamp = (await ctx.storage.get('lamp')) || null });
+    this.waves = new Map(); this.gone = []; this.timer = null; this.rate = new WeakMap();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
   open() { return this.ctx.getWebSockets().filter(w => w.readyState === 1) }
@@ -44,7 +45,7 @@ export class World extends DurableObject {
     let n = 1; while (used.has(n)) n++;
     const [client, server] = Object.values(new WebSocketPair()), id = crypto.randomUUID().slice(0, 8);
     this.ctx.acceptWebSocket(server); server.serializeAttachment({ id, n, v: '', m: '' });
-    server.send(JSON.stringify({ all, m, n }));
+    server.send(JSON.stringify({ all, m, n, l: this.lamp, t: Date.now() }));
     return new Response(null, { status: 101, webSocket: client });
   }
   webSocketMessage(ws, m) {
@@ -52,8 +53,9 @@ export class World extends DurableObject {
     const now = Date.now(), r = this.rate.get(ws) || { t: now, c: 0 };
     if (now - r.t > 1000) { r.t = now; r.c = 0 } r.c++; this.rate.set(ws, r); if (r.c > 10) return;
     const a = ws.deserializeAttachment();
-    if (m === 'W') { if (now - (r.w || 0) < 1500 || !a.v) return; r.w = now; this.waves.add(a.id); return this.plan() }
+    if (m === 'W' || m === 'W2') { if (now - (r.w || 0) < 1500 || !a.v) return; r.w = now; this.waves.set(a.id, m === 'W2' ? 2 : 1); return this.plan() }
     if (m.startsWith('N:')) { if ((r.k = (r.k || 0) + 1) > 20) return; const t = m.slice(2), q = cleanName(t); if (t && !q) ws.send('{"bad":1}'); if (q === a.m) return; a.m = q; ws.serializeAttachment(a); this.named.add(ws); return this.plan() }
+    if (m === 'L1' || m === 'L0') { if (now - this.lampT < 1200 || !a.v) return; this.lampT = now; this.lamp = [m === 'L1' ? 1 : 0, now]; this.ctx.storage.put('lamp', this.lamp); const s = JSON.stringify({ l: this.lamp }); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {} return }
     if (!OK.test(m)) return;
     a.v = m + ',' + a.n; ws.serializeAttachment(a);
     this.moved.add(ws); this.plan();

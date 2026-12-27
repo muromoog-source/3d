@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light;--teal:#0f4a59;--teal2:#17606f;--or:#e2622a;--ink:#12303a;--paper:#fff}
+:root{--vw:1vw;--vh:1vh;color-scheme:light;--teal:#0f4a59;--teal2:#17606f;--or:#e2622a;--ink:#12303a;--paper:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#bcd8e4;color:var(--ink);font:500 16px/1.45 "Golos Text",system-ui,sans-serif}
 [hidden]{display:none!important}
@@ -22,14 +22,14 @@ button[aria-pressed=true]{background:var(--or);color:#fff}
 <canvas id="c" tabindex="0" aria-label="Сургуулийн 3D дүрслэл"></canvas>
 
 <style>
-#intro{opacity:.995;position:fixed;left:0;right:0;bottom:0;background:var(--teal);color:#fff;border-top:8px solid var(--or);padding:22px max(20px,calc(50vw - 560px)) 26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px 40px;align-items:end}
-#intro h1{font-size:clamp(28px,4.6vw,46px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
+#intro{opacity:.995;position:fixed;left:0;right:0;bottom:0;background:var(--teal);color:#fff;border-top:8px solid var(--or);padding:22px max(20px,calc(calc(50*var(--vw)) - 560px)) 26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px 40px;align-items:end}
+#intro h1{font-size:clamp(28px,calc(4.6*var(--vw)),46px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
 #intro p{margin:0;max-width:58ch}#intro .help{font-size:15px}
 #intro .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 #intro .main{background:var(--or);color:#fff;font-size:18px;min-height:52px;padding:0 24px}
 #fix ol{margin:10px 0 14px;padding-left:22px;font-size:15px}#fix li{margin:3px 0}#bRetry{margin-top:12px}#why{font-size:13px;opacity:.75;margin-top:8px;overflow-wrap:anywhere}#intro{max-height:100%;overflow-y:auto}
 #bar{height:8px;border-radius:4px;background:#ffffff33;margin-top:14px;overflow:hidden}#bar i{display:block;height:100%;width:8%;background:#fff;transition:width .3s}
-@media(max-width:720px){#intro{grid-template-columns:minmax(0,1fr);padding-top:16px;padding-bottom:18px}}
+@media(max-width:720px){:where(html:not(.rot)) #intro{grid-template-columns:minmax(0,1fr);padding-top:16px;padding-bottom:18px}}
 </style>
 <section id="intro">
  <div><h1>Мандал сумын IV сургууль</h1>
@@ -47,22 +47,22 @@ button[aria-pressed=true]{background:var(--or);color:#fff}
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none}#hud>*{pointer-events:auto}
-#where{position:absolute;left:12px;top:12px;background:var(--teal);color:#fff;border-radius:8px;padding:8px 14px 9px;border-bottom:4px solid var(--or);max-width:calc(100vw - 180px);pointer-events:none}
+#where{position:absolute;left:12px;top:12px;background:var(--teal);color:#fff;border-radius:8px;padding:8px 14px 9px;border-bottom:4px solid var(--or);max-width:calc(calc(100*var(--vw)) - 180px);pointer-events:none}
 #where b{display:block;font-size:20px;line-height:1.15}#where span{font-size:14px}
-#peers{position:absolute;left:12px;top:86px;background:rgba(16,74,88,.9);color:#fff;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:700;pointer-events:none}.t #peers{left:var(--l);top:calc(var(--t) + 58px);border-radius:14px;background:#0f4a59b8;font-size:13px}#peers.off{display:none}@media(orientation:portrait){.t #peers{top:calc(var(--t) + 100px)}.t #hint{top:calc(var(--t) + 140px)!important}}
+#peers{position:absolute;left:12px;top:86px;background:rgba(16,74,88,.9);color:#fff;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:700;pointer-events:none}.t #peers{left:var(--l);top:calc(var(--t) + 58px);border-radius:14px;background:#0f4a59b8;font-size:13px}#peers.off{display:none}@media(orientation:portrait){html:not(.rot) .t #peers{top:calc(var(--t) + 100px)}html:not(.rot) .t #hint{top:calc(var(--t) + 140px)!important}}
 #mini{position:absolute;right:12px;top:12px;width:148px;height:148px;padding:0;border-radius:10px;overflow:hidden;border:3px solid var(--teal);background:#fff}
 #mini canvas{width:100%;height:100%;display:block}
 #tools{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
 #floors{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:var(--teal);padding:6px;border-radius:12px}
 #floors button{padding:0 14px;white-space:nowrap}
-#hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#0f4a59e6;color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;pointer-events:none;text-align:center;max-width:min(520px,calc(100vw - 32px))}
+#hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#0f4a59e6;color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;pointer-events:none;text-align:center;max-width:min(520px,calc(calc(100*var(--vw)) - 32px))}
 #dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none}
 #sky{position:absolute;right:12px;top:168px;width:148px;display:flex;gap:6px}#sky{flex-wrap:wrap}#sky #tUl,#sky #bSlow{flex:1 0 100%}#sky button{flex:1;padding:0 4px;font-size:14px}
 .over #sky{top:12px}
-#say{position:absolute;left:0;top:0;margin:0;background:#fff;border-radius:12px;border-bottom:4px solid var(--or);padding:8px 14px;max-width:min(280px,70vw);pointer-events:none;font-weight:700}
-#snd{position:absolute;left:50%;top:22%;transform:translateX(-50%);margin:0;background:var(--teal);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;pointer-events:none;text-align:center;width:max-content;max-width:calc(100vw - 32px)}
-#gate{position:absolute;left:50%;top:38%;transform:translateX(-50%);margin:0;background:var(--or);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;pointer-events:none;text-align:center;width:max-content;max-width:calc(100vw - 32px)}
-@media(max-width:720px){#sky{top:132px;width:112px;flex-direction:column}#mini{width:112px;height:112px}#where{max-width:calc(100vw - 148px)}#where b{font-size:17px}#hint{bottom:auto;top:92px;left:12px;transform:none;max-width:calc(100vw - 148px);text-align:start}#floors{left:12px;right:12px;transform:none;justify-content:center;bottom:14px}.over #tools{bottom:84px}#floors button{padding:0 10px;flex:1}}
+#say{position:absolute;left:0;top:0;margin:0;background:#fff;border-radius:12px;border-bottom:4px solid var(--or);padding:8px 14px;max-width:min(280px,calc(70*var(--vw)));pointer-events:none;font-weight:700}
+#snd{position:absolute;left:50%;top:22%;transform:translateX(-50%);margin:0;background:var(--teal);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;pointer-events:none;text-align:center;width:max-content;max-width:calc(calc(100*var(--vw)) - 32px)}
+#gate{position:absolute;left:50%;top:38%;transform:translateX(-50%);margin:0;background:var(--or);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;pointer-events:none;text-align:center;width:max-content;max-width:calc(calc(100*var(--vw)) - 32px)}
+@media(max-width:720px){:where(html:not(.rot)) #sky{top:132px;width:112px;flex-direction:column}:where(html:not(.rot)) #mini{width:112px;height:112px}:where(html:not(.rot)) #where{max-width:calc(calc(100*var(--vw)) - 148px)}:where(html:not(.rot)) #where b{font-size:17px}:where(html:not(.rot)) #hint{bottom:auto;top:92px;left:12px;transform:none;max-width:calc(calc(100*var(--vw)) - 148px);text-align:start}:where(html:not(.rot)) #floors{left:12px;right:12px;transform:none;justify-content:center;bottom:14px}:where(html:not(.rot)) .over #tools{bottom:84px}:where(html:not(.rot)) #floors button{padding:0 10px;flex:1}}
 </style>
 
 <style>
@@ -72,6 +72,9 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{position:fixed;inset:0;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #c{height:100%;-webkit-user-select:none;user-select:none}
 #hud{--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));--t:max(12px,env(safe-area-inset-top));--b:max(14px,env(safe-area-inset-bottom))}
+html.rot{--vw:1vh;--vh:1vw}
+html.rot body{inset:auto;left:0;top:0;width:var(--rw);height:var(--rh);transform-origin:0 0;transform:translateX(var(--rh)) rotate(90deg)}
+html.rot #hud{--l:max(12px,env(safe-area-inset-top));--r:max(12px,env(safe-area-inset-bottom));--t:max(12px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-left))}
 #pad,#act,#top{display:none}
 .t #hud{touch-action:none}
 .t.walk #pad{display:block}.t.walk #act{display:grid!important}.t #top{display:flex}
@@ -80,27 +83,27 @@ body{position:fixed;inset:0;-webkit-touch-callout:none;-webkit-tap-highlight-col
 .mc{display:grid;place-items:center;border-radius:50%;padding:0;min-height:0;transition:transform .16s ease-out,background-color .16s}
 .mc svg{width:46%;height:46%;fill:currentColor;pointer-events:none;filter:drop-shadow(0 1px 3px #0a2c3ad0)}
 .mc.on{transform:scale(.93)}.mc.on,button.mc[aria-pressed=true]{background-color:#e2622a8c;border-color:#ffd9c4c0;color:#fff}
-#pad{position:absolute;left:calc(var(--l) + 10px);bottom:calc(var(--b) + 8px);width:var(--k);height:var(--k);--k:clamp(124px,min(38vw,40vh),168px);border-radius:50%}
+#pad{position:absolute;left:calc(var(--l) + 10px);bottom:calc(var(--b) + 8px);width:var(--k);height:var(--k);--k:clamp(124px,min(calc(38*var(--vw)),calc(40*var(--vh))),168px);border-radius:50%}
 #pad::before{content:"";position:absolute;inset:-22px;border-radius:50%}
 #pad svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fffffff0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 1px 2px #0a2c3a80)}
 #pad i{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21%;border-radius:50%;pointer-events:none;background:radial-gradient(110% 90% at 32% 12%,#ffffffe6,#ffffff00 60%),linear-gradient(160deg,#ffffffa6,#ffffff4d);border:1px solid #ffffffc0;box-shadow:inset 0 1px 1px #fff,0 5px 14px #0a2c3a59;transition:transform .2s cubic-bezier(.2,.9,.3,1.2),background-color .2s}
 #pad.on i{transition:background-color .2s}#pad.run i{background-color:#e2622a99}
 #act{position:absolute;right:calc(var(--r) + 4px);bottom:calc(var(--b) + 4px);gap:10px;align-items:flex-end;touch-action:none}
-#act{display:none;grid-template-columns:auto auto;justify-items:center;align-items:center!important}#act .mc{width:clamp(50px,min(14vw,15vh),62px);height:clamp(50px,min(14vw,15vh),62px)}#act #aJump{width:clamp(64px,min(19vw,20vh),82px);height:clamp(64px,min(19vw,20vh),82px)}
+#act{display:none;grid-template-columns:auto auto;justify-items:center;align-items:center!important}#act .mc{width:clamp(50px,min(calc(14*var(--vw)),calc(15*var(--vh))),62px);height:clamp(50px,min(calc(14*var(--vw)),calc(15*var(--vh))),62px)}#act #aJump{width:clamp(64px,min(calc(19*var(--vw)),calc(20*var(--vh))),82px);height:clamp(64px,min(calc(19*var(--vw)),calc(20*var(--vh))),82px)}
 #top{position:absolute;right:var(--r);top:var(--t);gap:8px}#top .mc{width:46px;height:46px}
-.t #where{left:var(--l);top:var(--t);padding:5px 11px 6px;max-width:calc(100vw - 260px);border-bottom-width:3px}.t #where b{font-size:16px}.t #where span{font-size:12px}
+.t #where{left:var(--l);top:var(--t);padding:5px 11px 6px;max-width:calc(calc(100*var(--vw)) - 260px);border-bottom-width:3px}.t #where b{font-size:16px}.t #where span{font-size:12px}
 .t #mini{right:calc(var(--r) + 108px);top:var(--t);width:92px;height:92px;border:2px solid #ffffffa6;border-radius:20px;box-shadow:0 6px 20px #0a2c3a40}.t #where{border-radius:16px;background:#0f4a59b8;border:1px solid #ffffff4d!important}.t #hint{border-radius:16px;background:#0f4a59b8}
 .t #sky,.t #tools{display:none}.t.m #sky,.t.m #tools{display:grid}
 .t.m #menu{display:block}#menu{display:none;position:absolute;inset:0;background:#0b2a34b8}
-.t #sky,.t #tools{position:absolute;left:50%;right:auto;width:min(440px,calc(100vw - 32px));transform:translateX(-50%);grid-template-columns:1fr 1fr;gap:8px;z-index:2}
+.t #sky,.t #tools{position:absolute;left:50%;right:auto;width:min(440px,calc(calc(100*var(--vw)) - 32px));transform:translateX(-50%);grid-template-columns:1fr 1fr;gap:8px;z-index:2}
 .t #sky{top:max(68px,calc(50% - 108px))}.t #tools{top:calc(max(68px,50% - 108px) + 104px);bottom:auto}.t #sky button,.t #tools button{font-size:15px;min-height:46px;width:100%}
 .t #tRun{display:none}
-.t #hint{top:calc(var(--t) + 104px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);max-width:min(440px,calc(100vw - 32px));text-align:center;font-size:13px}
-.t.over #floors{left:50%;right:auto;transform:translateX(-50%);bottom:var(--b);width:max-content;max-width:calc(100vw - 24px)}
+.t #hint{top:calc(var(--t) + 104px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);max-width:min(440px,calc(calc(100*var(--vw)) - 32px));text-align:center;font-size:13px}
+.t.over #floors{left:50%;right:auto;transform:translateX(-50%);bottom:var(--b);width:max-content;max-width:calc(calc(100*var(--vw)) - 24px)}
 .t.m #pad,.t.m #act,.t.m #hint,.t.m #floors,.t.m #mini{display:none}
 #tFull{display:none}#fsPc{position:absolute;left:12px;bottom:14px}.t #fsPc{display:none}
-@media(max-width:720px){#fsPc{bottom:84px}}
-@media(orientation:portrait){.t #where{max-width:calc(100vw - 232px)}}
+@media(max-width:720px){:where(html:not(.rot)) #fsPc{bottom:84px}}
+@media(orientation:portrait){:where(html:not(.rot)) .t #where{max-width:calc(calc(100*var(--vw)) - 232px)}}
 .t.m #act{display:none!important}.t.m #gate,.t.m #peers{display:none}.t.m #dot{display:none}.t.over #floors button{padding:0 12px;flex:0 0 auto}
 @media(max-height:480px){.t #intro{padding-top:12px;padding-bottom:12px;gap:8px 28px}.t #intro h1{font-size:26px}#map{inset:6px}}
 </style>
@@ -126,7 +129,7 @@ body{position:fixed;inset:0;-webkit-touch-callout:none;-webkit-tap-highlight-col
 #map{position:fixed;inset:12px;margin:auto;max-width:1040px;height:fit-content;max-height:calc(100% - 24px);overflow:auto;background:var(--paper);border-radius:12px;border-top:8px solid var(--or);padding:14px 18px 18px;box-shadow:0 18px 60px #0006}
 #map header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}#map h2{margin:0 auto 0 0;font-size:22px;line-height:1.1}
 #map header button{background:#e3edf0}#map header button[aria-pressed=true]{background:var(--teal);color:#fff}
-#map .cv{overflow-x:auto}#big{display:block;width:100%;max-width:max(620px,88vh);margin:auto;min-width:620px;cursor:pointer}
+#map .cv{overflow-x:auto}#big{display:block;width:100%;max-width:max(620px,calc(88*var(--vh)));margin:auto;min-width:620px;cursor:pointer}
 #map p{margin:6px 0 10px;font-size:15px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}#list button{background:#eef4f5;text-align:start;font-weight:500;font-size:15px;padding:6px 12px;line-height:1.25}#list b{display:inline-block;min-width:3.2em}
 </style>
@@ -143,6 +146,8 @@ body{position:fixed;inset:0;-webkit-touch-callout:none;-webkit-tap-highlight-col
 <script src="real.js"></script>
 <script src="env.js"></script>
 <script src="post.js"></script>
+<script src="ball.js"></script>
+<script src="light.js"></script>
 <script src="school.js"></script>
 <script>
 {
@@ -183,8 +188,8 @@ const root=document.body.classList;if(touch)root.add('t');const menu=v=>{root.to
 const PAD=(()=>{const p=$('#pad');p.innerHTML='<svg viewBox="0 0 100 100"><path d="M45 13l5-5 5 5M45 87l5 5 5-5M13 45l-5 5 5 5M87 45l5 5-5 5"/></svg><i></i>';const k=p.querySelector('i');let id=null,last=0,far=false,sprint=false,cx=0,cy=0,R=1;
  const S0=(x,y)=>{app.joy.x=x;app.joy.y=y},end=()=>{if(far)last=performance.now();id=null;p.classList.remove('on','run');k.style.transform='';if(app)S0(0,0);if(sprint){sprint=false;setRun(false)}};
  // Төвөөс холдох тусам хурдан алхана; ирмэг дээр бүтэн хурд
- const mv=e=>{let x=(e.clientX-cx)/R,y=(e.clientY-cy)/R,l=Math.hypot(x,y);if(l>1){x/=l;y/=l;l=1}k.style.transform=`translate(${x*R}px,${y*R}px)`;const d=.14,m=l<d?0:Math.min(1,(l-d)/.62);far=y<-.6;S0(l?x/l*m:0,l?y/l*m:0);if(sprint&&y>-.2){sprint=false;setRun(false);p.classList.remove('run')}};
- p.addEventListener('pointerdown',e=>{if(id!=null||!app)return;e.preventDefault();id=e.pointerId;try{p.setPointerCapture(id)}catch{}const b=p.getBoundingClientRect();cx=b.left+b.width/2;cy=b.top+b.height/2;R=b.width*.36;far=false;p.classList.add('on');mv(e);if(far&&performance.now()-last<340){sprint=true;setRun(true);p.classList.add('run')}});
+ const mv=e=>{const q=UI.pt(e);let x=(q.x-cx)/R,y=(q.y-cy)/R,l=Math.hypot(x,y);if(l>1){x/=l;y/=l;l=1}k.style.transform=`translate(${x*R}px,${y*R}px)`;const d=.14,m=l<d?0:Math.min(1,(l-d)/.62);far=y<-.6;S0(l?x/l*m:0,l?y/l*m:0);if(sprint&&y>-.2){sprint=false;setRun(false);p.classList.remove('run')}};
+ p.addEventListener('pointerdown',e=>{if(id!=null||!app)return;e.preventDefault();id=e.pointerId;try{p.setPointerCapture(id)}catch{}const b=p.getBoundingClientRect();{const q=UI.pt({clientX:b.left+b.width/2,clientY:b.top+b.height/2});cx=q.x;cy=q.y}R=b.width*.36;far=false;p.classList.add('on');mv(e);if(far&&performance.now()-last<340){sprint=true;setRun(true);p.classList.add('run')}});
  p.addEventListener('pointermove',e=>{if(e.pointerId==id)mv(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])p.addEventListener(n,e=>{if(e.pointerId==id)end()});
  return{crouch(v){$('#aSit').setAttribute('aria-pressed',v)},reset:end}})();
 const setRun=v=>{run=v;$('#aRun').setAttribute('aria-pressed',v)};
@@ -197,12 +202,15 @@ if(!FS.ok()){$('#fs').hidden=true;$('#fsPc').hidden=true}$('#fs').onclick=FS.tog
 addEventListener('keydown',e=>{if(e.code=='KeyF'&&!e.repeat&&app&&app.mode()!='intro')FS.toggle()});
 for(const n of['gesturestart','contextmenu'])document.addEventListener(n,e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('#map,#intro'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)PAD.reset()});addEventListener('pointerdown',e=>{if(e.pointerType=='touch')root.add('t')},true);
-const UI={level(n){const k=UI.lite?'lvL':UI.classic?'lvC':touch?'lvM':'lvD';if(n==null)return+store.get(k)||0;store.set(k,n)},sound(v){if($('#snd').hidden==v)$('#snd').hidden=!v},canvas:$('#c'),gl:null,lite:false,run:()=>run,
+// Дэлгэц хэвтүүлэхийг зөвшөөрдөггүй газар (чатны доторх хөтөч, iPhone) хуудсаа өөрөө 90° эргүүлнэ
+let rotOn=false;const rot=()=>{if(/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName))return;const v=touch&&!!app&&app.mode()!='intro'&&innerHeight>innerWidth&&innerWidth<600,h=document.documentElement;h.style.setProperty('--rw',innerHeight+'px');h.style.setProperty('--rh',innerWidth+'px');if(v==rotOn)return;rotOn=v;h.classList.toggle('rot',v);if(v&&app.mode()=='walk'){$('#hint').textContent='Утсаа хэвтүүлж бариарай. '+HELP;$('#hint').hidden=false}};
+addEventListener('resize',rot);addEventListener('orientationchange',()=>setTimeout(rot,200));document.addEventListener('focusout',()=>setTimeout(rot,350));
+const UI={pt:e=>rotOn?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY},level(n){const k=UI.lite?'lvL':UI.classic?'lvC':touch?'lvM':'lvD';if(n==null)return+store.get(k)||0;store.set(k,n)},sound(v){if($('#snd').hidden==v)$('#snd').hidden=!v},canvas:$('#c'),gl:null,lite:false,run:()=>run,
  async fonts(){try{await Promise.race([Promise.all([500,700,800].map(w=>document.fonts.load(w+' 40px "Golos Text"','АӨҮ Сургууль 12 IV'))),new Promise(r=>setTimeout(r,2500))])}catch{}},
  touch(){if(!root.contains('t')){root.add('t')}menu(false)},crouch(v){PAD.crouch(v)},
  fade(f){const d=$('#fade');d.classList.add('on');setTimeout(()=>{f();setTimeout(()=>d.classList.remove('on'),120)},650)},gate(v){if($('#gate').hidden==v)$('#gate').hidden=!v},
  openMap(){mf=app.floor();document.exitPointerLock?.();$('#map').hidden=false;drawBig()},closeMap(){$('#map').hidden=true},toggleMap(){$('#map').hidden?UI.openMap():UI.closeMap()},
- mode(m,n){$('#intro').hidden=true;$('#hud').hidden=false;document.body.className=m+(root.contains('t')?' t':'');const o=m=='over';$('#floors').hidden=!o;$('#where').hidden=o;$('#mini').hidden=o;$('#dot').hidden=o;$('#tRun').hidden=true;$('#tView').textContent=o?'Алхах':'Дээрээс харах';
+ mode(m,n){setTimeout(rot,FS.ok()?700:0);$('#intro').hidden=true;$('#hud').hidden=false;document.body.className=m+(root.contains('t')?' t':'');const o=m=='over';$('#floors').hidden=!o;$('#where').hidden=o;$('#mini').hidden=o;$('#dot').hidden=o;$('#tRun').hidden=true;$('#tView').textContent=o?'Алхах':'Дээрээс харах';
   $('#hint').hidden=o;clearTimeout(hintT);if(!o){$('#hint').textContent=HELP;hintT=setTimeout(()=>$('#hint').hidden=true,9000)}
   document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==n));lastKey=''},
  tick(a){if(a.mode()!='walk')return;const r=a.room(),f=a.floor(),k=r?f+r.id+r.name:'out';if(k!=lastKey){lastKey=k;$('#where b').textContent=r?(r.id?r.id+' ':'')+r.name:'Сургуулийн хашаа';$('#where span').textContent=r?(f+1)+'-р давхар':'Мандал сумын IV сургууль'}mini(f)}};
@@ -212,7 +220,7 @@ $('#tView').onclick=()=>{app.mode()=='over'?app.walk():app.over(3)};$('#tEv').on
 $('#tSnd').onclick=e=>{const v=!app.life.AU.on();app.life.AU.init();app.life.AU.set(v);e.currentTarget.setAttribute('aria-pressed',v)};
 $('#tUl').onclick=e=>{const v=!app.isUltra();if(app.setUltra(v)){e.currentTarget.setAttribute('aria-pressed',v);store.set('ultra',v?'1':null)}};
 $('#mini').onclick=()=>UI.toggleMap();$('#mClose').onclick=UI.closeMap;document.querySelectorAll('#map [data-f]').forEach(b=>b.onclick=()=>{mf=+b.dataset.f;drawBig()});
-$('#big').onclick=e=>{const c=$('#big'),b=c.getBoundingClientRect(),s=b.width/850,px=(e.clientX-b.left)/s+105,py=(e.clientY-b.top)/s+130;const r=rooms[mf].find(r=>px>=r.x0&&px<=r.x1&&py>=r.y0&&py<=r.y1&&!(r.id=='201.в'&&px+py<1071));if(!r)return;if(r.id){UI.closeMap();app.go(r)}else if(app.goto(px,py,mf))UI.closeMap()};
+$('#big').onclick=e=>{const c=$('#big'),s=c.clientWidth/850,px=e.offsetX/s+105,py=e.offsetY/s+130;const r=rooms[mf].find(r=>px>=r.x0&&px<=r.x1&&py>=r.y0&&py<=r.y1&&!(r.id=='201.в'&&px+py<1071));if(!r)return;if(r.id){UI.closeMap();app.go(r)}else if(app.goto(px,py,mf))UI.closeMap()};
 addEventListener('resize',()=>{if(app&&!$('#map').hidden)drawBig()});
 const inYard=p=>{const f=app.fence;let r=false;for(let i=0,j=f.length-1;i<f.length;j=i++)if((f[i][1]>p.z)!=(f[j][1]>p.z)&&p.x<(f[j][0]-f[i][0])*(p.z-f[i][1])/(f[j][1]-f[i][1])+f[i][0])r=!r;return r};
 (async()=>{try{prog(20,'3D хөдөлгүүрийг ачаалж байна…');const T=await import('./three/three.module.min.js');
@@ -223,7 +231,7 @@ const inYard=p=>{const f=app.fence;let r=false;for(let i=0,j=f.length-1;i<f.leng
  const setQ=v=>()=>{store.set('q',v);store.set('run',null);location.reload()};$('#bLite').textContent=UI.classic?'Хөнгөн горим':'Энгийн дүрслэл';$('#bLite').onclick=setQ(UI.classic?'lite':'std');$('#bHi').hidden=hi;$('#bHi').onclick=setQ('hi');$('#bSlow').onclick=setQ('lite');UI.slow=()=>{if(UI.classic)$('#bSlow').hidden=false};
  prog(60,'Барилгыг угсарч байна…');await new Promise(r=>setTimeout(r,60));
  app=window.app=await startSchool(T,UI);if(app.tooSlow&&UI.classic&&store.get('q')!='std'){store.set('q','lite');store.set('run',null);prog(70,'Энэ төхөөрөмжид тохируулж байна…');location.reload();return}prog(100,'Гурван давхар, танхим бүр, спорт заал, шат, хашаа. Үүдээр ороод өөрөө алхаж үзээрэй.');$('#bar').hidden=true;$('.go').hidden=false;if(!hi)$('#tUl').hidden=true;else if(store.get('ultra')=='1'&&!crashed){app.setUltra(true);$('#tUl').setAttribute('aria-pressed',true)}
- const hot=window.claude?.hot;hot?.snapshot(()=>({p:{...app.pos},m:app.mode()}));if(hot?.ready)hot.ready(d=>{if(d?.p&&d.m=='walk'&&inYard(d.p)){Object.assign(app.pos,d.p);app.walk()}});for(const f of[0,1,2])mini(f);if(!window.NOLOOP)app.start();startNet(T,app,$).then(n=>window.NET=n).catch(e=>console.error(e));setTimeout(()=>store.set('run',null),15000)}
+ const hot=window.claude?.hot;hot?.snapshot(()=>({p:{...app.pos},m:app.mode()}));if(hot?.ready)hot.ready(d=>{if(d?.p&&d.m=='walk'&&inYard(d.p)){Object.assign(app.pos,d.p);app.walk()}});for(const f of[0,1,2])mini(f);if(!window.NOLOOP)app.start();window.BALL=startBall(T,app,$,UI);startNet(T,app,$).then(n=>window.NET=n).catch(e=>console.error(e));window.LIGHT=startLight(T,app,$);setTimeout(()=>store.set('run',null),15000)}
  catch(e){console.error(e);glMsg=e.message;fail(app||UI.gl?'other':/webgl/i.test(e.message)?'gl':'other')}})();
 }
 </script>
