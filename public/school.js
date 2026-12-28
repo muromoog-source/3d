@@ -403,7 +403,7 @@ rooms.forEach((rs,f)=>rs.forEach(r=>{const fn=fns[r.type];if(!fn)return;const cx
 /* Чийдэн */
 const lamps=[];
 rooms.forEach((rs,f)=>rs.forEach(r=>{if(r.name=='Гонх'||r.type=='stage'||/шат$/.test(r.name))return;const gy=r.type=='gym',h=r.type=='gym'||r.type=='stage'?H+CL:CL,w=(r.x1-r.x0)*S,d=(r.y1-r.y0)*S,big=r.type=='gym',sp=big?4.5:3,nx=Math.max(1,Math.round(w/sp)),nz=Math.max(1,Math.round(d/sp));
- for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=X(r.x0)+w*(i+.5)/nx,z=Z(r.y0)+d*(j+.5)/nz,px=PX(x),py=PY(z);if(f<2&&voids[f+1].some(v=>v!=gymP&&v!=hallP&&inP(v,px,py)))continue;if(rs.find(q=>px>q.x0&&px<q.x1&&py>q.y0&&py<q.y1)!=r)continue;
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=X(r.x0)+w*(i+.5)/nx,z=Z(r.y0)+d*(j+.5)/nz,px=PX(x),py=PY(z);if(f<2&&voids[f+1].some(v=>v!=gymP&&v!=hallP&&inP(v,px,py)))continue;if(r.type=='studio'){lamps.push([f,px,py,r]);continue}if(rs.find(q=>px>q.x0&&px<q.x1&&py>q.y0&&py<q.y1)!=r)continue;
   lamps.push([f,px,py,r]);if(gy)continue;const a=w>=d,lx=Math.min(a?.6:.15,w/4),lz=Math.min(a?.15:.6,d/4),t=f*H+h;bin('c'+f,'paint').box(x-lx-.03,t-.07,z-lz-.03,x+lx+.03,t-.005,z+lz+.03,C('#dcdcd6'));bin('c'+f,'lamp').box(x-lx,t-.085,z-lz,x+lx,t-.069,z+lz)}}));
 
 /* ---------- Чийдэн, цонхны гэрлийн тархалтыг урьдчилан тооцох ---------- */
