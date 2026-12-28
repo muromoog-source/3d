@@ -306,6 +306,8 @@ for(const f of[1,2]){const b=f*H;rail(f,[762,535.5],[721,560],b,b);if(f==2){rail
 for(const [f,px,py,flip,s] of PLAN.swing){const d=doors.find(d=>d.f==f&&Math.hypot(PX(d.x)-px,PY(d.z)-py)<3.5);if(!d){console.error('swing',f,px,py);continue}if(flip){d.dx=-d.dx;d.dz=-d.dz}d.fix=d.sgn=s}
 const openWC=r=>r.type=='wc'&&r.x1-r.x0>40;
 /* ---------- Тавилга ---------- */
+// Бичиж болох самбарууд: id нь 3 оронтой тоо
+const BRDS=[],board=(id,L,f,x,z,w,y0,y1,col,m,uv)=>{const p=L.w(x,z),q=L.w(x,z+1);BRDS.push({id,f,p,n:[q[0]-p[0],q[1]-p[1]],w,y0,y1,col,uv,white:col!='#1f4f3c',img:()=>M[m]?.map?.image})};
 const doorNear=(f,x,z,r)=>doors.some(d=>d.f==f&&Math.hypot(d.x-x,d.z-z)<r);
 // Орон нутгийн координат: -z нь самбар тал
 function loc(f,cx,cz,k){const B=bin(f,'furn'),y=f*H,R=[(x,z)=>[x,z],(x,z)=>[-z,x],(x,z)=>[-x,-z],(x,z)=>[z,-x]][k],o={y,f,
@@ -327,7 +329,7 @@ const MON=[],BOWLS=[];function tdesk(L,x,z,pc,s=1){L.b(x,z,1.4,.65,.72,.76,C('#a
 const SIDE={N:0,E:1,S:2,W:3};let bi=0;
 const BN=9,BUV=(fn,i,n)=>{i=fn(i,n);return[0,1-(i+1)/BN,1,1-(i+1)/BN,1,1-i/BN,0,1-i/BN]};
 const fns={
- class(r,L,W,Dp){const bx=r.off;L.b(bx,-Dp/2+.05,3.3,.06,.85,2.15,C('#b98a55'));{const k=bi++%4,j=r.f==0?['109','111'].indexOf(r.id):-1;if(j<0)L.quad('board',bx,-Dp/2+.085,3.16,.92,2.08,BUV((i,n)=>n??i,k,{'311':4,'110':5,'207':6,'209':7}[r.id]));else L.quad('board2',bx,-Dp/2+.085,3.16,.92,2.08,[0,.5-j*.5,1,.5-j*.5,1,1-j*.5,0,1-j*.5])}L.b(bx,-Dp/2+.12,3,.08,.84,.87,MET);
+ class(r,L,W,Dp){const bx=r.off;L.b(bx,-Dp/2+.05,3.3,.06,.85,2.15,C('#b98a55'));{const k=bi++%4,j=r.f==0?['109','111'].indexOf(r.id):-1;const uv=j<0?BUV((i,n)=>n??i,k,{'311':4,'110':5,'207':6,'209':7}[r.id]):[0,.5-j*.5,1,.5-j*.5,1,1-j*.5,0,1-j*.5],bm=j<0?'board':'board2';L.quad(bm,bx,-Dp/2+.085,3.16,.92,2.08,uv);if(/^\d{3}$/.test(r.id))board(r.id,L,r.f,bx,-Dp/2+.085,3.16,.92,2.08,'#1f4f3c',bm,[uv[0],uv[1],uv[2],uv[5]])}L.b(bx,-Dp/2+.12,3,.08,.84,.87,MET);
   {const q=L.w(-W/2+1.15,-Dp/2+1.5),sd=doorNear(r.f,q[0],q[1],2)?1:-1;tdesk(L,sd*(W/2-1.15),-Dp/2+1.5,true,-1)}const p=(W-.1)/3,rowsN=Math.min(6,Math.floor((Dp-3.6)/1.3));
   for(let i=0;i<3;i++)for(let j=0;j<rowsN;j++){const x=(i-1)*Math.min(1.78,p),z=-Dp/2+2.9+j*1.3,q=L.w(x,z+.2);if(doorNear(r.f,q[0],q[1],1.3))continue;desk(L,x,z,CH[r.f]);L.c(x,z+.17,1.1,.82)}
   for(const x of[-W/2+.6,-W/2+1.65,W/2-.6]){const q=L.w(x,Dp/2-.3);if(!doorNear(r.f,q[0],q[1],1.5))cupboard(L,x,Dp/2-.26)}
@@ -351,7 +353,7 @@ drill(r,L0,W,Dp){const f=r.f,x0=X((r.x0+r.x1)/2),z0=Z((r.y0+r.y1)/2),
   // Дэвтэр, ном, үзэг, тооны машин
   const bk=['#e8e6df','#f3d36b','#8fc2dd','#e79a8a','#a9d29b','#f1efe8'].map(C);for(let i=0;i<6;i++){const x=-.95+i*.38,z=(i%2?.2:-.2);Q.b(x,z,.2,.27,.745,.753+(i%3)*.008,bk[i]);if(i%2)Q.b(x+.15,z,.012,.15,.745,.757,C(i%3?'#2a4fa8':'#c0392b'))}Q.b(.05,0,.1,.17,.745,.765,C('#33383d'));Q.b(.05,-.05,.08,.04,.765,.767,C('#b9d3c2'));const p=Q.w(-.42,.02);bin(f,'furn').cyl(p[0],f*H+.745,f*H+.85,p[1],.04,.045,10,C('#3f7fb0'));for(let i=0;i<4;i++){const q=Q.w(-.44+i*.014,.01+(i%2)*.02);bin(f,'furn').bar([q[0],f*H+.8,q[1]],[q[0]+(i-1.5)*.018,f*H+.95,q[1]],.008,.008,C(['#d9a520','#c0392b','#2f8a55','#2a4fa8'][i]))}
   // Баруун хананд цагаан самбар, маркер
-  const w=loc(f,X(r.x0)-.02,z0+.35,SIDE.W);w.b(0,.02,2.1,.03,.88,2.08,C('#b9c0c4'));w.quad('drl',0,.045,2.02,.92,2.04,[0,.3,1,.3,1,1,0,1]);w.b(0,.08,1.9,.09,.86,.885,C('#c9cfd2'));for(let i=0;i<3;i++)w.b(-.5+i*.16,.09,.12,.02,.885,.905,C(['#c0392b','#2a4fa8','#222529'][i]));w.b(.6,.09,.14,.05,.885,.925,C('#3a4046'));
+  const w=loc(f,X(r.x0)-.02,z0+.35,SIDE.W);w.b(0,.02,2.1,.03,.88,2.08,C('#b9c0c4'));w.quad('drl',0,.045,2.02,.92,2.04,[0,.3,1,.3,1,1,0,1]);board('911',w,f,0,.046,2.02,.92,2.04,'#f7f9f9','drl',[0,.3,1,1]);w.b(0,.08,1.9,.09,.86,.885,C('#c9cfd2'));for(let i=0;i<3;i++)w.b(-.5+i*.16,.09,.12,.02,.885,.905,C(['#c0392b','#2a4fa8','#222529'][i]));w.b(.6,.09,.14,.05,.885,.925,C('#3a4046'));
   // Зүүн хананд томьёоны зурагт хуудаснууд, цаг, номын тавиур
   const e=loc(f,X(r.x1)+.02,z0+.35,SIDE.E);for(let i=0;i<3;i++)e.quad('drl',(i-1)*.72,.02,.62,1.2,1.94,[i/3+.004,.004,(i+1)/3-.004,.004,(i+1)/3-.004,.292,i/3+.004,.292]);
   shelf(loc(f,X(r.x1)-.16,z0-Dp/2+.66,SIDE.E),0,0,1.0,1.5);solid(X(r.x1)-.34,z0-Dp/2+.14,X(r.x1)+.05,z0-Dp/2+1.18,f*H,f*H+1.5)},
@@ -394,7 +396,7 @@ wc(r,L,W,Dp){const f=r.f,y=f*H,B=bin(f,'furn'),c=C('#fbfbfa'),RIM=C('#e3e6e6'),H
  electric(r,L,W,Dp){for(let i=0;i<Math.min(5,Math.floor((W-1)/.95));i++){const x=-W/2+1+i*.95;L.b(x,-Dp/2+.35,.9,.5,0,2,C('#b7bdc0'));L.b(x,-Dp/2+.61,.8,.02,.1,1.9,C('#a5acb0'));L.b(x,-Dp/2+.625,.22,.01,1.45,1.65,C('#f2c21b'));L.b(x+.3,-Dp/2+.64,.03,.03,.95,1.15,DARK);L.c(x,-Dp/2+.35,.9,.5,1.8)}if(W>6)tdesk(L,W/2-1.6,.6,true)},
  music(r,L){const B=bin(1,'furn'),x=X(797),z=Z(299),y=H;B.box(x-.28,y,z-.7,x+.28,y+1.15,z+.7,C('#2a1b14'));B.box(x-.5,y+.68,z-.65,x-.28,y+.74,z+.65,C('#f3f0e8'));solid(x-.5,z-.7,x+.28,z+.7,y,y+1.1)},
  stage(){},
- comp(r,L,W,Dp){const bx=r.off;L.b(bx,-Dp/2+.04,2.9,.05,.85,2.15,C('#f3f5f5'));L.b(bx,-Dp/2+.03,3,.04,.8,2.2,C('#aeb5b8'));tdesk(L,-W/2+1.15,-Dp/2+1.5,true,-1);
+ comp(r,L,W,Dp){const bx=r.off;L.b(bx,-Dp/2+.04,2.9,.05,.85,2.15,C('#f3f5f5'));L.b(bx,-Dp/2+.03,3,.04,.8,2.2,C('#aeb5b8'));if(/^\d{3}$/.test(r.id))board(r.id,L,r.f,bx,-Dp/2+.066,2.86,.87,2.13,'#f3f5f5');tdesk(L,-W/2+1.15,-Dp/2+1.5,true,-1);
   const G=bin(r.f,'glow'),pc=(x,z)=>{L.b(x,z-.08,.5,.03,.86,1.17,C('#15171a'));L.b(x,z-.09,.05,.05,.74,.88,DARK);L.b(x,z-.09,.2,.14,.74,.75,DARK);L.b(x,z+.13,.4,.13,.74,.76,C('#24282b'));L.b(x+.27,z+.13,.06,.1,.74,.765,C('#24282b'));const p=L.w(x-.235,z-.0635),q=L.w(x+.235,z-.0635),c=pick([C('#2c6fb3'),C('#1e8a7a'),C('#e8edf2'),C('#1b2430')]);G.quad([p[0],L.y+.885,p[1]],[q[0],L.y+.885,q[1]],[q[0],L.y+1.15,q[1]],[p[0],L.y+1.15,p[1]],c);L.b(x+.02,z-.12,.18,.36,.05,.45,C('#1b1e21'))};
   for(let i=0;i<3;i++)for(let j=0;j<4;j++){const x=(i-1)*1.72,z=-Dp/2+2.95+j*1.42,q=L.w(x,z+.2);if(doorNear(r.f,q[0],q[1],1.3))continue;L.b(x,z,1.25,.58,.71,.74,C('#d9c7a6'));L.b(x,z-.27,1.2,.02,.25,.71,C('#c9b48e'));for(const s of[-1,1]){L.b(x+s*.6,z,.03,.54,0,.71,C('#c9b48e'));pc(x+s*.3,z);chair(L,x+s*.3,z+.52,C('#2b3440'))}L.c(x,z+.2,1.25,.98)}
   const c=[W/2-.6];for(const x of c){const q=L.w(x,Dp/2-.3);if(!doorNear(r.f,q[0],q[1],1.4))cupboard(L,x,Dp/2-.26,1,C('#b9bfc2'))}L.b(bx+0,-Dp/2+2.2,.36,.3,3.0,3.14,C('#eef0f0'));L.b(bx,-Dp/2+2.2,.04,.04,3.14,3.4,DARK)},
@@ -572,7 +574,7 @@ let stairT=0;function tick(t){if(api.stop)return;requestAnimationFrame(tick);con
  api.pre?.(t);frameCam(dt);sky.position.copy(cam.position);{const px=PX(P.x),py=PY(P.z);led.tick(dt,mode=='walk'&&Math.abs(P.y-H)<1.5&&px>640&&px<860&&py>140&&py<330)}api.late?.(t);draw();
  if(++ui%(lite?10:6)==0){UI.tick(api);const rm=mode=='walk'&&api.room();MU.tick(!!rm&&rm.id=='201')}}
 const gx=X(755);const life=buildLife({T,C,Bin,W:WX,scene,R,sun,hemi,sky,fog:scene.fog,env:envInfo,sills,envSky,carMat:M.car,inside:()=>api.room(),X,Z,H,solid,P,cam,mobile,lite,UI,FONT,still,mats:[M.glassOut,M.car,M.hall,M.class,M.wc,M.gym].map(m=>(m.userData.e=m.envMapIntensity,m)),
- roofH(x,z){const px=PX(x),py=PY(z);if(px>=709&&px<=844&&py>698&&py<=760)return 3;if(inP(poly3.map(q=>q),px,py)||inP(poly3,px+4,py)||inP(poly3,px-4,py)||inP(poly3,px,py+4)||inP(poly3,px,py-4))return 3*H;if(px>128&&px<330&&py>227&&py<580)return 2*H;return 0}});api.life=life;Object.assign(api,{nt:NT.uNt,skyM:sky,chunks,G,lite,mirrors:mat.mir,bowls:BOWLS,cabs:CABS,mon:mat.mon||(MON.length?MON:null)});
+ roofH(x,z){const px=PX(x),py=PY(z);if(px>=709&&px<=844&&py>698&&py<=760)return 3;if(inP(poly3.map(q=>q),px,py)||inP(poly3,px+4,py)||inP(poly3,px-4,py)||inP(poly3,px,py+4)||inP(poly3,px,py-4))return 3*H;if(px>128&&px<330&&py>227&&py<580)return 2*H;return 0}});api.life=life;Object.assign(api,{nt:NT.uNt,skyM:sky,chunks,G,lite,mirrors:mat.mir,bowls:BOWLS,boards:BRDS,flat:o=>mat('flat',o),cabs:CABS,mon:mat.mon||(MON.length?MON:null)});
 // Урлаг заалын дуу: заалд ороход аажмаар эгшиглэж, гарахад намдана. Хөтөч дууг зөвхөн дэлгэц дээр дарсны дараа зөвшөөрдөг тул даралт бүрд идэвхжүүлнэ.
 const MU=(()=>{const VOL=.42;let g=null,an=null,bins8=null,buf=null,src=null,st=0,want=false,off=0,t0=0,retry=0,err='';const ctx=()=>life.AU.ctx();
  const load=async()=>{if(st||performance.now()<retry)return;st=1;try{const r=await fetch('music.mp3');if(!r.ok)throw Error('HTTP '+r.status);const d=await r.arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let c=ctx()[0];try{c=new O(2,1,mobile?22050:32000)}catch{}buf=await new Promise((ok,no)=>{const p=c.decodeAudioData(d,ok,no);p?.catch?.(no)});st=2}catch(e){err=String(e?.message||e);console.warn('music',err);st=0;retry=performance.now()+6000}};

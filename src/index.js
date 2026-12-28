@@ -1,8 +1,10 @@
-// Хамт алхах сервер: байрлал, нэр, даллалтыг бие биед нь дамжуулна. Юу ч хадгалахгүй.
+// Хамт алхах сервер: байрлал, нэр, даллалтыг бие биед нь дамжуулна. Зөвхөн гэрэл, бөмбөг, самбарын бичгийг хадгална.
 import { DurableObject } from 'cloudflare:workers';
 const CAP = 40, WORLDS = 5, TICK = 200;          // нэг ертөнцөд 40, нийт 200 хүн
 const OK = /^-?\d{1,3}(\.\d{1,2})?,-?\d{1,2}(\.\d{1,2})?,-?\d{1,3}(\.\d{1,2})?,-?\d(\.\d{1,2})?,-?\d(\.\d)?,\d{1,4}$/;
 
+// Бичиж болох самбарууд ба зураасны хэлбэр
+const BOARD = /^(10[1-4]|109|11[0-2]|20[3-9]|30[1-9]|31[01]|911)$/, LINE = /^[0-6],[0-2],([0-9a-z]{4}){1,80}$/;
 // Нэрт зөвшөөрөхгүй үгс. Шинэ үгээ жижиг үсгээр нэмж болно.
 const BAD = ['гичий', 'янхан', 'пизд', 'пизда', 'бляд', 'блять', 'сука', 'новш', 'тэнэг', 'хуйла', 'fuck', 'shit', 'bitch', 'porn', 'pizda', 'gichii', 'yanhan', 'novsh'];
 // Зөвхөн үсэг, зай, цэг, зураас, 2 хүртэл орон; 14 тэмдэгт хүртэл
@@ -33,7 +35,7 @@ export default {
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.moved = new Set(); this.named = new Set(); this.lamp = null; this.lampT = 0; ctx.blockConcurrencyWhile(async () => { this.lamp = (await ctx.storage.get('lamp')) || null; this.balls = (await ctx.storage.get('balls')) || [0, 1, 2].map(() => ({ h: '', by: '', e: null, t: 0, g: 1 })) });
+    this.moved = new Set(); this.named = new Set(); this.lamp = null; this.lampT = 0; ctx.blockConcurrencyWhile(async () => { this.lamp = (await ctx.storage.get('lamp')) || null; this.balls = (await ctx.storage.get('balls')) || [0, 1, 2].map(() => ({ h: '', by: '', e: null, t: 0, g: 1 })); this.bd = new Map(); for (const [k, v] of await ctx.storage.list({ prefix: 'd' })) this.bd.set(k.slice(1), v) }); this.bs = new Set(); this.bt = null;
     this.waves = new Map(); this.gone = []; this.timer = null; this.rate = new WeakMap();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
@@ -49,7 +51,7 @@ export class World extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
   webSocketMessage(ws, m) {
-    if (typeof m !== 'string' || m.length > 64) return;
+    if (typeof m !== 'string' || m.length > (m[0] === 'D' ? 400 : 64)) return;
     const now = Date.now(), r = this.rate.get(ws) || { t: now, c: 0 };
     if (now - r.t > 1000) { r.t = now; r.c = 0 } r.c++; this.rate.set(ws, r); if (r.c > 10) return;
     const a = ws.deserializeAttachment();
@@ -57,6 +59,7 @@ export class World extends DurableObject {
     if (m.startsWith('N:')) { if ((r.k = (r.k || 0) + 1) > 20) return; const t = m.slice(2), q = cleanName(t); if (t && !q) ws.send('{"bad":1}'); if (q === a.m) return; a.m = q; ws.serializeAttachment(a); this.named.add(ws); return this.plan() }
     if (m === 'L1' || m === 'L0') { if (now - this.lampT < 1200 || !a.v) return; this.lampT = now; this.lamp = [m === 'L1' ? 1 : 0, now]; this.ctx.storage.put('lamp', this.lamp); const s = JSON.stringify({ l: this.lamp }); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {} return }
     if (m[0] === 'B') return this.play(ws, a, m.slice(1), now, r);
+    if (m[0] === 'D' || m[0] === 'E' || m[0] === 'Q') return this.draw(ws, a, m, now, r);
     if (!OK.test(m)) return;
     a.v = m + ',' + a.n; ws.serializeAttachment(a);
     this.moved.add(ws); this.plan();
@@ -82,9 +85,24 @@ export class World extends DurableObject {
     if (c === 'F') { if (b.h !== a.id || !/^F\d(,-?\d{1,2}\.\d\d){6}$/.test(m)) return no(); return this.setBall(k, { h: '', by: a.id, e: pos(m.slice(3)), g: 0 }) }
     if (c === 'G') { if (b.g || b.by !== a.id || !/^G\d,[23]$/.test(m)) return; b.g = 1; a.s = (a.s || 0) + +m[3]; ws.serializeAttachment(a); this.tell({ g: [a.id, +m[3], a.s] }) }
   }
+  // Самбарт бичсэн зураас: өрөө тус бүрд хадгална. Q асуух, D зураас нэмэх, E арчих (1 хоосон, 0 анхны бичиг)
+  draw(ws, a, m, now, r) {
+    const id = m.slice(1, 4); if (!BOARD.test(id) || !a.v) return;
+    const d = this.bd.get(id) || { b: 0, l: [], n: 0 };
+    if (m[0] === 'Q') { if (m.length !== 4 || now - (r.q || 0) < 250) return; r.q = now; return this.tell({ dd: [id, d.b, d.l] }, ws) }
+    let o;
+    if (m[0] === 'D') {
+      const q = m.slice(5); if (m[4] !== ',' || !LINE.test(q)) return;
+      if (d.n + q.length > 60000) return this.tell({ df: id }, ws);
+      d.l.push(q); d.n += q.length + 3; o = { dw: [id, q] };
+    } else { if (!/^E\d{3},[01]$/.test(m) || now - (r.e || 0) < 700) return; r.e = now; d.b = +m[5]; d.l = []; d.n = 0; o = { de: [id, d.b] } }
+    this.bd.set(id, d); this.bs.add(id); this.bt ??= setTimeout(() => this.keep(), 2500);
+    const s = JSON.stringify(o); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {}
+  }
+  keep() { clearTimeout(this.bt); this.bt = null; for (const id of this.bs) { const d = this.bd.get(id); d.b || d.l.length ? this.ctx.storage.put('d' + id, d) : (this.bd.delete(id), this.ctx.storage.delete('d' + id)) } this.bs.clear() }
   webSocketClose(ws) { this.bye(ws) }
   webSocketError(ws) { this.bye(ws) }
-  bye(ws) { const a = ws.deserializeAttachment(); this.moved.delete(ws); this.named.delete(ws); if (a) this.balls.forEach((b, k) => { if (b.h === a.id) this.setBall(k, { h: '', by: '', e: null, g: 1 }) }); try { ws.close(1000) } catch {} if (a) { this.gone.push(a.id); this.plan() } }
+  bye(ws) { if (this.bs.size) this.keep(); const a = ws.deserializeAttachment(); this.moved.delete(ws); this.named.delete(ws); if (a) this.balls.forEach((b, k) => { if (b.h === a.id) this.setBall(k, { h: '', by: '', e: null, g: 1 }) }); try { ws.close(1000) } catch {} if (a) { this.gone.push(a.id); this.plan() } }
   // Хөдөлгөөнийг 0.2 секунд тутам нэг багц болгож илгээнэ
   plan() { this.timer ??= setTimeout(() => this.flush(), TICK) }
   flush() {
