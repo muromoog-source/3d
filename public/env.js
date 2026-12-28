@@ -31,7 +31,9 @@ function house(cx,cz,w,d,h,kind,wc,rc,rot,fl){const q=rb(cx,cz,rot*Math.PI/180),
  const gl=C('#33505f'),fr=C('#e9ece9'),fh=h/fl;for(let f=0;f<fl;f++)for(const [len,off,ax] of[[w,d/2,'z'],[w,-d/2,'z'],[d,w/2,'x'],[d,-w/2,'x']]){const n=Math.max(1,Math.floor(len/(fl>1?2.8:3.4)));if(ax=='x'&&fl>1&&d<17)continue;for(let i=0;i<n;i++){const t=-len/2+len*(i+.5)/n,yy=f*fh+fh*.34,H=fh*.44,hw=fl>1?.7:.55;if(ax=='z'){q.b(t,off,yy-.06,yy+H+.06,hw+.06,.03,fr);q.b(t,off,yy,yy+H,hw,.05,gl)}else{q.b(off,t,yy-.06,yy+H+.06,.03,hw+.06,fr);q.b(off,t,yy,yy+H,.05,hw,gl)}}}
  if(fl>2)for(let i=0;i<Math.max(2,Math.round(w/14));i++){const n=Math.max(2,Math.round(w/14)),t=-w/2+w*(i+.5)/n;q.b(t,d/2+.6,0,2.3,1,.6,tint(W,.8));q.b(t,d/2+1.21,0,2.1,.55,.02,C('#5a3b28'))}
  if(nearSchool(cx,cz)){const n=Math.max(1,Math.ceil(Math.max(w,d)/Math.min(w,d))),long=w>=d,r=Math.min(w,d)/2;const m=Math.max(w,d)/2-r,p=long?q.w(-m,0):q.w(0,-m),e=long?q.w(m,0):q.w(0,m);seg(p[0],p[1],e[0],e[1],r,-1,h);if(!rot)solid(cx-w/2,cz-d/2,cx+w/2,cz+d/2,-1,h)}}
-const placed=[];for(const [v,u,w,sw,sd,h,k,wc,rc,rot,fl] of bl){const p=v=='A'?A(u,w):P(u,w),s=v=='A'?K:KB;placed.push([p[0],p[1],sw*s,sd*s]);house(p[0],p[1],sw*s,sd*s,h,k,wc,rc,rot,fl)}
+const placed=[];for(const [v,u,w,sw,sd,h,k,wc,rc,rot,fl] of bl){const p=v=='A'?A(u,w):P(u,w),s=v=='A'?K:KB;placed.push([p[0],p[1],sw*s,sd*s]);house(p[0],p[1],sw*s,sd*s,h,k,wc,rc,rot,fl);
+ // Хажуугийн 4 давхар цагаан байр: сургууль руу харсан талдаа шатны хонгилын том цонхтой (шөнө тэнд сүнс үзэгдэнэ, ghost.js)
+ if(fl==4){const x=p[0]-sw*s/2,z=p[1],fh=h/4,L=window.GHW=[];for(let f=0;f<4;f++){const y=f*fh+fh*.26,Y=y+1.95;B.box(x-.05,y-.08,z-1.2,x+.05,Y+.08,z+1.2,C('#e9ece9'));B.box(x-.07,y,z-1.1,x+.05,Y,z+1.1,C('#33505f'));L.push([x-.1,(y+Y)/2,z])}}}
 for(const [u,v] of gers){const [x,z]=P(u,v),w=C('#efece2');B.cyl(x,0,1.5,z,2.9,2.8,16,w);B.cyl(x,1.5,2.5,z,2.95,.5,16,C('#f7f5ee'));B.cyl(x,1.3,1.42,z,2.88,2.86,16,C('#b8463a'));B.cyl(x,2.4,3.5,z,.07,.07,6,DARK);B.box(x-.45,0,z+2.75,x+.45,1.45,z+2.95,C('#c65a26'));placed.push([x,z,6,6])}
 
 /* Хашаанууд */
