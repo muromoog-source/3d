@@ -306,7 +306,7 @@ for(const f of[1,2]){const b=f*H;rail(f,[762,535.5],[721,560],b,b);if(f==2){rail
 for(const [f,px,py,flip,s] of PLAN.swing){const d=doors.find(d=>d.f==f&&Math.hypot(PX(d.x)-px,PY(d.z)-py)<3.5);if(!d){console.error('swing',f,px,py);continue}if(flip){d.dx=-d.dx;d.dz=-d.dz}d.fix=d.sgn=s}
 const openWC=r=>r.type=='wc'&&r.x1-r.x0>40;
 /* ---------- Тавилга ---------- */
-const PCS=[];
+const PCS=[],CHT=window.CHT=[];
 // Бичиж болох самбарууд: id нь 3 оронтой тоо
 const BRDS=[],board=(id,L,f,x,z,w,y0,y1,col,m,uv)=>{const p=L.w(x,z),q=L.w(x,z+1);BRDS.push({id,f,p,n:[q[0]-p[0],q[1]-p[1]],w,y0,y1,col,uv,white:col!='#1f4f3c',img:()=>M[m]?.map?.image})};
 const doorNear=(f,x,z,r)=>doors.some(d=>d.f==f&&Math.hypot(d.x-x,d.z-z)<r);
@@ -575,7 +575,7 @@ let stairT=0;function tick(t){if(api.stop)return;requestAnimationFrame(tick);con
  api.pre?.(t);frameCam(dt);sky.position.copy(cam.position);{const px=PX(P.x),py=PY(P.z);led.tick(dt,mode=='walk'&&Math.abs(P.y-H)<1.5&&px>640&&px<860&&py>140&&py<330)}api.late?.(t);draw();
  if(++ui%(lite?10:6)==0){UI.tick(api);const rm=mode=='walk'&&api.room();MU.tick(!!rm&&rm.id=='201')}}
 const gx=X(755);const life=buildLife({T,C,Bin,W:WX,scene,R,sun,hemi,sky,fog:scene.fog,env:envInfo,sills,envSky,carMat:M.car,inside:()=>api.room(),X,Z,H,solid,P,cam,mobile,lite,UI,FONT,still,mats:[M.glassOut,M.car,M.hall,M.class,M.wc,M.gym].map(m=>(m.userData.e=m.envMapIntensity,m)),
- roofH(x,z){const px=PX(x),py=PY(z);if(px>=709&&px<=844&&py>698&&py<=760)return 3;if(inP(poly3.map(q=>q),px,py)||inP(poly3,px+4,py)||inP(poly3,px-4,py)||inP(poly3,px,py+4)||inP(poly3,px,py-4))return 3*H;if(px>128&&px<330&&py>227&&py<580)return 2*H;return 0}});api.life=life;Object.assign(api,{nt:NT.uNt,skyM:sky,chunks,G,lite,mirrors:mat.mir,bowls:BOWLS,pcs:PCS,boards:BRDS,flat:o=>mat('flat',o),cabs:CABS,mon:mat.mon||(MON.length?MON:null)});
+ roofH(x,z){const px=PX(x),py=PY(z);if(px>=709&&px<=844&&py>698&&py<=760)return 3;if(inP(poly3.map(q=>q),px,py)||inP(poly3,px+4,py)||inP(poly3,px-4,py)||inP(poly3,px,py+4)||inP(poly3,px,py-4))return 3*H;if(px>128&&px<330&&py>227&&py<580)return 2*H;return 0}});api.life=life;Object.assign(api,{nt:NT.uNt,skyM:sky,chunks,G,lite,mirrors:mat.mir,bowls:BOWLS,pcs:PCS,chess:CHT,boards:BRDS,flat:o=>mat('flat',o),cabs:CABS,mon:mat.mon||(MON.length?MON:null)});
 // Урлаг заалын дуу: заалд ороход аажмаар эгшиглэж, гарахад намдана. Хөтөч дууг зөвхөн дэлгэц дээр дарсны дараа зөвшөөрдөг тул даралт бүрд идэвхжүүлнэ.
 const MU=(()=>{const VOL=.42;let g=null,an=null,bins8=null,buf=null,src=null,st=0,want=false,off=0,t0=0,retry=0,err='';const ctx=()=>life.AU.ctx();
  const load=async()=>{if(st||performance.now()<retry)return;st=1;try{const r=await fetch('music.mp3');if(!r.ok)throw Error('HTTP '+r.status);const d=await r.arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let c=ctx()[0];try{c=new O(2,1,mobile?22050:32000)}catch{}buf=await new Promise((ok,no)=>{const p=c.decodeAudioData(d,ok,no);p?.catch?.(no)});st=2}catch(e){err=String(e?.message||e);console.warn('music',err);st=0;retry=performance.now()+6000}};

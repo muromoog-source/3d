@@ -17,6 +17,18 @@ function cleanName(t) {
   return BAD.some(b => k.includes(b)) ? '' : t;
 }
 
+// Шатрын дүрэм: төлөв = 64 нүд + ээлж(w/b) + сэлгээ(KQkq) + дайрч идэх нүд(2) + 50 нүүдлийн тоо(3)
+const CHESS=(()=>{const S0='rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNRwKQkq--000',up=c=>c>='A'&&c<='Z',DR={n:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};DR.q=DR.k=[...DR.b,...DR.r];
+const att=(b,q,w)=>{const x=q%8,y=q>>3,P=w?'P':'p',f=w?1:-1;for(const s of[-1,1]){const X=x+s,Y=y+f;if(X>=0&&X<8&&Y>=0&&Y<8&&b[Y*8+X]==P)return true}for(const t of'nkbrq'){const c=w?t.toUpperCase():t,one=t=='n'||t=='k';for(const[dx,dy]of DR[t]){let X=x+dx,Y=y+dy;while(X>=0&&X<8&&Y>=0&&Y<8){const p=b[Y*8+X];if(p==c)return true;if(p!='.'||one)break;X+=dx;Y+=dy}}}return false};
+const put=(s,f,t)=>{const b=[...s.slice(0,64)],w=s[64]=='w',p=b[f],ep=s.slice(69,71);let cs=s.slice(65,69),e='--',h=+s.slice(71)+1;if(b[t]!='.'||p=='P'||p=='p')h=0;if((p=='P'||p=='p')&&+ep===t&&ep!='--')b[t+(w?8:-8)]='.';b[t]=p;b[f]='.';if(p=='P'||p=='p'){if(Math.abs(t-f)==16)e=String((t+f)/2).padStart(2,'0');if(t<8||t>55)b[t]=w?'Q':'q'}if((p=='K'||p=='k')&&Math.abs(t-f)==2){const r=t>f?t+1:t-2;b[t>f?t-1:t+1]=b[r];b[r]='.'}const off=(q,i)=>{if(f==q||t==q)cs=cs.slice(0,i)+'-'+cs.slice(i+1)};off(63,0);off(60,0);off(56,1);off(60,1);off(7,2);off(4,2);off(0,3);off(4,3);return b.join('')+(w?'b':'w')+cs+e+String(Math.min(h,999)).padStart(3,'0')};
+const chk=(s,w)=>{const k=s.indexOf(w?'K':'k');return att(s,k,!w)};
+const moves=s=>{const w=s[64]=='w',o=[],add=(f,t)=>{if(!chk(put(s,f,t),w))o.push([f,t])};for(let f=0;f<64;f++){const p=s[f];if(p=='.'||up(p)!=w)continue;const x=f%8,y=f>>3,t=p.toLowerCase();if(t=='p'){const d=w?-8:8,n=f+d;if(s[n]=='.'){add(f,n);if(y==(w?6:1)&&s[n+d]=='.')add(f,n+d)}for(const q of[-1,1]){if(x+q<0||x+q>7)continue;const c=n+q;if(s[c]!='.'?up(s[c])!=w:s.slice(69,71)==String(c).padStart(2,'0'))add(f,c)}continue}
+ for(const[dx,dy]of DR[t]){let X=x+dx,Y=y+dy;while(X>=0&&X<8&&Y>=0&&Y<8){const q=Y*8+X,c=s[q];if(c!='.'){if(up(c)!=w)add(f,q);break}add(f,q);if(t=='n'||t=='k')break;X+=dx;Y+=dy}}
+ if(t=='k'&&!chk(s,w)){const r=w?60:4;if(f==r){if(s[w?65:67]!='-'&&s[r+1]=='.'&&s[r+2]=='.'&&!att(s,r+1,!w))add(r,r+2);if(s[w?66:68]!='-'&&s[r-1]=='.'&&s[r-2]=='.'&&s[r-3]=='.'&&!att(s,r-1,!w))add(r,r-2)}}}return o};
+// Үр дүн: wm/bm мад, ds пад, di хүч хүрэхгүй, df 50 нүүдэл
+const over=s=>{const w=s[64]=='w';if(!moves(s).length)return chk(s,w)?(w?'bm':'wm'):'ds';const r=s.slice(0,64).replace(/[.Kk]/g,'');if(!r||/^[nbNB]$/.test(r))return'di';return+s.slice(71)>=100?'df':''};
+return{S0,put,moves,over,check:s=>chk(s,s[64]=='w'),ok:(s,f,t)=>moves(s).some(m=>m[0]==f&&m[1]==t)}})();
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -37,7 +49,7 @@ export default {
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.moved = new Set(); this.named = new Set(); this.lamp = null; this.lampT = 0; ctx.blockConcurrencyWhile(async () => { this.lamp = (await ctx.storage.get('lamp')) || null; this.balls = (await ctx.storage.get('balls')) || [0, 1, 2].map(() => ({ h: '', by: '', e: null, t: 0, g: 1 })); this.bd = new Map(); for (const [k, v] of await ctx.storage.list({ prefix: 's' })) this.bd.set(k.slice(1), v); const old = [...(await ctx.storage.list({ prefix: 'd' })).keys()]; if (old.length) await ctx.storage.delete(old) }); this.bs = new Set(); this.bt = null;
+    this.moved = new Set(); this.named = new Set(); this.lamp = null; this.lampT = 0; ctx.blockConcurrencyWhile(async () => { this.lamp = (await ctx.storage.get('lamp')) || null; this.balls = (await ctx.storage.get('balls')) || [0, 1, 2].map(() => ({ h: '', by: '', e: null, t: 0, g: 1 })); this.ch = (await ctx.storage.get('ch')) || [0, 1, 2].map(() => this.newGame(['', ''])); this.bd = new Map(); for (const [k, v] of await ctx.storage.list({ prefix: 's' })) this.bd.set(k.slice(1), v); const old = [...(await ctx.storage.list({ prefix: 'd' })).keys()]; if (old.length) await ctx.storage.delete(old) }); this.bs = new Set(); this.bt = null;
     this.waves = new Map(); this.gone = []; this.timer = null; this.rate = new WeakMap();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
@@ -49,7 +61,7 @@ export class World extends DurableObject {
     let n = 1; while (used.has(n)) n++;
     const [client, server] = Object.values(new WebSocketPair()), id = crypto.randomUUID().slice(0, 8);
     this.ctx.acceptWebSocket(server); server.serializeAttachment({ id, n, v: '', m: '' });
-    server.send(JSON.stringify({ all, m, n, i: id, l: this.lamp, t: Date.now(), do: this.opened(), S, B: this.balls.map((b, k) => this.ball(k).slice(1)) }));
+    server.send(JSON.stringify({ all, m, n, i: id, l: this.lamp, t: Date.now(), do: this.opened(), C: this.ch.map((t, k) => this.table(k)), S, B: this.balls.map((b, k) => this.ball(k).slice(1)) }));
     return new Response(null, { status: 101, webSocket: client });
   }
   webSocketMessage(ws, m) {
@@ -61,6 +73,7 @@ export class World extends DurableObject {
     if (m.startsWith('N:')) { if ((r.k = (r.k || 0) + 1) > 20) return; const t = m.slice(2), q = cleanName(t); if (t && !q) ws.send('{"bad":1}'); if (q === a.m) return; a.m = q; ws.serializeAttachment(a); this.named.add(ws); return this.plan() }
     if (m === 'L1' || m === 'L0') { if (now - this.lampT < 1200 || !a.v) return; this.lampT = now; this.lamp = [m === 'L1' ? 1 : 0, now]; this.ctx.storage.put('lamp', this.lamp); const s = JSON.stringify({ l: this.lamp }); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {} return }
     if (m[0] === 'B') return this.play(ws, a, m.slice(1), now, r);
+    if (m[0] === 'C') return this.chess(ws, a, m);
     if (m[0] === 'K') return this.teacher(ws, a, m.slice(1));
     if (m[0] === 'O') return this.allow(ws, a, m);
     if (m[0] === 'D' || m[0] === 'E' || m[0] === 'Q') return this.draw(ws, a, m, now, r);
@@ -105,6 +118,33 @@ export class World extends DurableObject {
     this.bd.set(id, d); this.bs.add(id); this.bt ??= setTimeout(() => this.keep(), 2500);
     const s = JSON.stringify(o); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {}
   }
+  // 2 давхрын 3 шатрын ширээ: суудал s [цагаан, хар], төлөв st, сүүлийн нүүдэл l, үр дүн r, нүүдлийн тоо n
+  newGame(s) { return { s, st: CHESS.S0, l: -1, r: '', n: 0 } }
+  table(k) { const t = this.ch[k]; return [k, t.s[0], t.s[1], t.st, t.l, t.r, t.n] }
+  showTable(k) { this.ctx.storage.put('ch', this.ch); this.tell({ c: this.table(k) }) }
+  stand(id, not = -1) { this.ch.forEach((t, k) => { const i = t.s.indexOf(id); if (i < 0 || k === not) return; t.s[i] = ''; if (!t.s[0] && !t.s[1]) this.ch[k] = this.newGame(['', '']); this.showTable(k) }) }
+  chess(ws, a, m) {
+    if (!a.v) return;
+    const c = m[1], here = new Set(this.open().map(w => w.deserializeAttachment().id));
+    for (const t of this.ch) for (const i of [0, 1]) if (t.s[i] && !here.has(t.s[i])) t.s[i] = '';
+    if (c === 'S') {
+      if (!/^CS[0-2][01]$/.test(m)) return; const k = +m[2], i = +m[3], t = this.ch[k];
+      if (t.s[i] && t.s[i] !== a.id) return this.tell({ c: this.table(k) }, ws);
+      this.stand(a.id, k); if (t.s[1 - i] === a.id) t.s[1 - i] = '';
+      if (!t.s[0] && !t.s[1]) this.ch[k] = this.newGame(['', '']);
+      this.ch[k].s[i] = a.id; return this.showTable(k);
+    }
+    if (c === 'X') return this.stand(a.id);
+    const k = this.ch.findIndex(t => t.s.includes(a.id)); if (k < 0) return;
+    const t = this.ch[k], i = t.s.indexOf(a.id), both = t.s[0] && t.s[1];
+    if (c === 'M') {
+      const q = /^CM([0-2]),(\d\d)(\d\d)$/.exec(m); if (!q || +q[1] !== k) return; const f = +q[2], g = +q[3];
+      if (t.r || !both || (t.st[64] === 'w' ? 0 : 1) !== i || f > 63 || g > 63 || !CHESS.ok(t.st, f, g)) return this.tell({ c: this.table(k) }, ws);
+      t.st = CHESS.put(t.st, f, g); t.l = f * 64 + g; t.n++; t.r = CHESS.over(t.st); return this.showTable(k);
+    }
+    if (c === 'R' && both && t.n && !t.r) { t.r = (i ? 'w' : 'b') + 'r'; return this.showTable(k) }
+    if (c === 'N' && (t.r || !both)) { this.ch[k] = this.newGame(t.s); this.showTable(k) }
+  }
   // Багшийн код: Cloudflare-ийн TEACHER_CODE нууц утгатай тулгана. Код энэ файлд байхгүй.
   async teacher(ws, a, t) {
     const code = this.env.TEACHER_CODE; if (typeof code !== 'string' || code.length < 4) return this.tell({ k: -1 }, ws);
@@ -125,7 +165,7 @@ export class World extends DurableObject {
   keep() { clearTimeout(this.bt); this.bt = null; for (const id of this.bs) { const d = this.bd.get(id); d.b || d.l.length ? this.ctx.storage.put('s' + id, d) : (this.bd.delete(id), this.ctx.storage.delete('s' + id)) } this.bs.clear() }
   webSocketClose(ws) { this.bye(ws) }
   webSocketError(ws) { this.bye(ws) }
-  bye(ws) { if (this.bs.size) this.keep(); const a = ws.deserializeAttachment(); this.moved.delete(ws); this.named.delete(ws); if (a) this.balls.forEach((b, k) => { if (b.h === a.id) this.setBall(k, { h: '', by: '', e: null, g: 1 }) }); try { ws.close(1000) } catch {} if (a?.op) this.tell({ do: this.opened() }); if (a) { this.gone.push(a.id); this.plan() } }
+  bye(ws) { if (this.bs.size) this.keep(); const a = ws.deserializeAttachment(); this.moved.delete(ws); this.named.delete(ws); if (a) this.stand(a.id); if (a) this.balls.forEach((b, k) => { if (b.h === a.id) this.setBall(k, { h: '', by: '', e: null, g: 1 }) }); try { ws.close(1000) } catch {} if (a?.op) this.tell({ do: this.opened() }); if (a) { this.gone.push(a.id); this.plan() } }
   // Хөдөлгөөнийг 0.2 секунд тутам нэг багц болгож илгээнэ
   plan() { this.timer ??= setTimeout(() => this.flush(), TICK) }
   flush() {
