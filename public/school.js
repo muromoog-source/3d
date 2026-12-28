@@ -183,7 +183,7 @@ const fType={class:'class',office:'class',tech:'class',comp:'class',library:'cla
 const uAO={value:aoTex},litData=new Uint8Array(AW*AH*4).fill(150),litTex=new T.DataTexture(litData,AW,AH);litTex.magFilter=litTex.minFilter=T.LinearFilter;
 const U={uLit:{value:litTex},uLed:{value:new T.Vector3()},uRefl:{value:null},uRM:{value:new T.Matrix4()},uRK:{value:0},uRY:{value:0}};
 // Бүсийн зураглал: 40 өрөө, 80 коридор, 100 төв шат, 120 үүдний танхим, 160 спорт заал, 200 урлаг заал, 240 ариун цэвэр
-const zd=new Uint8Array(AW*AH*4);for(let f=0;f<3;f++)for(let j=0;j<AH;j++)for(let i=0;i<AW;i++){const px=i+AX+.5,py=j+AY+.5;let c=80;if(f&&inP(hallP,px,py))c=200;else if(f<2&&inP(gymP,px,py))c=160;else if((px>621&&px<(f?700:697)&&py>557.5&&py<587)||(px>692&&px<(f?700:697)&&py>536&&py<587))c=85;else if(px>619.5&&px<676&&py>545.2&&py<=557.6)c=85;else if(px>675&&px<692.5&&py>541&&py<557.6)c=240;else if(px>692&&px<766&&py>506&&py<563)c=100;else if(!f&&px>714.5&&px<799&&py>625)c=120;else{const q=rooms[f].find(q=>px>q.x0-1.5&&px<q.x1+1.5&&py>q.y0-1.5&&py<q.y1+1.5);if(q&&fType[q.type])c=['wc','shower','kitchen','change'].includes(q.type)?240:40}zd[(j*AW+i)*4+f]=c}
+const zd=new Uint8Array(AW*AH*4);for(let f=0;f<3;f++)for(let j=0;j<AH;j++)for(let i=0;i<AW;i++){const px=i+AX+.5,py=j+AY+.5;let c=80;if(rooms[f].some(q=>/^Э(м|р)эгтэй$/.test(q.id)&&px>q.x0-2.7&&px<q.x1+2.7&&py>q.y0-2.7&&py<q.y1-1))c=250;else if(f&&inP(hallP,px,py))c=200;else if(f<2&&inP(gymP,px,py))c=160;else if((px>621&&px<(f?700:697)&&py>557.5&&py<587)||(px>692&&px<(f?700:697)&&py>536&&py<587))c=85;else if(px>619.5&&px<676&&py>545.2&&py<=557.6)c=85;else if(px>675&&px<692.5&&py>541&&py<557.6)c=250;else if(px>692&&px<766&&py>506&&py<563)c=100;else if(!f&&px>714.5&&px<799&&py>625)c=120;else{const q=rooms[f].find(q=>px>q.x0-1.5&&px<q.x1+1.5&&py>q.y0-1.5&&py<q.y1+1.5);if(q&&/^Э(м|р)эгтэй$/.test(q.id))c=250;else if(q&&fType[q.type])c=['wc','shower','kitchen','change'].includes(q.type)?240:40}zd[(j*AW+i)*4+f]=c}
 const zT=new T.DataTexture(zd,AW,AH);zT.magFilter=zT.minFilter=T.NearestFilter;zT.needsUpdate=true;const uZ={value:zT};
 // Хөнгөн горимын материал: гэрлийг оройн цэгт бодож, сүүдрийг нэг удаагийн уншилтаар авна
 const LU={uHs:{value:new T.Color()},uHg:{value:new T.Color()},uSun:{value:new T.Color()},uSd:{value:new T.Vector3(0,1,0)},uSh:{value:null},uSM:{value:new T.Matrix4()},uSO:{value:0}};
@@ -228,6 +228,7 @@ const bodies=()=>{
    else if(z<130.){float a=vW.x+vW.z;float b=.95+.55*sin(a*.42+1.2);vec3 lo=mix(lin(.17,.47,.70),lin(.60,.80,.42),step(.35,sin(a*.42+2.6)));c=ly<b?lo:lin(.945,.61,.33);c=mix(c,cw,smoothstep(.06,.045,abs(ly-b)));if(ly<.08)c=lin(.35,.36,.38);sk=.06;}
    else if(z<170.){c=vW.y<2.62?lin(1.,.56,.40):cw;if(abs(vN.x)>.5&&vW.y<2.62){float pd=mod(vW.z-(${Z(311).toFixed(2)})+2.368,4.736)-2.368;if(abs(pd+(vW.y-1.3)*.34*sin(floor((vW.z-(${Z(311).toFixed(2)})+2.368)/4.736)*2.4+1.))<.4)c=lin(.50,.74,.95);}}
    else if(z<210.){float h=vW.y-3.6;c=h<.9?lin(.80,.62,.42)*(.86+.14*step(.06,fract(h*5.)))*(.9+.2*ns(vec2((vW.x+vW.z)*1.5,h*24.))):h<2.76?lin(.74,.87,.70):h<3.32?lin(.90,.56,.40):lin(.91,.82,.48);if(h<.06)c=lin(.45,.32,.2);c*=.95+.1*ns(vec2((vW.x+vW.z)*30.,h*30.));ly=1.8;}
+   else if(z>245.){vec2 q=vec2(vW.x+vW.z,ly)/vec2(.62,.31);vec2 g=abs(fract(q)-.5);c=ly<2.17?lin(.90,.855,.79)*(.965+.07*hh(floor(q))):lin(.93,.925,.90);if(ly<2.17)c*=1.-.3*smoothstep(.482,.492,max(g.x-.004,g.y-.012));}
    else {c=ly<1.8?lin(.88,.93,.95):cw;vec2 g=fract(vec2((vW.x+vW.z)*4.,ly*4.));if(ly<1.8)c*=1.-.18*step(.94,max(g.x,g.y));}
    float wn=ns(vec2((vW.x+vW.z)*2.2,vW.y*2.2));c*=(.95+.08*wn)*(z<170.?1.22:1.12);
    diffuseColor.rgb=c;diffuseColor.rgb*=(1.-.16*exp(-ly*3.))*(1.-.16*exp(-abs(3.4-ly)*3.));${lit('+vN.xz*.24','lf=mix(lf,1.,.25*smoothstep(1.6,3.4,ly));diffuseColor.rgb*=lf;')}${led}`,
@@ -340,15 +341,38 @@ const fns={
  kitchen(r,L,W,Dp){const c=C('#c5cbce');L.b(-W/2+.4,0,.65,Dp-.4,0,.88,c);L.b(-W/2+.4,-.6,.5,.7,.88,.92,C('#26292b'));L.b(-W/2+.4,-.75,.3,.3,.92,1.2,MET);L.b(-W/2+.4,.6,.35,.35,.88,1.3,C('#dfe4e6'));L.c(-W/2+.4,0,.65,Dp-.4)},
  psych(){},
  guard(r,L,W,Dp){tdesk(L,-W/2+1,.2,true);MON.push(L.w(-W/2+1.2,.2),L.w(-W/2+1.2,.219))},
-wc(r,L,W,Dp){const f=r.f,y=f*H,B=bin(f,'furn'),c=C('#fbfbfa'),PN=C(r.id=='Эмэгтэй'?'#d9c3d6':'#b9cbd8'),
-  bowl=(px,py)=>{const x=X(px),z=Z(py);BOWLS.push({x,y,z});B.box(x-.18,y,z-.12,x+.18,y+.4,z+.34,c);B.box(x-.2,y+.4,z-.14,x+.2,y+.43,z+.36,C('#e3e6e6'));B.box(x-.2,y+.4,z-.3,x+.2,y+.8,z-.14,c);solid(x-.2,z-.3,x+.2,z+.34,y,y+1)},
-  wall=(x0,z0,x1,z1,h0=.14,so=true)=>{B.box(x0,y+h0,z0,x1,y+1.95,z1,PN);if(so)solid(x0,z0,x1,z1,y,y+1.95)},
-  // Бүхээг: хажуу хаалт, урд хаалт, дотогш онгорхой хаалга
-  stall=(p0,p1,last)=>{const a=X(p0),b=X(p1),z0=Z(509.6),z1=Z(527.5),m=(a+b)/2;if(last)wall(b-.03,z0,b,z1);wall(a,z1-.03,m-.33,z1);wall(m+.33,z1-.03,b,z1);wall(m-.33,z1-.66,m-.3,z1-.03,.14,false);B.box(m-.29,y+1,z1-.6,m-.27,y+1.04,z1-.5,MET);for(const q of[a+.02,m-.35,m+.33,b-.04])B.box(q,y,z1-.03,q+.02,y+.14,z1,MET);bowl((p0+p1)/2,516.5);B.box(b-.13,y+.7,z0+.55,b-.03,y+.82,z0+.67,c)},
-  sink=(px,py,k)=>{const Q=loc(f,X(px),Z(py),k);Q.b(0,.22,.5,.42,.68,.84,c);Q.b(0,.22,.36,.28,.835,.845,C('#cfd6d8'));Q.b(0,.1,.14,.14,0,.68,c);Q.b(0,.06,.03,.05,.84,1.0,MET);Q.b(0,.12,.03,.14,.98,1.01,MET);Q.b(0,.02,.46,.02,1.2,1.8,C('#a9c6d2'));Q.c(0,.22,.5,.42)};
-  if(r.id=='Эмэгтэй'){const m=(r.x0+r.x1)/2;stall(r.x0-.3,m,1);stall(m,r.x1);sink([622.9+1.5,622.9,623.9][f],535.5,3);return}
-  if(r.id=='Эрэгтэй'){stall(r.x0-.3,r.x0+17,1);for(const py of[513,521.5,530]){const x=X(r.x1),z=Z(py);B.box(x-.3,y+.42,z-.17,x+.05,y+.62,z+.17,c);B.box(x-.1,y+.42,z-.17,x+.05,y+1.1,z+.17,c);B.box(x-.02-.1,y+1.1,z-.02,x-.08,y+1.3,z+.02,MET);solid(x-.3,z-.17,x+.05,z+.17,y,y+1.1);if(py<530)B.box(x-.4,y+.5,z+.3,x+.05,y+1.35,z+.33,PN)}sink(684.5,[557.6,556.6,557.1][f]+.8,2);return}
-  for(const [px,py] of r.x1-r.x0>40?[[467,565],[488,560]]:[[(r.x0+r.x1)/2,r.y0+6]])bowl(px,py)},
+wc(r,L,W,Dp){const f=r.f,y=f*H,B=bin(f,'furn'),c=C('#fbfbfa'),RIM=C('#e3e6e6'),HO=C('#41474b'),AL=C('#8d9195'),ALW=C('#d3d5d6'),WD=['#d3a869','#cda262','#d7ad70','#c99c5c'].map(C),EDG=C('#a98a62');
+  if(!/^Э(м|р)эгтэй$/.test(r.id)){for(const [px,py] of r.x1-r.x0>40?[[467,565],[488,560]]:[[(r.x0+r.x1)/2,r.y0+6]]){const x=X(px),z=Z(py);BOWLS.push({x,y,z});B.box(x-.18,y,z-.12,x+.18,y+.4,z+.34,c);B.box(x-.2,y+.4,z-.14,x+.2,y+.43,z+.36,RIM);B.box(x-.2,y+.4,z-.3,x+.2,y+.8,z-.14,c);solid(x-.2,z-.3,x+.2,z+.34,y,y+1)}return}
+  const nook=[557.6,556.6,557.1][f]+.8,wl=(px,py,k)=>loc(f,X(px),Z(py),SIDE[k]),
+  // Модон хавтан: ширхэг нь босоо судлаар
+  pan=(Q,x0,x1,z0,z1,h0=.14,h1=2.02)=>{const ax=x1-x0>z1-z0,l=ax?x1-x0:z1-z0,n=Math.max(1,Math.round(l/(lite?.4:.13)));for(let i=0;i<n;i++){const a=l*i/n,b=l*(i+1)/n,k=WD[(i*7+(i>>1)+Math.round(z0*10+20))%4];ax?Q.b(x0+(a+b)/2,(z0+z1)/2,b-a,z1-z0,h0,h1,k):Q.b((x0+x1)/2,z0+(a+b)/2,x1-x0,b-a,h0,h1,k)}},
+  foot=(Q,x,z)=>{Q.b(x,z,.03,.03,.03,.15,MET);Q.b(x,z,.06,.06,0,.03,MET)},
+  bowl=(Q,x)=>{Q.b(x,.11,.38,.16,.4,.8,c);Q.b(x,.11,.4,.18,.8,.83,RIM);Q.b(x,.11,.05,.03,.83,.845,MET);const q=Q.w(x,.42),S2=bin(f,'soft');S2.cyl(q[0],y,y+.16,q[1],.13,.12,16,c);S2.cyl(q[0],y+.16,y+.4,q[1],.12,.2,16,c);S2.cyl(q[0],y+.4,y+.425,q[1],.21,.21,16,RIM);S2.cyl(q[0],y+.4255,y+.4265,q[1],.135,.135,16,C('#b9c6cb'));Q.b(x,.24,.24,.2,.05,.42,c);const p=Q.w(x,.33),o=Q.w(x,0),d=[(p[0]-o[0])/.33,(p[1]-o[1])/.33];BOWLS.push({x:p[0],y,z:p[1],dx:Math.round(d[0]),dz:Math.round(d[1])});Q.c(x,.33,.4,.62,1)},
+  // Бүхээг: xa..xb хана дагуу, D гүн; lo, hi нь хажуугийн хавтан
+  stall=(Q,xa,xb,D,lo,hi,hg)=>{const m=(xa+xb)/2,o=.31,z0=D-.03;if(lo){pan(Q,xa,xa+.028,.02,D);Q.c(xa+.014,D/2,.028,D,2);foot(Q,xa+.014,D-.12)}if(hi){pan(Q,xb-.028,xb,.02,D);Q.c(xb-.014,D/2,.028,D,2);foot(Q,xb-.014,D-.12)}
+   for(const [a,b] of[[xa,m-o],[m+o,xb]]){pan(Q,a,b,z0,D);Q.c((a+b)/2,D-.015,b-a,.03,2)}for(const x of[m-o-.05,m+o+.05])foot(Q,x,D-.015);
+   // Дээд хөнгөн цагаан зах, булангийн тууз
+   Q.b(m,D-.015,xb-xa+.02,.06,2.02,2.07,AL);for(const [q,x] of[[lo,xa+.014],[hi,xb-.014]])if(q){Q.b(x,D/2,.055,D,2.02,2.07,AL);const s=x<m?-1:1;Q.b(x+s*.02,D-.03,.008,.07,.3,2.02,AL);Q.b(x+s*.0245,D-.052,.004,.008,.3,2.02,ALW);Q.b(x+s*.0245,D-.008,.004,.008,.3,2.02,ALW);Q.b(x-s*.02,D+.003,.07,.008,.3,2.02,AL)}
+   // Онгорхой хаалга
+   const hx=m+hg*o,n=lite?2:5,A=1.05,cs=Math.cos(A),sn=Math.sin(A),L1=.6;for(let i=0;i<n;i++){const u=L1*(i+.5)/n,h=L1/n/2,p=Q.w(hx-hg*cs*u,z0+.015-sn*u),a=Q.w(hx-hg*cs*(u+h),z0+.015-sn*(u+h)),e=[a[0]-p[0],a[1]-p[1]],l=Math.hypot(...e)||1;B.obox([p[0],y+1.07,p[1]],[e[0],0,e[1]],[0,.91,0],[-e[1]/l*.012,0,e[0]/l*.012],WD[(i*3+1)%4])}
+   {const e=Q.w(hx-hg*cs*L1,z0+.015-sn*L1);B.box(e[0]-.012,y+.16,e[1]-.012,e[0]+.012,y+1.98,e[1]+.012,EDG);const k=Q.w(hx-hg*cs*(L1-.06),z0+.015-sn*(L1-.06));bin(f,'soft').box(k[0]-.035,y+1.0,k[1]-.035,k[0]+.035,y+1.07,k[1]+.035,HO)}for(const h of[.45,1.7])Q.b(hx,D+.005,.07,.02,h-.05,h+.05,HO);
+   bowl(Q,m);Q.b(xb-.09,.5,.11,.12,.72,.83,c)},
+  // Хөлтэй угаалтуур
+  sink=(Q,x)=>{const q=Q.w(x,.25),S2=bin(f,'soft'),n=lite?12:20;S2.cyl(q[0],y,y+.07,q[1],.13,.115,n,c);S2.cyl(q[0],y+.07,y+.6,q[1],.085,.1,n,c);S2.cyl(q[0],y+.6,y+.68,q[1],.1,.14,n,c);S2.cyl(q[0],y+.68,y+.83,q[1],.14,.25,n,c);S2.cyl(q[0],y+.83,y+.855,q[1],.262,.255,n,c);S2.cyl(q[0],y+.8555,y+.8565,q[1],.195,.195,n,C('#c5d0d4'));const d=Q.w(x,.27);S2.cyl(d[0],y+.857,y+.858,d[1],.022,.022,10,HO);Q.b(x,.08,.46,.15,.72,.862,c);
+   for(let i=0;i<4;i++)Q.b(x-.045+i*.03,.345,.008,.01,.1,.58,RIM);Q.b(x,.08,.16,.05,.862,.88,MET);Q.b(x,.08,.045,.045,.88,.96,MET);Q.b(x,.15,.03,.15,.92,.945,MET);Q.b(x,.09,.025,.09,.965,.98,MET);Q.b(x+.13,.05,.018,.018,.42,.72,C('#777d80'));Q.b(x+.13,.04,.05,.05,.4,.44,MET);Q.c(x,.24,.5,.46)},
+  // Толь: улаан хүрээ, дээр нь гар угаах дараалал
+  glass=(Q,x,w,h0=1.08,h1=1.72,tx2=true)=>{const a=Q.w(x,.025),b=Q.w(x,1.025);(mat.mir??=[]).push({c:[a[0],y+(h0+h1)/2,a[1]],n:[b[0]-a[0],0,b[1]-a[1]],w,h:h1-h0,rm:[r.x0,r.y0,r.x1,r.y1+(r.id=='Эрэгтэй'?16:0)]});Q.quad('mirror',x,.025,w,h0,h1,[0,0,1,0,1,1,0,1]);Q.b(x,.01,w+.03,.02,h0-.015,h1+.015,C('#7a2438'));
+   if(!tx2)return;const uv=(v0,v1,u1=1024)=>[636/1024,1-v1/1024,u1/1024,1-v1/1024,u1/1024,1-v0/1024,636/1024,1-v0/1024],pw=Math.min(.5,w/2-.02);Q.quad('nyb',x-w/4,.02,pw,1.8,1.8+pw*.464,uv(505,685));Q.quad('nyb',x+w/4,.02,pw,1.8,1.8+pw*.464,uv(690,870));Q.quad('nyb',x-w/2+.12,.045,.2,h1-.07,h1-.015,uv(875,915,836))};
+  // Том хавтантай шал
+  {const x0=X(r.x0-.8),x1=X(r.x1+.8),z0=Z(r.y0-.8),z1=Z(r.y1+.3),nx=Math.ceil((x1-x0)/.6),nz=Math.ceil((z1-z0)/.6),P2=bin(f,'paint'),TL=['#aca296','#a69c90','#b1a79b'].map(C);P2.box(x0,y,z0,x1,y+.024,z1,C('#6f6a63'));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)P2.box(x0+i*.6+.003,y,z0+j*.6+.003,Math.min(x1,x0+i*.6+.597),y+.03,Math.min(z1,z0+j*.6+.597),TL[(i*2+j)%3])}
+  if(r.id=='Эмэгтэй'){// Цонхны өрөө: зүүн гар талд хоёр угаалтуур, баруун талд бүхээгүүд
+   const E=wl(r.x1+.1,(r.y0+r.y1)/2,'E'),s=Math.sign(E.w(1,0)[1]-E.w(0,0)[1]),zN=Z(r.y0-.4)-Z((r.y0+r.y1)/2),q=[zN,zN+.94,zN+1.86];for(let i=0;i<2;i++){const a=q[i]*s,b=q[i+1]*s;stall(E,Math.min(a,b),Math.max(a,b),1.14,s>0?i==1||0:true,s>0?true:i==1||0,s>0?-1:1)}
+   const Q=wl(r.x0-.3,r.y0+10.5,'W');sink(Q,-.31);sink(Q,.31);glass(Q,0,1.2);{const z=Z(r.y0+1.6),x=X(r.x0+3);B.box(x-.13,y,z-.13,x+.13,y+.42,z+.13,C('#2f5f96'));B.box(x-.14,y+.42,z-.14,x+.14,y+.45,z+.14,C('#d9dfe4'))}return}
+  // Эрэгтэй: булангийн бүхээг, дэргэд нь хоёр угаалтуур, толь
+  const N=wl((r.x0+r.x1)/2,r.y0-.4,'N'),s=Math.sign(N.w(1,0)[0]-N.w(0,0)[0]),u=px=>(px-(r.x0+r.x1)/2)*S*s,o=(a,b)=>[Math.min(a,b),Math.max(a,b)];
+  stall(N,...o(u(r.x0-.3),u(r.x0+13.4)),1.2,s<0,s>0,s);sink(N,u(r.x0+18.6));sink(N,u(r.x0+27));glass(N,u(r.x0+23.6),1.24);
+  for(const py of[r.y0+16.5,r.y0+24.5]){const K=wl(r.x1+.2,py,'E');K.b(0,.13,.32,.26,.42,.6,c);K.b(0,.05,.34,.1,.42,1.05,c);for(const e of[-1,1])K.b(e*.155,.12,.03,.2,.6,.95,c);K.b(0,.04,.03,.03,1.05,1.3,MET);K.b(0,.06,.07,.05,1.26,1.32,MET);K.c(0,.14,.36,.28,1.1)}
+  sink(wl(684.5,nook,'S'),0);glass(wl(684.5,nook,'S'),0,.5,1.1,1.7,false)},
  shower(r,L,W,Dp){for(let i=0;i<3;i++){const x=-W/2+1.1+i*1.3;if(x>W/2-1)break;L.b(x,-Dp/2+.25,.04,.04,.9,2.1,C('#c9d2d6'));L.b(x,-Dp/2+.36,.18,.18,2.06,2.1,C('#c9d2d6'))}},
  change(r,L,W,Dp){const n=Math.floor((W-.4)/.42);for(let i=0;i<n;i++){const x=-W/2+.4+i*.42,q=L.w(x,-Dp/2+.25);if(doorNear(r.f,q[0],q[1],1))continue;L.b(x,-Dp/2+.24,.4,.4,0,1.8,i%2?C('#3d7f93'):C('#4a90a5'));L.b(x+.12,-Dp/2+.46,.02,.03,1,1.1,MET);L.c(x,-Dp/2+.24,.4,.4,1.8)}},
  mat(r,L,W,Dp){for(const s of[-1,1]){L.b(s*1.3,-Dp/2+.6,.36,.36,.5,1.8,C('#a8322b'));L.b(s*1.3,-Dp/2+.6,.5,.5,0,.1,C('#222'));L.b(s*1.3,-Dp/2+.6,.08,.08,.1,.5,C('#222'));L.c(s*1.3,-Dp/2+.6,.5,.5,1.8)}},
@@ -449,7 +473,7 @@ const leaves=[[],[]];doors.forEach(d=>{const n=d.dbl?2:1;for(let i=0;i<n;i++)lea
 const inst=leaves.map((l,g)=>{const m=new T.InstancedMesh(leaf(g),M.paint,l.length);m.frustumCulled=false;m.receiveShadow=true;scene.add(m);return m});
 const _m=new T.Matrix4(),_q=new T.Quaternion(),_p=new T.Vector3(),_s=new T.Vector3(),UP=new T.Vector3(0,1,0);let maxF=2;
 function setLeaves(all){leaves.forEach((l,g)=>{let ch=false;l.forEach((e,k)=>{const d=e.d;if(!all&&!d.dirty)return;ch=true;const b=Math.atan2(-d.dz,d.dx),s=(d.sgn||1)*d.o*1.5;const sd=e.i?1:-1;_p.set(d.x+sd*d.dx*(d.w/2-.05),d.y,d.z+sd*d.dz*(d.w/2-.05));_q.setFromAxisAngle(UP,e.i?b+Math.PI-s:b+s);_s.set(d.f>maxF?0:e.w,d.f>maxF?0:1,1);_m.compose(_p,_q,_s);inst[g].setMatrixAt(k,_m)});if(ch)inst[g].instanceMatrix.needsUpdate=true});doors.forEach(d=>d.dirty=false)}
-{const c=new T.Color();leaves[0].forEach((e,k)=>{const d=e.d,px=PX(d.x),py=PY(d.z),w=d.f==0&&(Math.hypot(px-812.5,py-585)<6||Math.hypot(px-594.5,py-579)<6);inst[0].setColorAt(k,c.set(w?'#e9e7e1':['#c08d55','#b98c5a','#a8703c'][d.f]))})}
+{const c=new T.Color();leaves[0].forEach((e,k)=>{const d=e.d,px=PX(d.x),py=PY(d.z),w=d.f==0&&(Math.hypot(px-812.5,py-585)<6||Math.hypot(px-594.5,py-579)<6)||px>630&&px<676&&py>536&&py<549;inst[0].setColorAt(k,c.set(w?'#e9e7e1':['#c08d55','#b98c5a','#a8703c'][d.f]))})}
 setLeaves(true);
 
 /* ---------- Гэрэл, зураглагч ---------- */

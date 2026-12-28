@@ -5,7 +5,7 @@ const VS='uniform vec4 r;varying vec2 v;void main(){v=(uv-r.xy)/r.zw;v.x=1.-v.x;
  FS='uniform sampler2D m;varying vec2 v;void main(){vec3 c=texture2D(m,clamp(v,.002,.998)).rgb;gl_FragColor=vec4(c*vec3(.95,.975,.965)+vec3(.006,.01,.01),1.);}';
 const U={m:{value:null},r:{value:new T.Vector4(0,0,1,1)}},mat=new T.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS});
 // L: толины зүүн доод булан, u баруун тийш, n өрөө рүү
-const M=(app.mirrors||[]).map(q=>{const n=new T.Vector3(...q.n),u=new T.Vector3(0,1,0).cross(n),o=new T.Vector3(...q.c).addScaledVector(n,.012),g=new T.PlaneGeometry(q.w,q.h),me=new T.Mesh(g,mat);me.position.copy(o);me.rotation.y=Math.atan2(n.x,n.z);me.visible=false;scene.add(me);return{me,n,u,o,w:q.w,h:q.h,f:Math.floor((q.c[1]+.2)/H)}});
+const M=(app.mirrors||[]).map(q=>{const n=new T.Vector3(...q.n),u=new T.Vector3(0,1,0).cross(n),o=new T.Vector3(...q.c).addScaledVector(n,.012),g=new T.PlaneGeometry(q.w,q.h),me=new T.Mesh(g,mat);me.position.copy(o);me.rotation.y=Math.atan2(n.x,n.z);me.visible=false;scene.add(me);return{me,n,u,o,w:q.w,h:q.h,rm:q.rm,f:Math.floor((q.c[1]+.2)/H)}});
 /* ---------- Толинд харагдах хэсэг (дэлгэцийн хүрээгээр огтолно) ---------- */
 const pm=new T.Matrix4(),v4=new T.Vector4(),v=new T.Vector3(),E=new T.Vector3();
 function part(q){pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);let P=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>{v.copy(q.o).addScaledVector(q.u,(a-.5)*q.w);v.y+=(b-.5)*q.h;v4.set(v.x,v.y,v.z,1).applyMatrix4(pm);return[a,b,v4.x,v4.y,v4.w]});
@@ -32,6 +32,6 @@ function shoot(q,r){size();const d=v.copy(cam.position).sub(q.o).dot(q.n);E.copy
  const own=window.DRINK?.held?.(),ov=own?.visible,vis=M.map(m=>m.me.visible),pr=R.getPixelRatio();sp0.copy(sky.position);sky.position.copy(E);me.o.visible=true;if(own)own.visible=false;for(const m of M)m.me.visible=false;R.getViewport(vp);R.setViewport(0,0,TW/pr,TH/pr);
  try{R.render(scene,vc);R.copyFramebufferToTexture(tex)}finally{R.setViewport(vp);sky.position.copy(sp0);me.o.visible=false;if(own)own.visible=ov;M.forEach((m,i)=>m.me.visible=vis[i])}
  U.r.value.set(...r)}
-let on=null,tk=0;const look=t=>{let best=null,bd=1e9,br=null;if(app.mode()=='walk'&&!R.shadowMap.needsUpdate){cam.updateMatrixWorld();for(const q of M){if(Math.abs(app.pos.y-q.f*H)>1.6)continue;const d=v.copy(cam.position).sub(q.o).dot(q.n),l=v.length();if(d<.06||l>(app.lite?9:16)||l>=bd)continue;const r=part(q);if(r&&r[2]>.001&&r[3]>.001){best=q;bd=l;br=r}}}
+let on=null,tk=0;const look=t=>{let best=null,bd=1e9,br=null;if(app.mode()=='walk'&&!R.shadowMap.needsUpdate){cam.updateMatrixWorld();const px=app.PX(app.pos.x),py=app.PY(app.pos.z),IN=q=>q.rm&&Math.abs(app.pos.y-q.f*H)<1.6&&px>q.rm[0]-1&&px<q.rm[2]+1&&py>q.rm[1]-1&&py<q.rm[3]+1,wc=M.some(IN);for(const q of M){if(Math.abs(app.pos.y-q.f*H)>1.6||(wc||q.rm)&&!IN(q))continue;const d=v.copy(cam.position).sub(q.o).dot(q.n),l=v.length();if(d<.06||l>(app.lite?9:16)||l>=bd)continue;const r=part(q);if(r&&r[2]>.001&&r[3]>.001){best=q;bd=l;br=r}}}
  const nw=on!=best;if(nw){if(on)on.me.visible=false;on=best;if(on){on.me.visible=true;pt=t-16;lx=app.pos.x;lz=app.pos.z}}if(on&&(nw||!app.lite||tk++&1)){pose(t);shoot(on,br)}};
 app.late=look;return{M,look,on:()=>on,me:()=>me}};
