@@ -69,11 +69,11 @@ const el=document.createElement('div');el.id='peers';el.hidden=true;el.setAttrib
 let shown='';function count(){const t=fail||(net?up?peers.size?`Хамт алхаж буй: ${peers.size+1}`:solo?'':'Одоо ганцаараа байна':'Дахин холбогдож байна…':'');if(t!=shown){el.textContent=shown=t;el.hidden=!t}}
 /* ---------- Кадр бүр ---------- */
 // Ундаа барих, уух, гар угаах, суултуур дээр суух үйлдлийг бусдад харуулна
-const acts=()=>{const d=window.DRINK?.code()||[0,0];return 2*d[0]+64*(window.TOILET?.code()||window.WASH?.code()||window.BOARD?.code()||d[1])};
+const acts=()=>{const d=window.DRINK?.code()||[0,0];return 2*d[0]+64*(window.TOILET?.code()||window.WASH?.code()||window.BOARD?.code()||window.ARCADE?.code()||d[1])};
 function doing(p,a,dt,t,d){const D=window.DRINK,W=window.WASH,O=window.TOILET,A=p.r.A,h=a.h||0,f=a.f||0;
  if(h!=p.h0){p.h0=h;if(p.item){A[1].remove(p.item);p.item=null}if(h&&h<22&&D){p.item=D.make((h-1)/7|0,(h-1)%7);p.item.position.set(0,-.38,.05);A[1].add(p.item)}}
  if(f!=p.f0){p.end?.();p.end=null;p.f0=f;p.ft=0;p.fn=null;if(f>=2&&f<=7&&W){const j=W.jet(),q=W.taps[f-2];if(d<9)W.sound(.1);p.fn=(k,t)=>j(q,Math.min(1,p.ft*4),t,k);p.end=()=>j(null,0,0,0)}else if(f>=10&&f<40&&D){const g=D.ghost(f-10);p.fn=k=>g(k,d>8);p.end=g.end}else if(f==8&&O){let n=0;p.fn=()=>{if(d>7)return;if(n==0&&p.ft>.9){n=1;O.toot(.75,118,.1)}if(n==1&&p.ft>3){n=2;O.plop()}}}}
- p.ft+=dt;p.fn?.(dt,t);const e=Math.min(1,dt*9),sip=f==1,bh=window.BALL?.holds(p.id),wr=f==40,wash=f>=2&&f<=7||bh;p.ax=(p.ax||0)+((h?sip?-2.35:-1.15:wr?-1.95+Math.sin(t/170)*.2:wash?-1.05+Math.sin(t/90)*.08:0)-(p.ax||0))*e;p.aw=(p.aw||0)+((h||wash||wr?1:0)-(p.aw||0))*e;p.bw=(p.bw||0)+((wash?1:0)-(p.bw||0))*e;if(t-p.hiT<3200&&!sip)return;
+ p.ft+=dt;p.fn?.(dt,t);const e=Math.min(1,dt*9),sip=f==1,bh=window.BALL?.holds(p.id),wr=f==40,wash=f>=2&&f<=7||bh||f==41;p.ax=(p.ax||0)+((h?sip?-2.35:-1.15:wr?-1.95+Math.sin(t/170)*.2:wash?-1.05+Math.sin(t/90)*.08:0)-(p.ax||0))*e;p.aw=(p.aw||0)+((h||wash||wr?1:0)-(p.aw||0))*e;p.bw=(p.bw||0)+((wash?1:0)-(p.bw||0))*e;if(t-p.hiT<3200&&!sip)return;
  if(p.aw>.01){A[1].rotation.x+=(p.ax-A[1].rotation.x)*p.aw;A[1].rotation.z+=((wash?-.18:sip?-.42:.08)-A[1].rotation.z)*p.aw}if(p.bw>.01){A[0].rotation.x+=(p.ax-A[0].rotation.x)*p.bw;A[0].rotation.z+=(.18-A[0].rotation.z)*p.bw}if(p.item)p.item.rotation.x=sip?1.35:-p.ax}
 let pt=performance.now();function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-pt)/1000);pt=t;const P=app.pos,walk=app.mode()=='walk';el.classList.toggle('off',!walk);
  if(walk&&!net&&!joining&&!fail)join();
