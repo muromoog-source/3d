@@ -5,6 +5,8 @@ const OK = /^-?\d{1,3}(\.\d{1,2})?,-?\d{1,2}(\.\d{1,2})?,-?\d{1,3}(\.\d{1,2})?,-
 
 // true: хэн ч самбарт бичиж, арчиж болно. false: зөвхөн багшийн код, эсвэл багшийн нээсэн самбар
 const ANYONE = true;
+// Самбарт бичих боломж: false = хаалттай
+const BOARDS = false;
 // Бичиж болох самбарууд ба зураасны хэлбэр
 const BOARD = /^(10[1-4]|109|11[0-2]|20[3-9]|30[1-9]|31[01]|911)$/, LINE = /^[0-6],[0-2],([0-9a-z]{4}){1,80}$/;
 // Нэрт зөвшөөрөхгүй үгс. Шинэ үгээ жижиг үсгээр нэмж болно.
@@ -87,6 +89,7 @@ export class World extends DurableObject {
     if (m === 'L1' || m === 'L0') { if (now - this.lampT < 1200 || !a.v) return; this.lampT = now; this.lamp = [m === 'L1' ? 1 : 0, now]; this.ctx.storage.put('lamp', this.lamp); const s = JSON.stringify({ l: this.lamp }); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {} return }
     if (m[0] === 'B') return this.play(ws, a, m.slice(1), now, r);
     if (m[0] === 'C') return this.chess(ws, a, m);
+    if (!BOARDS && 'KODEQ'.includes(m[0])) return;
     if (m[0] === 'K') return this.teacher(ws, a, m.slice(1));
     if (m[0] === 'O') return this.allow(ws, a, m);
     if (m[0] === 'D' || m[0] === 'E' || m[0] === 'Q') return this.draw(ws, a, m, now, r);
