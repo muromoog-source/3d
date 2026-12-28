@@ -33,19 +33,19 @@ export default {
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.moved = new Set(); this.named = new Set(); this.lamp = null; this.lampT = 0; ctx.blockConcurrencyWhile(async () => { this.lamp = (await ctx.storage.get('lamp')) || null });
+    this.moved = new Set(); this.named = new Set(); this.lamp = null; this.lampT = 0; ctx.blockConcurrencyWhile(async () => { this.lamp = (await ctx.storage.get('lamp')) || null; this.balls = (await ctx.storage.get('balls')) || [0, 1, 2].map(() => ({ h: '', by: '', e: null, t: 0, g: 1 })) });
     this.waves = new Map(); this.gone = []; this.timer = null; this.rate = new WeakMap();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
   open() { return this.ctx.getWebSockets().filter(w => w.readyState === 1) }
   async fetch() {
     const ws = this.open(); if (ws.length >= CAP) return new Response('full', { status: 503 });
-    const used = new Set(), all = {}, m = {};
-    for (const w of ws) { const a = w.deserializeAttachment(); used.add(a.n); if (a.v) all[a.id] = a.v; if (a.m) m[a.id] = a.m }
+    const used = new Set(), all = {}, m = {}, S = {};
+    for (const w of ws) { const a = w.deserializeAttachment(); used.add(a.n); if (a.v) all[a.id] = a.v; if (a.m) m[a.id] = a.m; if (a.s) S[a.id] = a.s }
     let n = 1; while (used.has(n)) n++;
     const [client, server] = Object.values(new WebSocketPair()), id = crypto.randomUUID().slice(0, 8);
     this.ctx.acceptWebSocket(server); server.serializeAttachment({ id, n, v: '', m: '' });
-    server.send(JSON.stringify({ all, m, n, l: this.lamp, t: Date.now() }));
+    server.send(JSON.stringify({ all, m, n, i: id, l: this.lamp, t: Date.now(), S, B: this.balls.map((b, k) => this.ball(k).slice(1)) }));
     return new Response(null, { status: 101, webSocket: client });
   }
   webSocketMessage(ws, m) {
@@ -56,13 +56,35 @@ export class World extends DurableObject {
     if (m === 'W' || m === 'W2') { if (now - (r.w || 0) < 1500 || !a.v) return; r.w = now; this.waves.set(a.id, m === 'W2' ? 2 : 1); return this.plan() }
     if (m.startsWith('N:')) { if ((r.k = (r.k || 0) + 1) > 20) return; const t = m.slice(2), q = cleanName(t); if (t && !q) ws.send('{"bad":1}'); if (q === a.m) return; a.m = q; ws.serializeAttachment(a); this.named.add(ws); return this.plan() }
     if (m === 'L1' || m === 'L0') { if (now - this.lampT < 1200 || !a.v) return; this.lampT = now; this.lamp = [m === 'L1' ? 1 : 0, now]; this.ctx.storage.put('lamp', this.lamp); const s = JSON.stringify({ l: this.lamp }); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {} return }
+    if (m[0] === 'B') return this.play(ws, a, m.slice(1), now, r);
     if (!OK.test(m)) return;
     a.v = m + ',' + a.n; ws.serializeAttachment(a);
     this.moved.add(ws); this.plan();
   }
+  // Спорт заалны 3 дундын бөмбөг: хэний гарт байгааг зөвхөн сервер шийднэ
+  ball(k, why, from) { const b = this.balls[k]; return [k, b.h, b.by, b.e, +((Date.now() - b.t) / 1000).toFixed(2), why || '', from || ''] }
+  tell(o, only) { const s = JSON.stringify(o); for (const w of only ? [only] : this.open()) try { w.send(s) } catch {} }
+  setBall(k, q, why, from) { Object.assign(this.balls[k], q, { t: Date.now() }); this.ctx.storage.put('balls', this.balls); this.tell({ b: this.ball(k, why, from) }) }
+  play(ws, a, m, now, r) {
+    if (!a.v) return;
+    if (m === 'X') { this.balls.forEach((b, k) => { if (b.h === a.id) this.setBall(k, { h: '', by: '', e: null, g: 1 }) }); if (a.s) { a.s = 0; ws.serializeAttachment(a); this.tell({ g: [a.id, 0, 0] }) } return }
+    const c = m[0], k = +m[1], b = this.balls[k]; if (!b) return;
+    const pos = v => v.split(',').map(Number), no = () => this.tell({ b: this.ball(k) }, ws);
+    // Эзэн нь гарсан бол бөмбөг чөлөөтэй
+    if (b.h && b.h !== a.id && !this.open().some(w => w.deserializeAttachment().id === b.h)) b.h = '';
+    if (c === 'T') { if (b.h && b.h !== a.id) return no(); this.balls.forEach((q, j) => { if (j !== k && q.h === a.id) this.setBall(j, { h: '', by: '', e: null, g: 1 }) }); return this.setBall(k, { h: a.id }) }
+    if (c === 'S') {
+      if (!b.h || b.h === a.id || now - b.t < 1500 || now - (r.st || 0) < 900) return no();
+      const o = this.open().map(w => w.deserializeAttachment()).find(q => q.id === b.h); if (!o || !o.v) return no();
+      const p = pos(a.v), q = pos(o.v); r.st = now; if (Math.hypot(p[0] - q[0], p[2] - q[2]) > 3.2 || Math.abs(p[1] - q[1]) > 1.5) return no();
+      return this.setBall(k, { h: a.id }, 's', o.id);
+    }
+    if (c === 'F') { if (b.h !== a.id || !/^F\d(,-?\d{1,2}\.\d\d){6}$/.test(m)) return no(); return this.setBall(k, { h: '', by: a.id, e: pos(m.slice(3)), g: 0 }) }
+    if (c === 'G') { if (b.g || b.by !== a.id || !/^G\d,[23]$/.test(m)) return; b.g = 1; a.s = (a.s || 0) + +m[3]; ws.serializeAttachment(a); this.tell({ g: [a.id, +m[3], a.s] }) }
+  }
   webSocketClose(ws) { this.bye(ws) }
   webSocketError(ws) { this.bye(ws) }
-  bye(ws) { const a = ws.deserializeAttachment(); this.moved.delete(ws); this.named.delete(ws); try { ws.close(1000) } catch {} if (a) { this.gone.push(a.id); this.plan() } }
+  bye(ws) { const a = ws.deserializeAttachment(); this.moved.delete(ws); this.named.delete(ws); if (a) this.balls.forEach((b, k) => { if (b.h === a.id) this.setBall(k, { h: '', by: '', e: null, g: 1 }) }); try { ws.close(1000) } catch {} if (a) { this.gone.push(a.id); this.plan() } }
   // Хөдөлгөөнийг 0.2 секунд тутам нэг багц болгож илгээнэ
   plan() { this.timer ??= setTimeout(() => this.flush(), TICK) }
   flush() {
