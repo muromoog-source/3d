@@ -29,6 +29,19 @@ const moves=s=>{const w=s[64]=='w',o=[],add=(f,t)=>{if(!chk(put(s,f,t),w))o.push
 const over=s=>{const w=s[64]=='w';if(!moves(s).length)return chk(s,w)?(w?'bm':'wm'):'ds';const r=s.slice(0,64).replace(/[.Kk]/g,'');if(!r||/^[nbNB]$/.test(r))return'di';return+s.slice(71)>=100?'df':''};
 return{S0,put,moves,over,check:s=>chk(s,s[64]=='w'),ok:(s,f,t)=>moves(s).some(m=>m[0]==f&&m[1]==t)}})();
 
+// Даамын дүрэм (64 нүдтэй, орос даам): o/O хүү, d/D ноён, x/X энэ цохилтоор идэгдсэн. Төлөв = 64 нүд + ээлж(w/b) + үргэлжлүүлэн идэх нүд(2) + чимээгүй нүүдлийн тоо(3)
+const DAAM=(()=>{const S0=[...Array(64)].map((_,i)=>(i%8+(i>>3))%2?i<24?'o':i>39?'O':'.':'.').join('')+'w--000',V=[[1,1],[1,-1],[-1,1],[-1,-1]],up=c=>c<'a',on=(x,y)=>x>=0&&x<8&&y>=0&&y<8;
+// Нэг бодны идэх боломжууд: [очих нүд, идэгдэх нүд]. Ноён цааш идэж чадах нүдэнд заавал бууна
+const hit=(b,f,deep=true)=>{const p=b[f],w=up(p),k=p=='d'||p=='D',o=[];for(const[dx,dy]of V){let x=f%8+dx,y=(f>>3)+dy;if(k)while(on(x,y)&&b[y*8+x]=='.'){x+=dx;y+=dy}if(!on(x,y))continue;const q=y*8+x,c=b[q];if(c=='.'||c=='x'||c=='X'||up(c)==w)continue;const L=[];for(x+=dx,y+=dy;on(x,y)&&b[y*8+x]=='.';x+=dx,y+=dy){L.push([y*8+x,q]);if(!k)break}if(k&&deep&&L.length>1){const g=L.filter(m=>hit(step(b,f,...m),m[0],false).length);o.push(...(g.length?g:L))}else o.push(...L)}return o};
+const step=(b,f,t,q)=>{const r=[...b],w=up(b[f]);r[t]=b[f];r[f]='.';r[q]=w?'x':'X';if(w?t<8:t>55)r[t]=w?'D':'d';return r};
+const own=(s,i)=>{const c=s[i];return c!='.'&&c!='x'&&c!='X'&&up(c)==(s[64]=='w')};
+const hits=s=>{const b=[...s.slice(0,64)],o=[],c=s.slice(65,67);for(let f=0;f<64;f++)if(c!='--'?+c===f:own(s,f))for(const m of hit(b,f))o.push([f,m[0],m[1]]);return o};
+const moves=s=>{const h=hits(s);if(h.length)return h;const o=[],w=s[64]=='w';for(let f=0;f<64;f++){if(!own(s,f))continue;const k=s[f]=='d'||s[f]=='D';for(const[dx,dy]of V){if(!k&&dy!=(w?-1:1))continue;let x=f%8+dx,y=(f>>3)+dy;while(on(x,y)&&s[y*8+x]=='.'){o.push([f,y*8+x]);if(!k)break;x+=dx;y+=dy}}}return o};
+const put=(s,f,t)=>{let b=[...s.slice(0,64)];const w=s[64]=='w',m=hits(s).find(m=>m[0]==f&&m[1]==t),k=b[f]=='d'||b[f]=='D';if(m){b=step(b,f,t,m[2]);if(hit(b,t).length)return b.join('')+s[64]+String(t).padStart(2,'0')+'000';b=b.map(c=>c=='x'||c=='X'?'.':c)}else{b[t]=b[f];b[f]='.';if(w?t<8:t>55)b[t]=w?'D':'d'}return b.join('')+(w?'b':'w')+'--'+String(m||!k?0:Math.min(999,+s.slice(67)+1)).padStart(3,'0')};
+// Үр дүн: нүүх газаргүй буюу бодгүй болсон тал хожигдоно; хоёул ноёнгоороо 15, 15 нүүвэл тэнцэнэ
+const over=s=>!moves(s).length?(s[64]=='w'?'bm':'wm'):+s.slice(67)>=30?'dq':'';
+return{S0,put,moves,over,check:()=>false,must:s=>hits(s).length>0,cont:s=>s[65]=='-'?-1:+s.slice(65,67),ok:(s,f,t)=>moves(s).some(m=>m[0]==f&&m[1]==t)}})();
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -49,7 +62,7 @@ export default {
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.moved = new Set(); this.named = new Set(); this.lamp = null; this.lampT = 0; ctx.blockConcurrencyWhile(async () => { this.lamp = (await ctx.storage.get('lamp')) || null; this.balls = (await ctx.storage.get('balls')) || [0, 1, 2].map(() => ({ h: '', by: '', e: null, t: 0, g: 1 })); this.ch = (await ctx.storage.get('ch')) || [0, 1, 2].map(() => this.newGame(['', ''])); this.bd = new Map(); for (const [k, v] of await ctx.storage.list({ prefix: 's' })) this.bd.set(k.slice(1), v); const old = [...(await ctx.storage.list({ prefix: 'd' })).keys()]; if (old.length) await ctx.storage.delete(old) }); this.bs = new Set(); this.bt = null;
+    this.moved = new Set(); this.named = new Set(); this.lamp = null; this.lampT = 0; ctx.blockConcurrencyWhile(async () => { this.lamp = (await ctx.storage.get('lamp')) || null; this.balls = (await ctx.storage.get('balls')) || [0, 1, 2].map(() => ({ h: '', by: '', e: null, t: 0, g: 1 })); this.ch = (await ctx.storage.get('ch')) || []; while (this.ch.length < 6) this.ch.push(this.newGame(['', ''], this.ch.length)); this.bd = new Map(); for (const [k, v] of await ctx.storage.list({ prefix: 's' })) this.bd.set(k.slice(1), v); const old = [...(await ctx.storage.list({ prefix: 'd' })).keys()]; if (old.length) await ctx.storage.delete(old) }); this.bs = new Set(); this.bt = null;
     this.waves = new Map(); this.gone = []; this.timer = null; this.rate = new WeakMap();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
@@ -118,32 +131,33 @@ export class World extends DurableObject {
     this.bd.set(id, d); this.bs.add(id); this.bt ??= setTimeout(() => this.keep(), 2500);
     const s = JSON.stringify(o); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {}
   }
-  // 2 давхрын 3 шатрын ширээ: суудал s [цагаан, хар], төлөв st, сүүлийн нүүдэл l, үр дүн r, нүүдлийн тоо n
-  newGame(s) { return { s, st: CHESS.S0, l: -1, r: '', n: 0 } }
+  // 2 давхрын 3 шатрын ширээ (0-2), 3 давхрын 3 даамын ширээ (3-5): суудал s [цагаан, хар], төлөв st, сүүлийн нүүдэл l, үр дүн r, нүүдлийн тоо n
+  rule(k) { return k > 2 ? DAAM : CHESS }
+  newGame(s, k) { return { s, st: this.rule(k).S0, l: -1, r: '', n: 0 } }
   table(k) { const t = this.ch[k]; return [k, t.s[0], t.s[1], t.st, t.l, t.r, t.n] }
   showTable(k) { this.ctx.storage.put('ch', this.ch); this.tell({ c: this.table(k) }) }
-  stand(id, not = -1) { this.ch.forEach((t, k) => { const i = t.s.indexOf(id); if (i < 0 || k === not) return; t.s[i] = ''; if (!t.s[0] && !t.s[1]) this.ch[k] = this.newGame(['', '']); this.showTable(k) }) }
+  stand(id, not = -1) { this.ch.forEach((t, k) => { const i = t.s.indexOf(id); if (i < 0 || k === not) return; t.s[i] = ''; if (!t.s[0] && !t.s[1]) this.ch[k] = this.newGame(['', ''], k); this.showTable(k) }) }
   chess(ws, a, m) {
     if (!a.v) return;
     const c = m[1], here = new Set(this.open().map(w => w.deserializeAttachment().id));
     for (const t of this.ch) for (const i of [0, 1]) if (t.s[i] && !here.has(t.s[i])) t.s[i] = '';
     if (c === 'S') {
-      if (!/^CS[0-2][01]$/.test(m)) return; const k = +m[2], i = +m[3], t = this.ch[k];
+      if (!/^CS[0-5][01]$/.test(m)) return; const k = +m[2], i = +m[3], t = this.ch[k];
       if (t.s[i] && t.s[i] !== a.id) return this.tell({ c: this.table(k) }, ws);
       this.stand(a.id, k); if (t.s[1 - i] === a.id) t.s[1 - i] = '';
-      if (!t.s[0] && !t.s[1]) this.ch[k] = this.newGame(['', '']);
+      if (!t.s[0] && !t.s[1]) this.ch[k] = this.newGame(['', ''], k);
       this.ch[k].s[i] = a.id; return this.showTable(k);
     }
     if (c === 'X') return this.stand(a.id);
     const k = this.ch.findIndex(t => t.s.includes(a.id)); if (k < 0) return;
     const t = this.ch[k], i = t.s.indexOf(a.id), both = t.s[0] && t.s[1];
     if (c === 'M') {
-      const q = /^CM([0-2]),(\d\d)(\d\d)$/.exec(m); if (!q || +q[1] !== k) return; const f = +q[2], g = +q[3];
-      if (t.r || !both || (t.st[64] === 'w' ? 0 : 1) !== i || f > 63 || g > 63 || !CHESS.ok(t.st, f, g)) return this.tell({ c: this.table(k) }, ws);
-      t.st = CHESS.put(t.st, f, g); t.l = f * 64 + g; t.n++; t.r = CHESS.over(t.st); return this.showTable(k);
+      const q = /^CM([0-5]),(\d\d)(\d\d)$/.exec(m); if (!q || +q[1] !== k) return; const f = +q[2], g = +q[3];
+      if (t.r || !both || (t.st[64] === 'w' ? 0 : 1) !== i || f > 63 || g > 63 || !this.rule(k).ok(t.st, f, g)) return this.tell({ c: this.table(k) }, ws);
+      t.st = this.rule(k).put(t.st, f, g); t.l = f * 64 + g; t.n++; t.r = this.rule(k).over(t.st); return this.showTable(k);
     }
     if (c === 'R' && both && t.n && !t.r) { t.r = (i ? 'w' : 'b') + 'r'; return this.showTable(k) }
-    if (c === 'N' && (t.r || !both)) { this.ch[k] = this.newGame(t.s); this.showTable(k) }
+    if (c === 'N' && (t.r || !both)) { this.ch[k] = this.newGame(t.s, k); this.showTable(k) }
   }
   // Багшийн код: Cloudflare-ийн TEACHER_CODE нууц утгатай тулгана. Код энэ файлд байхгүй.
   async teacher(ws, a, t) {
