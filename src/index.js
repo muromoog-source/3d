@@ -136,9 +136,14 @@ export class World extends DurableObject {
   }
   // 2 давхрын 3 шатрын ширээ (0-2), 3 давхрын 3 даамын ширээ (3-5): суудал s [цагаан, хар], төлөв st, сүүлийн нүүдэл l, үр дүн r, нүүдлийн тоо n
   rule(k) { return k > 2 ? DAAM : CHESS }
-  newGame(s, k) { return { s, st: this.rule(k).S0, l: -1, r: '', n: 0 } }
-  table(k) { const t = this.ch[k]; return [k, t.s[0], t.s[1], t.st, t.l, t.r, t.n] }
-  showTable(k) { this.ctx.storage.put('ch', this.ch); this.tell({ c: this.table(k) }) }
+  newGame(s, k) { return { s, st: this.rule(k).S0, l: -1, r: '', n: 0, tm: [6e5, 6e5], at: 0, w: 0 } }
+  // Цаг: tm үлдсэн хугацаа (мс), at гүйж эхэлсэн мөч (0 = зогссон), w гүйж буй тал
+  left(t) { const m = [...(t.tm || [6e5, 6e5])]; if (t.at) m[t.w] = Math.max(0, m[t.w] - (Date.now() - t.at)); return m }
+  clock(t) { t.tm = this.left(t); t.w = t.st[64] === 'w' ? 0 : 1; t.at = t.s[0] && t.s[1] && !t.r ? Date.now() : 0 }
+  // Хугацаа дуусвал нөгөө тал ялна; нөгөө талд ганц ноён үлдсэн бол тэнцээ
+  flag(t) { if (t.r || !t.at || this.left(t)[t.w] > 0) return false; t.r = t.st.slice(0, 64).replace(t.w ? /[^A-Z]|K/g : /[^a-z]|k/g, '') ? (t.w ? 'wt' : 'bt') : 'dt'; return true }
+  table(k) { const t = this.ch[k]; return [k, t.s[0], t.s[1], t.st, t.l, t.r, t.n, ...(k < 3 ? [[...this.left(t), t.at ? 1 : 0]] : [])] }
+  showTable(k) { if (k < 3) this.clock(this.ch[k]); this.ctx.storage.put('ch', this.ch); this.tell({ c: this.table(k) }) }
   stand(id, not = -1) { this.ch.forEach((t, k) => { const i = t.s.indexOf(id); if (i < 0 || k === not) return; t.s[i] = ''; if (!t.s[0] && !t.s[1]) this.ch[k] = this.newGame(['', ''], k); this.showTable(k) }) }
   chess(ws, a, m) {
     if (!a.v) return;
@@ -154,6 +159,8 @@ export class World extends DurableObject {
     if (c === 'X') return this.stand(a.id);
     const k = this.ch.findIndex(t => t.s.includes(a.id)); if (k < 0) return;
     const t = this.ch[k], i = t.s.indexOf(a.id), both = t.s[0] && t.s[1];
+    if (k < 3 && (c === 'M' || c === 'T') && this.flag(t)) return this.showTable(k);
+    if (c === 'T') return this.tell({ c: this.table(k) }, ws);
     if (c === 'M') {
       const q = /^CM([0-5]),(\d\d)(\d\d)$/.exec(m); if (!q || +q[1] !== k) return; const f = +q[2], g = +q[3];
       if (t.r || !both || (t.st[64] === 'w' ? 0 : 1) !== i || f > 63 || g > 63 || !this.rule(k).ok(t.st, f, g)) return this.tell({ c: this.table(k) }, ws);
