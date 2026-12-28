@@ -106,7 +106,7 @@ function win(f,ax,at,c,w,ny){const b=bin(f,'paint'),y=f*H,L=w*S,P=(u,v,h)=>ax=='
  const p=[P(-L/2,v,y+WZ0),P(L/2,v,y+WZ0),P(L/2,v,y+WZ1),P(-L/2,v,y+WZ1)],flip=(ax=='H')==(ny>0);
  const o=flip?p:[p[1],p[0],p[3],p[2]],q=[o[1],o[0],o[3],o[2]];bin(f,'glassOut').quad(...o);bin(f,'glassIn').quad(...q);
  sills.push({f,x:P(0,0,0)[0],z:P(0,0,0)[2],nx:ax=='H'?0:ny,nz:ax=='H'?ny:0,y:y+WZ0+.012,w:L});
- {const ip=P(0,-ny*1.2,0),px=PX(ip[0]),py=PY(ip[2]),rr=rooms[f].find(q=>px>q.x0&&px<q.x1&&py>q.y0&&py<q.y1);if(rr&&['class','office','library','reading','doctor','psych','guard','tech','comp'].includes(rr.type)){const cc=C(['#e6dcc2','#d5dfe6','#ead9c6'][f]),B=bin(f,'furn');for(const s of[-1,1]){let u=s*(L/2+.16);const n=9,dw=.052;for(let i=0;i<n;i++){const v0=-ny*(.355+(i%2)*.05),v1=-ny*(.355+((i+1)%2)*.05),a=P(u,v0,y+.98),d=P(u-s*dw,v1,y+.98),k=cc.map(q=>q*(i%2?.86:1));const A=[a[0],y+2.86,a[2]],D2=[d[0],y+2.86,d[2]];B.quad(a,d,D2,A,k);B.quad(d,a,A,D2,k);u-=s*dw}}const p=P(-L/2-.25,-ny*.385,0),q=P(L/2+.25,-ny*.385,0);B.bar([p[0],y+2.88,p[2]],[q[0],y+2.88,q[2]],.025,.025,C('#7a4a26'))}}
+ {const ip=P(0,-ny*1.2,0),px=PX(ip[0]),py=PY(ip[2]),rr=rooms[f].find(q=>px>q.x0&&px<q.x1&&py>q.y0&&py<q.y1);if(rr&&['class','office','library','reading','drill','doctor','psych','guard','tech','comp'].includes(rr.type)){const cc=C(['#e6dcc2','#d5dfe6','#ead9c6'][f]),B=bin(f,'furn');for(const s of[-1,1]){let u=s*(L/2+.16);const n=9,dw=.052;for(let i=0;i<n;i++){const v0=-ny*(.355+(i%2)*.05),v1=-ny*(.355+((i+1)%2)*.05),a=P(u,v0,y+.98),d=P(u-s*dw,v1,y+.98),k=cc.map(q=>q*(i%2?.86:1));const A=[a[0],y+2.86,a[2]],D2=[d[0],y+2.86,d[2]];B.quad(a,d,D2,A,k);B.quad(d,a,A,D2,k);u-=s*dw}}const p=P(-L/2-.25,-ny*.385,0),q=P(L/2+.25,-ny*.385,0);B.bar([p[0],y+2.88,p[2]],[q[0],y+2.88,q[2]],.025,.025,C('#7a4a26'))}}
  if(w>16&&w<30&&c!=713&&!(c==829.5||at==132)&&!(f==2&&(at==656||(at==149&&c<800)))){bx(-.6,.6,.18,.72,-ny*.34,-ny*.44,C('#e6e7e4'));for(let i=0;i<9;i++)bx(-.56+i*.135,-.5+i*.135,.2,.7,-ny*.44,-ny*.47,C('#f7f7f5'))}}
 [0,1,2].forEach(f=>{const pl=f==2?poly3:poly,n=pl.length,y=f*H;
  for(let i=0;i<n;i++){const a=pl[i],b=pl[(i+1)%n],p=pl[(i+n-1)%n],q=pl[(i+2)%n],ax=a[1]==b[1]?'H':'V',at=ax=='H'?a[1]:a[0],k=ax=='H'?0:1;
@@ -178,7 +178,7 @@ if(lite||cl){const m=sky.material;m.depthTest=true;m.needsUpdate=true;sky.render
 scene.add(sky);
 
 /* ---------- Материал ---------- */
-const fType={class:'class',office:'class',tech:'class',comp:'class',library:'class',reading:'class',doctor:'wc',wc:'wc',wc2:'wc',shower:'wc',kitchen:'wc',psych:'class',change:'wc',mat:'mat',gym:'gym',stage:'class',music:'class',store:'class',archive:'class',guard:'class',electric:'wc',studio:'class'};
+const fType={class:'class',office:'class',tech:'class',comp:'class',library:'class',reading:'class',doctor:'wc',wc:'wc',wc2:'wc',shower:'wc',kitchen:'wc',psych:'class',change:'wc',mat:'mat',gym:'gym',stage:'class',music:'class',store:'class',archive:'class',guard:'class',electric:'wc',studio:'class',drill:'class'};
 
 const uAO={value:aoTex},litData=new Uint8Array(AW*AH*4).fill(150),litTex=new T.DataTexture(litData,AW,AH);litTex.magFilter=litTex.minFilter=T.LinearFilter;
 const U={uLit:{value:litTex},uLed:{value:new T.Vector3()},uRefl:{value:null},uRM:{value:new T.Matrix4()},uRK:{value:0},uRY:{value:0}};
@@ -341,6 +341,17 @@ const fns={
  kitchen(r,L,W,Dp){const c=C('#c5cbce');L.b(-W/2+.4,0,.65,Dp-.4,0,.88,c);L.b(-W/2+.4,-.6,.5,.7,.88,.92,C('#26292b'));L.b(-W/2+.4,-.75,.3,.3,.92,1.2,MET);L.b(-W/2+.4,.6,.35,.35,.88,1.3,C('#dfe4e6'));L.c(-W/2+.4,0,.65,Dp-.4)},
  psych(){},
  guard(r,L,W,Dp){tdesk(L,-W/2+1,.2,true);MON.push(L.w(-W/2+1.2,.2),L.w(-W/2+1.2,.219))},
+drill(r,L0,W,Dp){const f=r.f,x0=X((r.x0+r.x1)/2),z0=Z((r.y0+r.y1)/2),
+  L=loc(f,x0,z0,0),TOP=C('#d9b583'),T2=C('#c39a66'),BL=C('#2f74a8'),OR=C('#d9772f');
+  // Дундаа нийлүүлсэн урт ширээ, хоёр талдаа сандал
+  const Q=loc(f,x0+.3,z0+.45,1);for(const s of[-1,1]){const x=s*.62;Q.b(x,0,1.22,.8,.71,.745,TOP);for(const a of[-1,1])for(const b of[-1,1])Q.b(x+a*.55,b*.33,.045,.045,0,.71,MET);Q.b(x,0,1.1,.03,.62,.71,T2);for(const b of[-1,1])for(const a of[-.29,.29])chair(Q,x+a,b*.66,(s*b>0)?BL:OR,b)}Q.c(0,0,2.46,.8,.8);for(const b of[-1,1])Q.c(0,b*.68,2.3,.36,.9);
+  // Дэвтэр, ном, үзэг, тооны машин
+  const bk=['#e8e6df','#f3d36b','#8fc2dd','#e79a8a','#a9d29b','#f1efe8'].map(C);for(let i=0;i<6;i++){const x=-.95+i*.38,z=(i%2?.2:-.2);Q.b(x,z,.2,.27,.745,.753+(i%3)*.008,bk[i]);if(i%2)Q.b(x+.15,z,.012,.15,.745,.757,C(i%3?'#2a4fa8':'#c0392b'))}Q.b(.05,0,.1,.17,.745,.765,C('#33383d'));Q.b(.05,-.05,.08,.04,.765,.767,C('#b9d3c2'));const p=Q.w(-.42,.02);bin(f,'furn').cyl(p[0],f*H+.745,f*H+.85,p[1],.04,.045,10,C('#3f7fb0'));for(let i=0;i<4;i++){const q=Q.w(-.44+i*.014,.01+(i%2)*.02);bin(f,'furn').bar([q[0],f*H+.8,q[1]],[q[0]+(i-1.5)*.018,f*H+.95,q[1]],.008,.008,C(['#d9a520','#c0392b','#2f8a55','#2a4fa8'][i]))}
+  // Баруун хананд цагаан самбар, маркер
+  const w=loc(f,X(r.x0)-.02,z0+.35,SIDE.W);w.b(0,.02,2.1,.03,.88,2.08,C('#b9c0c4'));w.quad('drl',0,.045,2.02,.92,2.04,[0,.3,1,.3,1,1,0,1]);w.b(0,.08,1.9,.09,.86,.885,C('#c9cfd2'));for(let i=0;i<3;i++)w.b(-.5+i*.16,.09,.12,.02,.885,.905,C(['#c0392b','#2a4fa8','#222529'][i]));w.b(.6,.09,.14,.05,.885,.925,C('#3a4046'));
+  // Зүүн хананд томьёоны зурагт хуудаснууд, цаг, номын тавиур
+  const e=loc(f,X(r.x1)+.02,z0+.35,SIDE.E);for(let i=0;i<3;i++)e.quad('drl',(i-1)*.72,.02,.62,1.2,1.94,[i/3+.004,.004,(i+1)/3-.004,.004,(i+1)/3-.004,.292,i/3+.004,.292]);
+  shelf(loc(f,X(r.x1)-.16,z0-Dp/2+.66,SIDE.E),0,0,1.0,1.5);solid(X(r.x1)-.34,z0-Dp/2+.14,X(r.x1)+.05,z0-Dp/2+1.18,f*H,f*H+1.5)},
 wc(r,L,W,Dp){const f=r.f,y=f*H,B=bin(f,'furn'),c=C('#fbfbfa'),RIM=C('#e3e6e6'),HO=C('#41474b'),AL=C('#8d9195'),ALW=C('#d3d5d6'),WD=['#d3a869','#cda262','#d7ad70','#c99c5c'].map(C),EDG=C('#a98a62');
   if(!/^Э(м|р)эгтэй$/.test(r.id)){for(const [px,py] of r.x1-r.x0>40?[[467,565],[488,560]]:[[(r.x0+r.x1)/2,r.y0+6]]){const x=X(px),z=Z(py);BOWLS.push({x,y,z});B.box(x-.18,y,z-.12,x+.18,y+.4,z+.34,c);B.box(x-.2,y+.4,z-.14,x+.2,y+.43,z+.36,RIM);B.box(x-.2,y+.4,z-.3,x+.2,y+.8,z-.14,c);solid(x-.2,z-.3,x+.2,z+.34,y,y+1)}return}
   const nook=[557.6,556.6,557.1][f]+.8,wl=(px,py,k)=>loc(f,X(px),Z(py),SIDE[k]),
