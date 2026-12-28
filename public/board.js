@@ -2,7 +2,7 @@
    Багшийн бичсэн, эсвэл багшийн нээсэн самбарт бичсэн зүйл бүгдэд харагдана. Бусад үед зөвхөн бичсэн хүнд өөрт нь харагдана. */
 window.startBoard=(T,app,$,UI)=>{const BD=app.boards||[],{scene,cam}=app;if(!BD.length)return null;const H=3.6,W=1024,by=new Map,DARK=['#ffffff','#ffe066','#ff9ec4','#8fd0ff','#a6f0a0','#ffb26b'],LIGHT=['#1d2329','#1f4fd0','#d3263b','#13803f','#e2622a','#7a3fd0'],NM=[['Цагаан','Шар','Ягаан','Цэнхэр','Ногоон','Улбар шар'],['Хар','Цэнхэр','Улаан','Ногоон','Улбар шар','Нил ягаан']],SZ=[5,10,20],ER=[34,64,110],SEG=/^[0-6],[0-2],(?:[0-9a-z]{4})+$/;
 for(const b of BD){b.h=Math.round(W*(b.y1-b.y0)/b.w);b.l=[];b.me=[];b.mb=false;b.blank=false;b.ok=false;b.ask=0;b.rt=[b.n[1],-b.n[0]];b.pal=b.white?LIGHT:DARK;by.set(b.id,b)}
-const live=()=>window.NET?.ballLive?.(),send=m=>live()&&window.NET.raw(m);let boss=false,code='',opened=new Set;const can=b=>!!live()&&(boss||opened.has(b.id));
+const live=()=>window.NET?.ballLive?.(),send=m=>live()&&window.NET.raw(m);let boss=false,code='',opened=new Set;const all=()=>boss||opened.has('*'),can=b=>!!live()&&(all()||opened.has(b.id));
 /* ---------- Зурах ---------- */
 // Шохойн ширхэгтэй өнгө
 const pats=new Map,ink=(b,c)=>{const k=b.pal[c];if(b.white)return k;if(!pats.has(k)){const v=document.createElement('canvas');v.width=v.height=96;const g=v.getContext('2d');g.fillStyle=k;g.fillRect(0,0,96,96);g.globalCompositeOperation='destination-out';for(let i=0;i<1500;i++){g.globalAlpha=.25+Math.random()*.6;g.fillRect(Math.random()*96,Math.random()*96,1+Math.random()*1.4,1+Math.random()*1.4)}pats.set(k,g.createPattern(v,'repeat'))}return pats.get(k)};
@@ -15,7 +15,7 @@ function make(b){if(b.g)return;const v=document.createElement('canvas');v.width=
 function redraw(b){make(b);base(b,b.g);if(!b.mb)for(const q of b.l)seg(b,q);for(const q of b.me)seg(b,q);if(cur==b&&buf.length)line(b,b.g,col,siz,buf);b.up=true}
 function free(b){if(!b.g)return;scene.remove(b.m);b.m.geometry.dispose();b.m.material.dispose();b.tx.dispose();b.g=b.m=b.tx=null}
 /* ---------- Сервертэй ярих ---------- */
-const net={reset(){boss=false;opened=new Set;if(code&&live())send('K'+code);who();for(const b of BD){b.ok=false;b.ask=0;b.pend=b.pw=null}},
+const net={reset(){boss=false;if(code&&live())send('K'+code);who();for(const b of BD){b.ok=false;b.ask=0;b.pend=b.pw=null}},
  all([id,blank,l]){const b=by.get(id);if(!b)return;b.ok=true;b.blank=!!blank;b.l=l;/* асуусны дараа өөрөө бичсэнээ алдахгүй */if(b.pw!=null){b.blank=!!b.pw;b.l=[]}b.l.push(...b.pend||[]);b.pend=b.pw=null;if(has(b)||cur==b)redraw(b);else free(b);paint()},
  add([id,q]){const b=by.get(id);if(!b||!b.ok)return;b.l.push(q);if(!b.mb){if(b.g)seg(b,q);else redraw(b);paint()}},
  wipe([id,blank]){const b=by.get(id);if(!b)return;b.blank=!!blank;b.l=[];if(cur==b){last=null;buf=[]}if(has(b)||cur==b)redraw(b);else free(b);paint()},
@@ -35,10 +35,10 @@ const mk=(cl,h,label,fn)=>{const b=document.createElement('button');b.className=
 const cs=[0,1,2,3,4,5].map(i=>mk('c','<i></i>','.',()=>{col=i;mark()})),er=mk('er','Баллуур','',()=>{col=6;mark()});gap();const zs=[0,1,2].map(i=>mk('z',`<i style="width:${6+i*7}px;height:${6+i*7}px"></i>`,['Нарийн','Дунд','Бүдүүн'][i],()=>{siz=i;mark()}));gap();
 // Хоёр дарж баталгаажуулна: санамсаргүй бүхнийг арчихаас сэргийлнэ
 const twice=(b,t,fn)=>()=>{if(sure==b){unsure();fn();return}unsure();sure=b;b.textContent=pan.classList.contains('sm')?'Тийм үү?':'Итгэлтэй юу?';setTimeout(()=>sure==b&&unsure(),2500)},unsure=()=>{if(sure){sure.textContent=sure.t;sure=null}};
-const wipe=k=>{if(!cur)return;const id=cur.id;flush();if(!boss||!live()){cur.me=[];cur.mb=!!k;buf=[];last=null;redraw(cur);paint();sound(.5);return}cur.me=[];cur.mb=false;net.wipe([id,k]);if(cur.pend){cur.pw=k;cur.pend=[]}send('E'+id+','+k);sound(.5)};
+const wipe=k=>{if(!cur)return;const id=cur.id;flush();if(!all()||!live()){cur.me=[];cur.mb=!!k;buf=[];last=null;redraw(cur);paint();sound(.5);return}cur.me=[];cur.mb=false;net.wipe([id,k]);if(cur.pend){cur.pw=k;cur.pend=[]}send('E'+id+','+k);sound(.5)};
 const bw=mk('w','Бүгдийг арчих','',()=>wb1()),bo=mk('w','Анхны бичиг','',()=>wb2());bw.t=bw.textContent;bo.t=bo.textContent;const wb1=twice(bw,'',()=>wipe(1)),wb2=twice(bo,'',()=>wipe(0));const bk=mk('k','Багш','',()=>{dl.querySelector('input').value='';dl.showModal()}),bn=mk('k','','',()=>{if(!cur)return;const v=opened.has(cur.id)?0:1;send('O'+cur.id+','+v);note(v?'Сурагчдад нээлээ. Та гарах эсвэл 45 минут болоход өөрөө хаагдана.':'Сурагчдад хаалаа.',4500)});
 const dl=document.createElement('dialog');dl.id='wbK';dl.innerHTML='<form method="dialog"><label>Багшийн код<input type="password" maxlength="40" autocomplete="off" enterkeyhint="done"></label><div><button type="button">Болих</button><button value="ok">Нэвтрэх</button></div></form>';document.body.append(dl);dl.querySelector('button').onclick=()=>dl.close();dl.addEventListener('keydown',e=>e.stopPropagation());dl.querySelector('form').addEventListener('submit',()=>{const v=dl.querySelector('input').value.trim();if(!v)return;if(!live()){note('Одоогоор серверт холбогдоогүй байна.');return}code=v;send('K'+v)});
-function who(){bk.hidden=boss||!live();bn.hidden=!boss;if(cur)bn.textContent=opened.has(cur.id)?'Сурагчдад хаах':'Сурагчдад нээх';if(cur)fit()}
+function who(){bk.hidden=all()||!live();bn.hidden=!boss||opened.has('*');if(cur)bn.textContent=opened.has(cur.id)?'Сурагчдад хаах':'Сурагчдад нээх';if(cur)fit()}
 mk('ok','Болсон','',()=>close());
 const mark=()=>{cs.forEach((b,i)=>b.setAttribute('aria-pressed',col==i));er.setAttribute('aria-pressed',col==6);zs.forEach((b,i)=>b.setAttribute('aria-pressed',siz==i))};
 function fit(){if(!cur)return;const sm=pan.clientHeight<460&&pan.clientWidth>(boss?770:700);pan.classList.toggle('sm',sm);bw.t=sm?'Арчих':'Бүгдийг арчих';bo.t=sm?'Анхных':'Анхны бичиг';if(sure!=bw)bw.textContent=bw.t;if(sure!=bo)bo.textContent=bo.t;const w=pan.clientWidth-38,h=pan.clientHeight-bar.offsetHeight-(pan.clientHeight<460?38:72),k=Math.min(w/W,h/cur.h,1.35);vc.style.width=Math.floor(W*k)+'px';vc.style.height=Math.floor(cur.h*k)+'px'}

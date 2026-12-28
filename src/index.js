@@ -3,6 +3,8 @@ import { DurableObject } from 'cloudflare:workers';
 const CAP = 40, WORLDS = 5, TICK = 200;          // нэг ертөнцөд 40, нийт 200 хүн
 const OK = /^-?\d{1,3}(\.\d{1,2})?,-?\d{1,2}(\.\d{1,2})?,-?\d{1,3}(\.\d{1,2})?,-?\d(\.\d{1,2})?,-?\d(\.\d)?,\d{1,4}$/;
 
+// true: хэн ч самбарт бичиж, арчиж болно. false: зөвхөн багшийн код, эсвэл багшийн нээсэн самбар
+const ANYONE = true;
 // Бичиж болох самбарууд ба зураасны хэлбэр
 const BOARD = /^(10[1-4]|109|11[0-2]|20[3-9]|30[1-9]|31[01]|911)$/, LINE = /^[0-6],[0-2],([0-9a-z]{4}){1,80}$/;
 // Нэрт зөвшөөрөхгүй үгс. Шинэ үгээ жижиг үсгээр нэмж болно.
@@ -92,14 +94,14 @@ export class World extends DurableObject {
     const id = m.slice(1, 4); if (!BOARD.test(id) || !a.v) return;
     const d = this.bd.get(id) || { b: 0, l: [], n: 0 };
     if (m[0] === 'Q') { if (m.length !== 4 || now - (r.q || 0) < 250) return; r.q = now; return this.tell({ dd: [id, d.b, d.l] }, ws) }
-    const free = a.tc || this.opened().includes(id);
+    const free = ANYONE || a.tc || this.opened().includes(id);
     let o;
     if (m[0] === 'D') {
       if (!free) return this.tell({ dn: id }, ws);
       const q = m.slice(5); if (m[4] !== ',' || !LINE.test(q)) return;
       if (d.n + q.length > 60000) return this.tell({ df: id }, ws);
       d.l.push(q); d.n += q.length + 3; o = { dw: [id, q] };
-    } else { if (!a.tc) return; if (!/^E\d{3},[01]$/.test(m) || now - (r.e || 0) < 700) return; r.e = now; d.b = +m[5]; d.l = []; d.n = 0; o = { de: [id, d.b] } }
+    } else { if (!ANYONE && !a.tc) return; if (!/^E\d{3},[01]$/.test(m) || now - (r.e || 0) < 700) return; r.e = now; d.b = +m[5]; d.l = []; d.n = 0; o = { de: [id, d.b] } }
     this.bd.set(id, d); this.bs.add(id); this.bt ??= setTimeout(() => this.keep(), 2500);
     const s = JSON.stringify(o); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {}
   }
@@ -112,7 +114,7 @@ export class World extends DurableObject {
     const b = ws.deserializeAttachment(); b.tc = 1; ws.serializeAttachment(b); this.tell({ k: 1 }, ws)
   }
   // Сурагчдад нээсэн самбарууд: нээсэн багш гарах эсвэл 45 минут болоход хаагдана
-  opened() { const now = Date.now(), l = new Set(); for (const w of this.open()) { const o = w.deserializeAttachment().op; for (const k in o) if (o[k] > now) l.add(k) } return [...l] }
+  opened() { if (ANYONE) return ['*']; const now = Date.now(), l = new Set(); for (const w of this.open()) { const o = w.deserializeAttachment().op; for (const k in o) if (o[k] > now) l.add(k) } return [...l] }
   allow(ws, a, m) {
     if (!a.tc || !/^O\d{3},[01]$/.test(m) || !BOARD.test(m.slice(1, 4))) return;
     const id = m.slice(1, 4);
