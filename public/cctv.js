@@ -14,7 +14,7 @@ ot.premultiplyAlpha=true;
 const screens=[];function screen(w,x,y,z,ry,frame){const s=w/CW,q=new T.Group(),h=CH*s;if(frame){const b=new T.Mesh(new T.BoxGeometry(w+.09,h+.09,.07),new T.MeshLambertMaterial({color:'#14171a'}));b.position.z=-.04;q.add(b)}
  CAM.forEach((c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(TW*s,TH*s),TM[i]);m.position.set((GP+c.f*(TW+GP)+TW/2-CW/2)*s,(CH/2-HD-(i%3)*(TH+GP)-TH/2)*s,frame?.002:.001);q.add(m)});const o=new T.Mesh(new T.PlaneGeometry(w,h),OM);o.position.z=frame?.006:.002;o.renderOrder=3;q.add(o);
  q.position.set(x,y,z);q.rotation.y=ry;scene.add(q);screens.push({q,n:new T.Vector3(Math.sin(ry),0,Math.cos(ry)),d:frame?10:3.2})}
-screen(2.55,X(762.3)+.085,1.92,Z(529.5),Math.PI/2,true);
+screen(1.46,X(797.1)-.085,2.36,Z(597.6),-Math.PI/2,true);
 if(app.mon){const [a,b]=app.mon;screen(.5,b[0],1.02,b[1],Math.atan2(b[0]-a[0],b[1]-a[1]),false)}
 // Өөрийн дүр: зөвхөн камерт харагдана
 const me=new T.Group();{const l=c=>new T.MeshLambertMaterial({color:c}),ad=(ge,m,x,y,z)=>{const q=new T.Mesh(ge,m);q.position.set(x,y,z);me.add(q)},w=l('#d4d9e4');ad(new T.CapsuleGeometry(.24,.42,5,14),w,0,.66,0);const hd=new T.SphereGeometry(.27,18,14);hd.scale(1.05,.8,.8);ad(hd,w,0,1.3,0);const fc=new T.SphereGeometry(.22,16,12);fc.scale(1.05,.68,.3);ad(fc,new T.MeshBasicMaterial({color:'#0b2431'}),0,1.29,.17);for(const s of[-1,1]){ad(new T.SphereGeometry(.035,8,8),new T.MeshBasicMaterial({color:'#ffb02e'}),s*.09,1.31,.235);ad(new T.CapsuleGeometry(.06,.3,4,8),w,s*.31,.72,0)}me.scale.setScalar(1.12);me.visible=false;scene.add(me)}
