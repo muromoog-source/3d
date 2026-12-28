@@ -22,27 +22,35 @@ button[aria-pressed=true]{background:var(--or);color:#fff}
 <canvas id="c" tabindex="0" aria-label="Сургуулийн 3D дүрслэл"></canvas>
 
 <style>
-#intro{opacity:.995;position:fixed;left:0;right:0;bottom:0;background:var(--teal);color:#fff;border-top:8px solid var(--or);padding:22px max(20px,calc(calc(50*var(--vw)) - 560px)) 26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px 40px;align-items:end}
-#intro h1{font-size:clamp(28px,calc(4.6*var(--vw)),46px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
-#intro p{margin:0;max-width:58ch}#intro .help{font-size:15px}
-#intro .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-#intro .main{background:var(--or);color:#fff;font-size:18px;min-height:52px;padding:0 24px}
-#fix ol{margin:10px 0 14px;padding-left:22px;font-size:15px}#fix li{margin:3px 0}#bRetry{margin-top:12px}#why{font-size:13px;opacity:.75;margin-top:8px;overflow-wrap:anywhere}#intro{max-height:100%;overflow-y:auto}
+#intro{position:fixed;inset:0;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:max(18px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));background:linear-gradient(90deg,#0b3a47d9 0,#0b3a47a6 300px,#0b3a4700 560px)}
+#intro>.menu{width:min(400px,100%);align-self:center}#intro h1{margin:0 0 16px;font-weight:800;line-height:.98;font-size:21px;text-wrap:balance}#intro h1 b{display:block;font-size:clamp(38px,calc(5*var(--vw)),58px);color:#fff;text-shadow:0 5px 0 var(--or);letter-spacing:-.02em;margin-top:4px}
+#intro p{margin:0}#intro .go{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:14px}#intro .go button{border-radius:18px;min-height:50px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 5px 0 #a9c3cb;transition:transform .12s,box-shadow .12s}#intro .go button svg{width:22px;height:22px;fill:currentColor;flex:none}#intro .go button:active{transform:translateY(4px);box-shadow:0 1px 0 #a9c3cb}
+#intro .go .main{grid-column:1/-1;background:var(--or);color:#fff;font-size:23px;font-weight:800;min-height:66px;border-radius:22px;box-shadow:0 6px 0 #a3400f}#intro .go .main svg{width:26px;height:26px}#intro .go .main:active{box-shadow:0 2px 0 #a3400f}
+#intro .to{grid-column:1/-1;margin-top:2px}#intro .to span{display:block;font-size:14px;font-weight:700;margin-bottom:7px}#intro .to div{display:flex;flex-wrap:wrap;gap:8px}#intro .go .to button{min-height:44px;font-size:14px;border-radius:14px;padding:0 13px;box-shadow:0 4px 0 #0007}#intro .to button:nth-child(1){background:#ffd35a}#intro .to button:nth-child(2){background:#8fe0c0}#intro .to button:nth-child(3){background:#ffb3a0}#intro .to button:nth-child(4){background:#a9d8ff}
+#intro #bLite{grid-column:1/-1;justify-self:start;background:none;color:#fff;box-shadow:none;min-height:44px;padding:0;font-size:14px;text-decoration:underline;text-underline-offset:3px}#intro .nm{max-width:none;margin-top:0;font-weight:700}#intro .nm input{border-radius:18px;min-height:54px;font-size:19px;padding:0 18px;box-shadow:inset 0 3px 0 #c9dbe1}
+#intro .bot{flex:none;display:flex;flex-direction:column;align-items:flex-end;max-width:min(330px,42%)}#lead{position:relative;text-wrap:balance;background:#fff;color:var(--ink);border-radius:22px;padding:13px 18px;font-weight:700;font-size:17px;line-height:1.35;box-shadow:0 8px 26px #0b2a3459}#lead::after{content:"";position:absolute;right:92px;bottom:-15px;border:8px solid transparent;border-top-color:#fff;border-left-color:#fff}
+#rob{width:clamp(130px,calc(34*var(--vh)),270px);height:auto;margin-top:12px;filter:drop-shadow(0 12px 14px #0b2a3459)}#rob .all{animation:rb 2.6s ease-in-out infinite}#rob .arm{transform-origin:176px 158px;animation:rw 1.1s ease-in-out infinite}#rob .eye{transform-box:fill-box;transform-origin:center;animation:re 4.2s infinite}@keyframes rb{50%{transform:translateY(-7px)}}@keyframes rw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(16deg)}}@keyframes re{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+#hlp{position:absolute;right:max(26px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));max-width:min(400px,calc(100% - 52px));background:#fff;color:var(--ink);border-radius:20px;padding:15px 18px;font-size:15px;box-shadow:0 8px 26px #0b2a3459;z-index:2}#hlp .src{opacity:.75;font-size:13px;margin-top:8px}
+#fix ol{margin:10px 0 14px;padding-left:22px;font-size:15px}#fix li{margin:3px 0}#bRetry{margin-top:12px}#why{font-size:13px;opacity:.75;margin-top:8px;overflow-wrap:anywhere}#intro{overflow-y:auto}#fix{background:#0b3a47f2;border-radius:18px;padding:12px 16px}#bRetry{background:var(--or);color:#fff}
 #bar{height:8px;border-radius:4px;background:#ffffff33;margin-top:14px;overflow:hidden}#bar i{display:block;height:100%;width:8%;background:#fff;transition:width .3s}
-@media(max-width:720px){:where(html:not(.rot)) #intro{grid-template-columns:minmax(0,1fr);padding-top:16px;padding-bottom:18px}}
+@media(max-height:480px){#intro{padding-top:10px;padding-bottom:12px}#intro>.menu{width:min(372px,58%)}#intro h1{margin-bottom:7px;font-size:15px}#intro h1 b{font-size:28px;text-shadow:0 3px 0 var(--or);margin-top:1px}#intro .nm span{display:none}#intro .nm input{min-height:46px;font-size:17px}#intro .go{gap:9px;margin-top:9px}#intro .go .main{min-height:54px;font-size:20px}#intro .go button{min-height:44px;font-size:15px}#intro .to span{display:none}#intro .go .to button{padding:0 10px;font-size:13px}#intro #bLite{display:none}#lead{font-size:15px;padding:10px 14px}#rob{width:128px}}
+@media(max-width:640px) and (min-height:481px){#intro{flex-direction:column-reverse;justify-content:flex-start;align-items:stretch;gap:0;padding-left:18px;padding-right:18px;background:linear-gradient(0deg,#0b3a47e6 0,#0b3a47b3 340px,#0b3a4700 560px)}#intro>.menu{width:100%;align-self:auto}#intro h1{position:absolute;top:max(18px,env(safe-area-inset-top));left:18px;margin:0;font-size:19px;text-shadow:0 2px 6px #0b2a34}#intro h1 b{font-size:42px}#intro .bot{flex-direction:row-reverse;align-items:flex-end;max-width:none;justify-content:flex-start;gap:14px}#rob{width:122px;margin:0 0 -8px}#lead{margin-bottom:34px;font-size:15.5px;padding:11px 15px}#lead::after{right:auto;left:-13px;bottom:16px;border:8px solid transparent;border-right-color:#fff;border-bottom-color:#fff}#intro .go button{font-size:14.5px;padding:0 8px;gap:7px}#intro .go .main{font-size:22px}#intro .to div{display:grid;grid-template-columns:1fr 1fr;gap:9px}}
 </style>
 <section id="intro">
- <div><h1>Мандал сумын IV сургууль</h1>
- <p id="lead">Гурван давхар, танхим бүр, спорт заал, шат, хашаа. Үүдээр ороод өөрөө алхаж үзээрэй.</p>
+ <div class="menu"><h1>Мандал сумын <b>IV сургууль</b></h1>
  <div id="bar"><i></i></div>
  <div id="fix" hidden><ol>
- <li>Хөтчийнхөө бүх цонхыг бүрэн хаагаад дахин нээнэ.</li>
- <li>Chrome, Edge: Settings → System → «Use graphics acceleration when available» асаагаад Relaunch дарна.</li>
- <li>Нээлттэй бусад 3D хуудас, тоглоомыг хаана.</li>
- <li>Болохгүй бол өөр хөтөч (Chrome, Edge, Firefox) эсвэл өөр төхөөрөмжөөр нээнэ.</li></ol>
- <button class="main" id="bRetry">Хөнгөн горимоор дахин нээх</button><p id="why"></p></div>
- <div class="go" hidden><button class="main" id="bWalk">Алхаж эхлэх</button><button id="bOver">Дээрээс харах</button><button id="bLite"></button></div></div>
- <div><p class="help" id="help"></p><p class="help" style="opacity:.8;margin-top:6px">Эргэн тойрныг хиймэл дагуулын зураг, OpenStreetMap, OpenTopoMap-тай тулган дүрслэв.</p></div>
+<li>Хөтчийнхөө бүх цонхыг бүрэн хаагаад дахин нээнэ.</li>
+<li>Chrome, Edge: Settings → System → «Use graphics acceleration when available» асаагаад Relaunch дарна.</li>
+<li>Нээлттэй бусад 3D хуудас, тоглоомыг хаана.</li>
+<li>Болохгүй бол өөр хөтөч (Chrome, Edge, Firefox) эсвэл өөр төхөөрөмжөөр нээнэ.</li></ol>
+<button class="main" id="bRetry">Хөнгөн горимоор дахин нээх</button><p id="why"></p></div>
+ <div class="go" hidden><button class="main" id="bWalk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1.3 1.3 0 0 0 2 1.1l11.4-7.4a1.3 1.3 0 0 0 0-2.2L9 3.5a1.3 1.3 0 0 0-2 1.1z"/></svg>Аялж эхлэх</button>
+ <button id="bOver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.6 9.2 1.3 12c1.3 2.8 5.2 7 10.7 7s9.4-4.2 10.7-7C21.4 9.2 17.5 5 12 5zm0 11.500a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9zm0-2.300a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400z"/></svg>Дээрээс харах</button><button id="bHelp" aria-expanded="false" aria-controls="hlp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.900 6l-.8 4a2.600 2.600 0 0 1-4.600 1.100L14.800 16H9.200l-1.700 2.100A2.600 2.600 0 0 1 2.900 17l-.8-4A5 5 0 0 1 7 7zm0 2.500v1.500H5.500v1.500H7V14h1.500v-1.500H10V11H8.500V9.500zm8.500 3a1.100 1.100 0 1 0 0 2.200 1.100 1.100 0 0 0 0-2.200zm2-2.500a1.100 1.100 0 1 0 0 2.200 1.100 1.100 0 0 0 0-2.200z"/></svg>Удирдлага</button>
+ <div class="to"><span>Шууд очих газар</span><div><button data-go="1:201">Урлаг заал</button><button data-go="0:gym">Спорт заал</button><button data-go="1:209.б">Студи</button><button data-go="1:trad">Монгол өв</button></div></div>
+ <button id="bLite"></button></div></div>
+ <div class="bot"><p id="lead" role="status"></p><svg id="rob" viewBox="0 0 220 250" aria-hidden="true"><defs><linearGradient id="rA" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfd6e4"/></linearGradient><linearGradient id="rB" y2="1"><stop stop-color="#16394a"/><stop offset="1" stop-color="#08202b"/></linearGradient></defs><g class="all"><path d="M58 168c-16 8-24 26-20 44 2 8 13 8 16 0 2-12 8-20 16-26z" fill="url(#rA)"/><g class="arm"><path d="M160 160c14-4 22-22 24-42 1-9 14-9 16 0 3 26-10 52-30 62z" fill="url(#rA)"/><circle cx="192" cy="112" r="12" fill="#f3f5fa"/></g><path d="M66 146h88c10 0 16 10 14 24-4 32-22 62-58 62s-54-30-58-62c-2-14 4-24 14-24z" fill="url(#rA)"/><path d="M58 188c30 12 74 12 104 0" fill="none" stroke="#aeb7c9" stroke-width="3"/><circle cx="110" cy="172" r="7" fill="#e2622a"/><rect x="92" y="134" width="36" height="16" rx="7" fill="#aab3c4"/><rect x="22" y="66" width="22" height="42" rx="10" fill="#dfe4ee"/><rect x="176" y="66" width="22" height="42" rx="10" fill="#dfe4ee"/><rect x="86" y="18" width="48" height="20" rx="10" fill="#dfe4ee"/><rect x="34" y="28" width="152" height="112" rx="42" fill="url(#rA)"/><rect x="49" y="46" width="122" height="76" rx="28" fill="url(#rB)"/><g fill="#6ff0e6"><path class="eye" d="M70 88a15 15 0 0 1 30 0z"/><path class="eye" d="M120 88a15 15 0 0 1 30 0z"/><path d="M100 98h20a10 10 0 0 1-20 0z"/></g><path d="M60 62c8-10 22-10 34-10" fill="none" stroke="#ffffff4d" stroke-width="5" stroke-linecap="round"/></g></svg></div>
+ <div id="hlp" hidden><p class="help" id="help"></p><p class="src">Эргэн тойрныг хиймэл дагуулын зураг, OpenStreetMap, OpenTopoMap-тай тулган дүрслэв.</p></div>
 </section>
 
 <style>
@@ -105,7 +113,7 @@ html.rot #hud{--l:max(12px,env(safe-area-inset-top));--r:max(12px,env(safe-area-
 @media(max-width:720px){:where(html:not(.rot)) #fsPc{bottom:84px}}
 @media(orientation:portrait){:where(html:not(.rot)) .t #where{max-width:calc(calc(100*var(--vw)) - 232px)}}
 .t.m #act{display:none!important}.t.m #gate,.t.m #peers{display:none}.t.m #dot{display:none}.t.over #floors button{padding:0 12px;flex:0 0 auto}
-@media(max-height:480px){.t #intro{padding-top:12px;padding-bottom:12px;gap:8px 28px}.t #intro h1{font-size:26px}#map{inset:6px}}
+@media(max-height:480px){#map{inset:6px}}
 </style>
 <div id="fade"></div>
 <div id="hud" hidden>
@@ -142,6 +150,7 @@ html.rot #hud{--l:max(12px,env(safe-area-inset-top));--r:max(12px,env(safe-area-
 <script src="update.js"></script>
 <script src="net.js"></script>
 <script src="pics.js"></script>
+<script src="mongol.js"></script>
 <script src="plan.js"></script>
 <script src="life.js"></script>
 <script src="real.js"></script>
@@ -153,6 +162,7 @@ html.rot #hud{--l:max(12px,env(safe-area-inset-top));--r:max(12px,env(safe-area-
 <script src="drink.js"></script>
 <script src="bot.js"></script>
 <script src="mirror.js"></script>
+<script src="cabinet.js"></script>
 <script src="wash.js"></script>
 <script src="toilet.js"></script>
 <script src="info.js"></script>
@@ -164,6 +174,8 @@ const touch=matchMedia('(pointer:coarse)').matches;let app,run=false,mf=0,lastKe
 const prog=(p,t)=>{$('#bar i').style.width=p+'%';if(t)$('#lead').textContent=t};
 const HELP=touch?'Зүүн талын дугуйг чирж алхана. Дэлгэцийг чирж эргэн тойрноо харна. Дугуйг урагш хоёр дарвал гүйнэ.':'W A S D: алхах. Хулгана: харах. Shift: гүйх. Space: үсрэх. C: суух. M: газрын зураг. F: дэлгэц дүүргэх. Esc: хулганаа чөлөөлөх.';
 $('#help').textContent=HELP;
+// Зөвлөмж 7 секунд, эсвэл алхаж эхэлтэл харагдана
+const tip=t=>{const h=$('#hint'),e=performance.now()+7000,p=app&&{...app.pos};h.textContent=t;h.hidden=false;clearInterval(hintT);hintT=setInterval(()=>{const m=p&&app?.mode()=='walk'&&Math.hypot(app.pos.x-p.x,app.pos.z-p.z)>2.5;if(m||performance.now()>e){h.hidden=true;clearInterval(hintT)}},250)};document.addEventListener('visibilitychange',()=>{if(document.hidden){$('#hint').hidden=true;clearInterval(hintT)}});
 // Давхрын зураг: s масштаб, (ox,oy) шилжилт пикселээр
 function plan(g,f,s,ox,oy,lab,hi){const p=f==2?poly3:poly,x=v=>(v-ox)*s,y=v=>(v-oy)*s;g.beginPath();p.forEach((q,i)=>i?g.lineTo(x(q[0]),y(q[1])):g.moveTo(x(q[0]),y(q[1])));g.closePath();g.fillStyle='#f3e9d8';g.fill();
  for(const r of rooms[f]){if(!r.id||r.id=='201.в')continue;g.fillStyle=r==hi?'#f6b08c':r.type=='wc'||r.type=='shower'||r.type=='change'?'#dbe6ea':r.type=='class'?'#d3e8ec':'#fbd9bd';g.fillRect(x(r.x0),y(r.y0),(r.x1-r.x0)*s,(r.y1-r.y0)*s)}
@@ -189,7 +201,7 @@ async function openGL(lite){const c=$('#c');c.addEventListener('webglcontextcrea
  for(let i=0;i<3;i++){for(const [n,t] of tries.entries()){let g=null;try{g=c.getContext('webgl2',{...base,...t})}catch(e){glMsg=e.message}if(g&&!g.isContextLost())return{gl:g,weak:!lite&&(n>0||i>0)}}
   prog(20,'3D зураглалыг дахин эхлүүлж байна…');await new Promise(r=>setTimeout(r,500+i*700))}return null}
 const weakGPU=g=>{try{const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));return /swiftshader|llvmpipe|basic render|software|mali-[4t]|mali-g(31|51|52)|adreno \(tm\) [345]\d\d|powervr|(hd|uhd) graphics( \d+)?\b|hd graphics/i.test(n)}catch{return false}};
-function fail(kind){$('#bar').hidden=true;$('.go').hidden=true;$('#hud').hidden=true;$('#map').hidden=true;$('#intro').hidden=false;$('#help').parentElement.hidden=true;$('#lead').textContent=kind=='lost'?'3D зураглал тасарлаа. График картын санах ой хүрэлцээгүй байж магадгүй тул хөнгөн горимоор дахин нээнэ үү.':kind=='gl'?'Энэ хөтөч дээр 3D зураглал (WebGL) одоогоор ажиллахгүй байна. Доорх алхмуудыг дарааллаар нь хийгээрэй.':'Хуудас ачаалж чадсангүй. Интернэтээ шалгаад дахин нээнэ үү.';$('#fix').hidden=false;$('#fix ol').hidden=kind!='gl';$('#why').textContent=glMsg?'Хөтчийн мэдээлэл: '+glMsg:''}
+function fail(kind){$('#bar').hidden=true;$('.go').hidden=true;$('#hud').hidden=true;$('#map').hidden=true;$('#intro').hidden=false;$('#hlp').hidden=true;$('#lead').textContent=kind=='lost'?'3D зураглал тасарлаа. График картын санах ой хүрэлцээгүй байж магадгүй тул хөнгөн горимоор дахин нээнэ үү.':kind=='gl'?'Энэ хөтөч дээр 3D зураглал (WebGL) одоогоор ажиллахгүй байна. Доорх алхмуудыг дарааллаар нь хийгээрэй.':'Хуудас ачаалж чадсангүй. Интернэтээ шалгаад дахин нээнэ үү.';$('#fix').hidden=false;$('#fix ol').hidden=kind!='gl';$('#why').textContent=glMsg?'Хөтчийн мэдээлэл: '+glMsg:''}
 $('#bRetry').onclick=()=>{store.set('q','lite');location.reload()};
 // Утасны удирдлага: дугуй шилэн жойстик, олон хуруу зэрэг ажиллана
 const root=document.body.classList;if(touch)root.add('t');const menu=v=>{root.toggle('m',v);$('#mn').setAttribute('aria-pressed',v)};
@@ -211,7 +223,7 @@ addEventListener('keydown',e=>{if(e.code=='KeyF'&&!e.repeat&&app&&app.mode()!='i
 for(const n of['gesturestart','contextmenu'])document.addEventListener(n,e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('#map,#intro'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)PAD.reset()});addEventListener('pointerdown',e=>{if(e.pointerType=='touch')root.add('t')},true);
 // Дэлгэц хэвтүүлэхийг зөвшөөрдөггүй газар (чатны доторх хөтөч, iPhone) хуудсаа өөрөө 90° эргүүлнэ
-let rotOn=false;const rot=()=>{if(/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName))return;const v=touch&&!!app&&app.mode()!='intro'&&innerHeight>innerWidth&&innerWidth<600,h=document.documentElement;h.style.setProperty('--rw',innerHeight+'px');h.style.setProperty('--rh',innerWidth+'px');if(v==rotOn)return;rotOn=v;h.classList.toggle('rot',v);if(v&&app.mode()=='walk'){$('#hint').textContent='Утсаа хэвтүүлж бариарай. '+HELP;$('#hint').hidden=false}};
+let rotOn=false;const rot=()=>{if(/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName))return;const v=touch&&!!app&&app.mode()!='intro'&&innerHeight>innerWidth&&innerWidth<600,h=document.documentElement;h.style.setProperty('--rw',innerHeight+'px');h.style.setProperty('--rh',innerWidth+'px');if(v==rotOn)return;rotOn=v;h.classList.toggle('rot',v);if(v&&app.mode()=='walk'){tip('Утсаа хэвтүүлж бариарай. '+HELP)}};
 addEventListener('resize',rot);addEventListener('orientationchange',()=>setTimeout(rot,200));document.addEventListener('focusout',()=>setTimeout(rot,350));
 const UI={pt:e=>rotOn?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY},level(n){const k=UI.lite?'lvL':UI.classic?'lvC':touch?'lvM':'lvD';if(n==null)return+store.get(k)||0;store.set(k,n)},sound(v){if($('#snd').hidden==v)$('#snd').hidden=!v},canvas:$('#c'),gl:null,lite:false,run:()=>run,
  async fonts(){try{await Promise.race([Promise.all([500,700,800].map(w=>document.fonts.load(w+' 40px "Golos Text"','АӨҮ Сургууль 12 IV'))),new Promise(r=>setTimeout(r,2500))])}catch{}},
@@ -219,11 +231,13 @@ const UI={pt:e=>rotOn?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clie
  fade(f){const d=$('#fade');d.classList.add('on');setTimeout(()=>{f();setTimeout(()=>d.classList.remove('on'),120)},650)},gate(v){if($('#gate').hidden==v)$('#gate').hidden=!v},
  openMap(){mf=app.floor();document.exitPointerLock?.();$('#map').hidden=false;drawBig()},closeMap(){$('#map').hidden=true},toggleMap(){$('#map').hidden?UI.openMap():UI.closeMap()},
  mode(m,n){setTimeout(rot,FS.ok()?700:0);$('#intro').hidden=true;$('#hud').hidden=false;document.body.className=m+(root.contains('t')?' t':'');const o=m=='over';$('#floors').hidden=!o;$('#where').hidden=o;$('#mini').hidden=o;$('#dot').hidden=o;$('#tRun').hidden=true;$('#tView').textContent=o?'Алхах':'Дээрээс харах';
-  $('#hint').hidden=o;clearTimeout(hintT);if(!o){$('#hint').textContent=HELP;hintT=setTimeout(()=>$('#hint').hidden=true,9000)}
+  o?($('#hint').hidden=true):tip(HELP);
   document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==n));lastKey=''},
  tick(a){if(a.mode()!='walk')return;const r=a.room(),f=a.floor(),k=r?f+r.id+r.name:'out';if(k!=lastKey){lastKey=k;$('#where b').textContent=r&&r.id&&r.name.startsWith(r.id)?r.name:r?(r.id?r.id+' ':'')+r.name:'Сургуулийн хашаа';$('#where span').textContent=r?(f+1)+'-р давхар':'Мандал сумын IV сургууль'}mini(f)}};
 $('#floors').replaceChildren(...[[3,'Бүтэн'],[2,'3-р'],[1,'2-р'],[0,'1-р']].map(([n,t])=>{const b=document.createElement('button');b.dataset.n=n;b.textContent=t;b.setAttribute('aria-label',n==3?'Бүтэн барилга':t+' давхар');b.onclick=()=>app.over(n);return b}));
-$('#bWalk').onclick=()=>{if(root.contains('t')&&FS.ok()&&!FS.el())FS.on();app.walk();$('#c').focus()};$('#bOver').onclick=()=>app.over(3);
+$('#bWalk').onclick=()=>{if(root.contains('t')&&FS.ok()&&!FS.el())FS.on();app.walk();$('#c').focus()};$('#bOver').onclick=()=>app.over(3);$('#bHelp').onclick=()=>{const h=$('#hlp');h.hidden=!h.hidden;$('#bHelp').setAttribute('aria-expanded',!h.hidden)};
+// Шууд очих товчнууд
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [f,k]=b.dataset.go.split(':'),r=app.rooms[f].find(r=>k=='gym'?r.type=='gym':k=='trad'?r.name.startsWith('Монгол уламж'):r.id==k);if(root.contains('t')&&FS.ok()&&!FS.el())FS.on();app.walk();if(k=='trad'){app.goto(768,590,1);app.pos.yaw=-.95;app.pos.pitch=0}else if(r)app.go(r);$('#c').focus()});
 $('#tView').onclick=()=>{app.mode()=='over'?app.walk():app.over(3)};$('#tEv').onclick=e=>{const v=!app.evacOn();app.evac(v);e.currentTarget.setAttribute('aria-pressed',v)};
 $('#tSnd').onclick=e=>{const v=!app.life.AU.on();app.life.AU.init();app.life.AU.set(v);e.currentTarget.setAttribute('aria-pressed',v)};
 
@@ -238,8 +252,8 @@ const inYard=p=>{const f=app.fence;let r=false;for(let i=0,j=f.length-1;i<f.leng
  addEventListener('pagehide',()=>{gone=true;store.set('run',null);if(app)app.stop=true;o.gl.getExtension('WEBGL_lose_context')?.loseContext()});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  const setQ=v=>()=>{store.set('q',v);store.set('run',null);location.reload()};$('#bLite').textContent=UI.classic?'Хөнгөн горим':'Энгийн дүрслэл';$('#bLite').onclick=setQ(UI.classic?'lite':'std');$('#bSlow').onclick=setQ('lite');UI.slow=()=>{if(UI.classic)$('#bSlow').hidden=false};
  prog(60,'Барилгыг угсарч байна…');await new Promise(r=>setTimeout(r,60));
- app=window.app=await startSchool(T,UI);if(app.tooSlow&&UI.classic&&store.get('q')!='std'){store.set('q','lite');store.set('run',null);prog(70,'Энэ төхөөрөмжид тохируулж байна…');location.reload();return}prog(100,'Гурван давхар, танхим бүр, спорт заал, шат, хашаа. Үүдээр ороод өөрөө алхаж үзээрэй.');$('#bar').hidden=true;$('.go').hidden=false;
- const hot=window.claude?.hot;hot?.snapshot(()=>({p:{...app.pos},m:app.mode()}));if(hot?.ready)hot.ready(d=>{if(d?.p&&d.m=='walk'&&inYard(d.p)){Object.assign(app.pos,d.p);app.walk()}});for(const f of[0,1,2])mini(f);if(!window.NOLOOP)app.start();window.BALL=startBall(T,app,$,UI);startNet(T,app,$).then(n=>window.NET=n).catch(e=>console.error(e));window.LIGHT=startLight(T,app,$);try{window.INFO=startInfo(T,app,$)}catch(e){console.error(e)}try{window.TOILET=startToilet(T,app,$)}catch(e){console.error(e)}try{window.WASH=startWash(T,app,$)}catch(e){console.error(e)}try{window.DRINK=startDrink(T,app,$,UI)}catch(e){console.error(e)}try{window.CCTV=startCctv(T,app,$)}catch(e){console.error(e)}try{window.MIRROR=startMirror(T,app)}catch(e){console.error(e)}setTimeout(()=>store.set('run',null),15000)}
+ app=window.app=await startSchool(T,UI);if(app.tooSlow&&UI.classic&&store.get('q')!='std'){store.set('q','lite');store.set('run',null);prog(70,'Энэ төхөөрөмжид тохируулж байна…');location.reload();return}prog(100,'Сайн уу! Сургуулиараа хамт аялах уу?');$('#bar').hidden=true;$('.go').hidden=false;
+ const hot=window.claude?.hot;hot?.snapshot(()=>({p:{...app.pos},m:app.mode()}));if(hot?.ready)hot.ready(d=>{if(d?.p&&d.m=='walk'&&inYard(d.p)){Object.assign(app.pos,d.p);app.walk()}});for(const f of[0,1,2])mini(f);if(!window.NOLOOP)app.start();window.BALL=startBall(T,app,$,UI);startNet(T,app,$).then(n=>window.NET=n).catch(e=>console.error(e));window.LIGHT=startLight(T,app,$);try{window.INFO=startInfo(T,app,$)}catch(e){console.error(e)}try{window.TOILET=startToilet(T,app,$)}catch(e){console.error(e)}try{window.WASH=startWash(T,app,$)}catch(e){console.error(e)}try{window.DRINK=startDrink(T,app,$,UI)}catch(e){console.error(e)}try{window.CCTV=startCctv(T,app,$)}catch(e){console.error(e)}try{window.MIRROR=startMirror(T,app)}catch(e){console.error(e)}try{window.CABINET=startCabinet(T,app,$)}catch(e){console.error(e)}setTimeout(()=>store.set('run',null),15000)}
  catch(e){console.error(e);glMsg=e.message;fail(app||UI.gl?'other':/webgl/i.test(e.message)?'gl':'other')}})();
 }
 </script>

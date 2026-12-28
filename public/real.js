@@ -1,5 +1,5 @@
 // Зургаас тулгасан дотор засал: үүдний хонгил, Монгол уламжлалын хэсэг, Байгалийн ухааны хэсэг, 201 заал, үүдний саравч.
-window.buildReal=function({mat,T,C,S,H,CL,X,Z,PX,PY,bin,loc,SIDE,seg,solid,surf,stamp,aoF,cv,tex,FONT,M,rnd,pick,MET,DARK,WHITE,doors,TH,mobile,lite}){
+window.buildReal=function({CABS,cabDoor,mat,T,C,S,H,CL,X,Z,PX,PY,bin,loc,SIDE,seg,solid,surf,stamp,aoF,cv,tex,FONT,M,rnd,pick,MET,DARK,WHITE,doors,TH,mobile,lite}){
 const OR=C('#f0a062'),TE=C('#83bcae'),TE3=C('#86b8ac'),WOOD=C('#b98350'),MAR=C('#6b1230'),GOLD=C('#b08a35'),LB=C('#6f9fd0'),FRN=C('#d9c48a');
 const quad=(b,L,x,z,w,h0,h1,uv,col=[1,1,1])=>{const p=L.w(x-w/2,z),q=L.w(x+w/2,z);b.quad([p[0],L.y+h0,p[1]],[q[0],L.y+h0,q[1]],[q[0],L.y+h1,q[1]],[p[0],L.y+h1,p[1]],col,uv)};
 const UV=(a)=>[a[0],a[1],a[2],a[1],a[2],a[3],a[0],a[3]];
@@ -101,6 +101,7 @@ M.std=mat('flat',{map:tex(cv(1024,1024,g=>{const F=(w,s,f=FONT)=>g.font=`${w} ${
  // Мэдээллийн самбар
  R(0,650,1024,374,'#e79a4e');RR(14,662,996,350,8,'#f2efe6');g.strokeStyle='#8f989e';g.lineWidth=10;g.strokeRect(14,662,996,350);R(24,672,976,48,'#2f6b8c');g.fillStyle='#fff';F(800,28);t('МЭДЭЭЛЛИЙН САМБАР',512,697);for(let i=0;i<6;i++){const x=44+i*159,y=740;R(x+3,y+3,142,252,'#0002');R(x,y,142,252,'#fff');R(x+12,y+14,118,16,['#2f8fa8','#e2a13a','#3f9a6a','#d9663f','#4a63b0','#a8559a'][i]);for(let j=0;j<11;j++)R(x+14,y+(i%2?46:110)+j*(i%2?17:12),j%4==3?70:114,4,'#a9b0b5');if(!(i%2))for(let j=0;j<6;j++)R(x+18+j*19,y+100-(20+(j*17+i*9)%42),12,20+(j*17+i*9)%42,['#4f9a5a','#e2a13a','#4a8fc0'][j%3]);g.fillStyle='#c83232';g.beginPath();g.arc(x+71,y+6,6,0,7);g.fill()}
 }))});
+{const t=new T.Texture();t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true};i.src=PICS.pillar;M.pil=mat('flat',{map:t})}
 M.nyb=mat('flat',{map:tex(cv(1024,1024,g=>{const W=616,Hh=916,F=(w,s,f=FONT)=>g.font=`${w} ${s}px ${f}`;const q=g.createLinearGradient(0,0,0,Hh);q.addColorStop(0,'#7d1218');q.addColorStop(.55,'#a81d22');q.addColorStop(1,'#5c1424');g.fillStyle=q;g.fillRect(0,0,W,Hh);let s=11;const rn=()=>(s=(s*16807)%2147483647)/2147483647;
  const fl=(x,y,r,c)=>{g.strokeStyle=c;g.lineWidth=Math.max(1.5,r*.11);for(let i=0;i<6;i++){const a=i*1.047;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);for(const e of[-.5,.5]){g.moveTo(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6);g.lineTo(x+Math.cos(a+e)*r*.88,y+Math.sin(a+e)*r*.88)}g.stroke()}};
  for(let i=0;i<120;i++){g.fillStyle=`rgba(255,240,220,${.25+rn()*.6})`;g.beginPath();g.arc(rn()*W,rn()*Hh*.8,1+rn()*3,0,7);g.fill()}for(const [x,y,r] of[[90,70,40],[520,90,46],[310,52,26],[560,300,30],[430,190,20],[190,150,22]])fl(x,y,r,'#ecc877');
@@ -177,7 +178,10 @@ const trophies=L=>{const w=3.1,h0=1.02,h1=2.42,d=.3,G=C('#c9a24a'),B=bin(0,'furn
  const g1=C('#e0b23a'),g2=C('#cfd6da'),g3=C('#b9743a');[[-1.38,.62,g1],[-1.12,.5,g2],[-.86,.7,g1],[-.66,.46,g3],[-.36,.62,g2],[-.05,.92,g1],[.3,.66,g1],[.7,.5,g3],[.92,.74,g1],[1.18,.56,g2],[1.4,.64,g1]].forEach(([x,s,c],i)=>cup(x,.2,s,c))};
 
 /* ---------- Ерөнхий тоног ---------- */
-const locker=(f,L,x)=>{L.b(x,.23,.92,.45,0,1.85,C('#23272d'));for(let i=0;i<3;i++)for(let j=0;j<4;j++){const u=x-.3+i*.3,h=.06+j*.445;L.b(u,.46,.27,.02,h,h+.415,C(j==1&&i==1?'#d9dad8':'#eceeec'));L.b(u+.09,.475,.02,.02,h+.18,h+.28,DARK)}L.c(x,.23,.92,.46,1.8)};
+// Хөндий нүднүүд, тус бүр өөрийн хаалгатай
+const cells=(f,L,x,z0,z1,W0,H0,H1,nx,ny,bc,dc,hc,odd)=>{const cw=W0/nx,ch=(H1-H0)/ny,t=.014,m=(z0+z1)/2,dd=z1-z0;L.b(x,z0+t/2,W0,t,H0,H1,bc);for(let i=0;i<=nx;i++)L.b(x-W0/2+i*cw,m,t,dd,H0,H1,bc);for(let j=0;j<=ny;j++)L.b(x,m,W0+t,dd,H0+j*ch-t/2,H0+j*ch+t/2,bc);
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const u=x-W0/2+(i+.5)*cw,o=L.w(u,m),a=L.w(u+1,m),b=L.w(u,m+1),cab={f,t:'cell',s:CABS.length,d:[],o,w:cw-t,h:ch-t,dp:dd-.03,y:f*H+H0+j*ch+t/2,u:[a[0]-o[0],a[1]-o[1]],n:[b[0]-o[0],b[1]-o[1]]};cabDoor(L,cab,u-cw/2+.012,z1,cw-.024,1,1,H0+j*ch+.012,H0+(j+1)*ch-.012,odd&&j==1&&i==1?odd:dc,hc,.86,.5);CABS.push(cab)}};
+const locker=(f,L,x)=>{const K=C('#23272d');cells(f,L,x,.005,.45,.9,.06,1.84,3,4,K,C('#eceeec'),DARK,C('#d9dad8'));L.b(x,.23,.92,.45,0,.06,K);L.c(x,.23,.92,.46,1.8)};
 const cooler=(f,L,x)=>{L.b(x,.2,.34,.36,0,1.12,C('#f2f3f3'));L.b(x,.385,.26,.02,.72,.98,C('#3a4046'));for(const s of[-.06,.06])L.b(x+s,.4,.03,.04,.84,.88,C('#e3e6e8'));L.c(x,.2,.34,.4)};
 const plant=(f,x,z,h=1,y0=0)=>{const B=bin(f,'furn'),y=f*H+y0,r=.13+h*.06;B.cyl(x,y,y+.28,z,r*.8,r,9,pick([C('#a2543a'),C('#e8e6df'),C('#6d7a80')]));const n=9+Math.round(h*7);for(let i=0;i<n;i++){const a=rnd()*6.3,q=h*(.45+rnd()*.6),w=.07+rnd()*.06,o=.12+rnd()*.3*h,g=pick(['#3c7a35','#4f9142','#2e6630','#6aa24b'].map(C)),p=[x,y+.26,z],m=[x+Math.cos(a)*o*.55,y+.26+q*.75,z+Math.sin(a)*o*.55],e=[x+Math.cos(a)*o*1.3,y+.26+q*.8,z+Math.sin(a)*o*1.3],s=[-Math.sin(a)*w,0,Math.cos(a)*w],A=(k,d)=>k.map((v,i)=>v+s[i]*d);B.quad(A(p,-.2),A(p,.2),A(m,1),A(m,-1),g);B.quad(A(p,.2),A(p,-.2),A(m,-1),A(m,1),g);B.quad(A(m,-1),A(m,1),e,e,g);B.quad(A(m,1),A(m,-1),e,e,g)}};
 const beam=(f,x0,y0,x1,y1,b=2.95,w=.3)=>{const B=bin('c'+f,'paint'),y=f*H,h=w/2;x0==x1?B.box(X(x0)-h,y+b,Z(y0),X(x0)+h,y+CL,Z(y1),WHITE):B.box(X(x0),y+b,Z(y0)-h,X(x1),y+CL,Z(y0)+h,WHITE)};
@@ -294,7 +298,7 @@ for(const f of[0,1]){const L=at(f,'W',695.2,522);txt(f,L,'w1',-.48,.92,2.55,3.47
  chest(-.25,.52,1.35,.52,0,.5);for(let i=0;i<3;i++)chest(-.72+i*.44,.5,.38,.34,.5,.34);L.c(0,.45,3.1,.75,1.6);
  txt(1,at(1,'S',823,623.6),'zod',0,.8,2.15,2.95,.02);{const K=at(1,'S',803,623.6);locker(1,K,.47);locker(1,K,-.47)}
  // Багана, монгол бичгийн самбар
- {const x=X(800),z=Z(566),h=.23;bin(1,'paint').box(x-h,H,z-h,x+h,H+CL,z+h,TE);bin(1,'paint').box(x-h-.02,H,z-h-.02,x+h+.02,H+.12,z+h+.02,OR);solid(x-h,z-h,x+h,z+h,H,2*H);for(const [s,k] of[['N','s1'],['W','s2'],['S','s1'],['E','s2']]){const K=loc(1,x,z,SIDE[s]);txt(1,K,k,0,.42,1.05,2.5,h+.012)}}
+ {const x=X(800),z=Z(566),h=.23;bin(1,'paint').box(x-h,H,z-h,x+h,H+CL,z+h,TE);bin(1,'paint').box(x-h-.02,H,z-h-.02,x+h+.02,H+.12,z+h+.02,OR);solid(x-h,z-h,x+h,z+h,H,2*H);for(const [s,k] of[['N',0],['W',1],['S',0],['E',1]]){const K=loc(1,x,z,SIDE[s]);K.b(0,h+.008,.43,.016,1.045,2.505,C('#6b3a24'));quad(bin(1,'pil'),K,0,h+.018,.42,1.05,2.5,[k/2,0,k/2+.5,0,k/2+.5,1,k/2,1])}}
  // Цонхны ширээ, сандал
  for(const f of[1,2])for(const py of[526,564,602]){const K=at(f,'E',878.9,py);K.b(0,.25,2.4,.45,.92,.96,C('#d9b27a'));K.b(0,.03,2.4,.02,.96,1.12,C('#cfa56b'));for(const s of[-1,1]){K.b(s*1.12,.42,.05,.05,0,.92,WHITE);K.b(s*1.12,.08,.05,.05,0,.92,WHITE)}K.c(0,.25,2.4,.46,1);for(const u of[-.6,.35]){K.b(u,.72,.3,.3,.62,.65,C('#ecd9b4'));for(const s of[-1,1])for(const t of[-1,1])K.b(u+s*.12,.72+t*.12,.03,.03,0,.62,WHITE)}}
  for(const f of[1,2]){for(const c of[524.5,564.5,604.5]){const K=at(f,'E',883.5-4.6,c);blind(f,K,0,1.75,f==1?1.75:2.1)}for(let i=0;i<4;i++)plant(f,X(880.6),Z(556+i*5.5),.32,.93)}
@@ -324,7 +328,7 @@ for(const f of[0,1,2]){const y=f*H,cx=[693.5,693,693.5][f],wy=[560,559,559.5][f]
  bin(f,'furn').cyl(X(661),y,y+.27,Z(573),.11,.14,12,C('#a9b83a'));
  {const K=at(f,'W',wx+1.4,573.3);K.b(0,.01,.72,.012,1.25,1.72,C('#232634'));for(const h of[1.32,1.5])for(let i=0;i<7;i++)for(let j=0;j<2;j++)K.b(-.29+i*.097,.02,.082,.006,h+j*.062,h+j*.062+.05,W);K.b(0,.02,.64,.006,1.64,1.69,W)}
  // Коридорын намхан цагаан шүүгээ
- if(f==2){const K=at(f,'S',681,623.2);for(const s of[-1,1]){const x=s*.46;K.b(x,.22,.9,.44,0,1.2,C('#d3d6d6'));for(let i=0;i<3;i++)for(let j=0;j<3;j++){const u=x-.295+i*.295,h=.05+j*.38;K.b(u,.445,.275,.015,h,h+.36,C('#f3f4f2'));K.b(u+.1,.458,.015,.012,h+.16,h+.22,DARK)}K.b(x,.22,.94,.48,1.2,1.24,W)}K.c(0,.22,1.86,.46,1.25)}}
+ if(f==2){const K=at(f,'S',681,623.2);for(const s of[-1,1]){const x=s*.46;cells(f,K,x,.005,.435,.9,.05,1.19,3,3,C('#d3d6d6'),C('#f3f4f2'),DARK);K.b(x,.22,.9,.43,0,.05,C('#d3d6d6'));K.b(x,.22,.94,.48,1.2,1.24,W)}K.c(0,.22,1.86,.46,1.25)}}
 
 /* ================= 209.б ДУУ БИЧЛЭГИЙН СТУДИ (зургаас) ================= */
 // x+ зүүн зүг, z- цонхтой хойд хана. Зүүн гар талд бичлэгийн бүхээг, баруун талд ажлын өрөө
