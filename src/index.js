@@ -84,7 +84,7 @@ export class World extends DurableObject {
     const now = Date.now(), r = this.rate.get(ws) || { t: now, c: 0 };
     if (now - r.t > 1000) { r.t = now; r.c = 0 } r.c++; this.rate.set(ws, r); if (r.c > 10) return;
     const a = ws.deserializeAttachment();
-    if (m === 'W' || m === 'W2' || m === 'W3') { if (now - (r.w || 0) < 1500 || !a.v) return; r.w = now; this.waves.set(a.id, +(m[1] || 1)); return this.plan() }
+    if (/^W([2-9]|1[0-3])?$/.test(m)) { if (now - (r.w || 0) < 1500 || !a.v) return; r.w = now; this.waves.set(a.id, +(m.slice(1) || 1)); return this.plan() }
     if (m.startsWith('N:')) { if ((r.k = (r.k || 0) + 1) > 20) return; const t = m.slice(2), q = cleanName(t); if (t && !q) ws.send('{"bad":1}'); if (q === a.m) return; a.m = q; ws.serializeAttachment(a); this.named.add(ws); return this.plan() }
     if (m === 'L1' || m === 'L0') { if (now - this.lampT < 1200 || !a.v) return; this.lampT = now; this.lamp = [m === 'L1' ? 1 : 0, now]; this.ctx.storage.put('lamp', this.lamp); const s = JSON.stringify({ l: this.lamp }); for (const w of this.open()) if (w !== ws) try { w.send(s) } catch {} return }
     if (m[0] === 'B') return this.play(ws, a, m.slice(1), now, r);
