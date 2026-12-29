@@ -108,6 +108,7 @@ function win(f,ax,at,c,w,ny){const b=bin(f,'paint'),y=f*H,L=w*S,P=(u,v,h)=>ax=='
  sills.push({f,x:P(0,0,0)[0],z:P(0,0,0)[2],nx:ax=='H'?0:ny,nz:ax=='H'?ny:0,y:y+WZ0+.012,w:L});
  {const ip=P(0,-ny*1.2,0),px=PX(ip[0]),py=PY(ip[2]),rr=rooms[f].find(q=>px>q.x0&&px<q.x1&&py>q.y0&&py<q.y1);if(rr&&['class','office','library','reading','drill','doctor','psych','guard','tech','comp'].includes(rr.type)){const cc=C(['#e6dcc2','#d5dfe6','#ead9c6'][f]),B=bin(f,'furn');for(const s of[-1,1]){let u=s*(L/2+.16);const n=9,dw=.052;for(let i=0;i<n;i++){const v0=-ny*(.355+(i%2)*.05),v1=-ny*(.355+((i+1)%2)*.05),a=P(u,v0,y+.98),d=P(u-s*dw,v1,y+.98),k=cc.map(q=>q*(i%2?.86:1));const A=[a[0],y+2.86,a[2]],D2=[d[0],y+2.86,d[2]];B.quad(a,d,D2,A,k);B.quad(d,a,A,D2,k);u-=s*dw}}const p=P(-L/2-.25,-ny*.385,0),q=P(L/2+.25,-ny*.385,0);B.bar([p[0],y+2.88,p[2]],[q[0],y+2.88,q[2]],.025,.025,C('#7a4a26'))}}
  if(w>16&&w<30&&c!=713&&!(c==829.5||at==132)&&!(f==2&&(at==656||(at==149&&c<800)))){bx(-.6,.6,.18,.72,-ny*.34,-ny*.44,C('#e6e7e4'));for(let i=0;i<9;i++)bx(-.56+i*.135,-.5+i*.135,.2,.7,-ny*.44,-ny*.47,C('#f7f7f5'))}}
+const RW=209;// дээвэр рүү гардаг цонхны байрлал
 [0,1,2].forEach(f=>{const pl=f==2?poly3:poly,n=pl.length,y=f*H;
  for(let i=0;i<n;i++){const a=pl[i],b=pl[(i+1)%n],p=pl[(i+n-1)%n],q=pl[(i+2)%n],ax=a[1]==b[1]?'H':'V',at=ax=='H'?a[1]:a[0],k=ax=='H'?0:1;
   const s=Math.sign(b[k]-a[k]),ny=ax=='H'?-s:s,cr=(u,v,w)=>(v[0]-u[0])*(w[1]-v[1])-(v[1]-u[1])*(w[0]-v[0])>0;
@@ -115,6 +116,7 @@ function win(f,ax,at,c,w,ny){const b=bin(f,'paint'),y=f*H,L=w*S,P=(u,v,h)=>ax=='
   const ws=windows.filter(w=>w.ax==ax&&w.at==at&&(!w.floors||w.floors.includes(f))).flatMap(w=>w.c.filter(c=>c>lo&&c<hi).map(c=>({c,w:w.w})));
   const ds=f?[]:extDoors.filter(d=>d.ax==ax&&d.at==at&&d.c>lo&&d.c<hi);
   const os=[...ws.map(w=>({a:w.c-w.w/2,b:w.c+w.w/2,z0:WZ0,z1:WZ1})),...ds.map(d=>({a:d.c-d.w/2,b:d.c+d.w/2,z0:0,z1:DH}))];
+  if(f==2&&ax=='H'&&at==576)os.push({a:RW-5.5,b:RW+5.5,z0:1.5,z1:2.4});
   wall(bin(f,'ext'),ax,at,lo-(cl?e:0),hi+(ch?e:0),y,y+H,0,ny*TH/2,os);
   wall(bin(f,'wall'),ax,at,lo-(cl?0:e),hi+(ch?0:e),y,y+H,-ny*TH/2,0,os);
   wallCol(ax,at,lo-e,hi+e,y-.1,y+H,TH/2,ds.map(d=>({a:d.c-d.w/2,b:d.c+d.w/2})));
@@ -274,6 +276,20 @@ const add=(g,geo,m,cast=true,rec=true)=>{const o=new T.Mesh(geo,m);o.castShadow=
  const y=3*H+.16;hip(325.5,504.5,883.5,698,y,.24,BR);hip(213.5,576,460,698,y,.24,BR);hip(132,576,300,627,y,.24,BR);hip(732.5,149,926.5,620,y,.24,BR);hip(656,149,840,317.5,y,.24,BR);
  hip(132,231,325.5,570,2*H+.16,.1,C('#c9cbca'));b.box(X(228),2*H+.2,Z(231),X(243),2*H+.95,Z(560),C('#c9764a'));
  for(const x of[300,470,640])b.box(X(x),3*H+.6,Z(600)-.35,X(x)+.6,3*H+2.5,Z(600)+.35,C('#a89c90'))}
+/* Дээвэр рүү гардаг жижиг цонх, шат, дээврийн хашлага */
+const RO=TH/2/S+5,roofY=(x,z)=>2*H+.16+.1*Math.max(0,Math.min(x-X(132-RO),X(325.5+RO)-x,z-Z(231-RO),Z(570+RO)-z)),onRoofP=(px,py)=>px>124&&px<333&&py>223&&py<575.9;
+{const B=bin(2,'paint'),x=X(RW),hw=.407,z=Z(576),zi=z+TH/2,zo=z-TH/2,y=2*H,a=y+1.5,e=y+2.4,W=C('#f1f1ec'),ST=C('#7fa89c'),SD=C('#5f8379');
+ for(const s of[-1,1])B.box(Math.min(x+s*hw,x+s*(hw-.05)),a,z-.05,Math.max(x+s*hw,x+s*(hw-.05)),e,z+.05,W);B.box(x-hw,e-.05,z-.05,x+hw,e,z+.05,W);B.box(x-hw,a,z-.05,x+hw,a+.04,z+.05,W);
+ B.box(x-hw-.06,a-.04,z-.02,x+hw+.06,a+.012,zi+.07,W);B.box(x-hw-.04,a-.04,zo-.08,x+hw+.04,a+.01,z,C('#aeb4b6'));
+ for(const s of[-1,1])B.box(x+s*(hw+.035)-.035,a-.04,zi,x+s*(hw+.035)+.035,e+.07,zi+.02,W);B.box(x-hw-.07,e,zi,x+hw+.07,e+.07,zi+.02,W);
+ // Гадагш онгойсон навч
+ {const sx=x-hw-.03,z0=zo-.04,z1=z0-.74;for(const [p,q]of[[z0,z0-.05],[z1+.05,z1]])B.box(sx-.018,a+.03,q,sx+.018,e-.03,p,W);for(const h of[a+.03,e-.08])B.box(sx-.018,h,z1,sx+.018,h+.05,z0,W);const q=[[sx,a+.08,z0-.05],[sx,a+.08,z1+.05],[sx,e-.08,z1+.05],[sx,e-.08,z0-.05]];bin(2,'glassOut').quad(...q);bin(2,'glassIn').quad(q[1],q[0],q[3],q[2])}
+ // Дотор шат: цонхны тавцанд түшсэн
+ const lad=(zb,yb,zt,yt,n)=>{for(const s of[-1,1])B.bar([x+s*.24,yb,zb],[x+s*.24,yt,zt],.05,.05,ST);for(let i=1;i<=n;i++){const t=i/(n+.7);B.bar([x-.24,yb+(yt-yb)*t,zb+(zt-zb)*t],[x+.24,yb+(yt-yb)*t,zb+(zt-zb)*t],.035,.035,SD)}};
+ lad(zi+.46,y,zi+.05,y+1.78,6);solid(x-.27,zi,x+.27,zi+.42,y,y+1.6);
+ {const zz=zo-.42;lad(zz,roofY(x,zz),zo-.05,y+1.6,4);solid(x-.27,zo-.36,x+.27,zo,y+.1,y+1.6)}
+ // Дээврийн ирмэгийн хашлага
+ const Q=bin('roof','paint'),RL=C('#8d979b'),p=[[134,574],[134,233],[323.5,233],[323.5,506]];for(let i=0;i<3;i++){const A=[X(p[i][0]),Z(p[i][1])],E=[X(p[i+1][0]),Z(p[i+1][1])],L=Math.hypot(E[0]-A[0],E[1]-A[1]),n=Math.round(L/2),yy=roofY(A[0],Z(400));for(const h of[.5,1])Q.bar([A[0],yy+h,A[1]],[E[0],yy+h,E[1]],.04,.04,RL);for(let k=0;k<=n;k++){const u=A[0]+(E[0]-A[0])*k/n,v=A[1]+(E[1]-A[1])*k/n;Q.box(u-.025,yy-.08,v-.025,u+.025,yy+1.02,v+.025,RL)}seg(A[0],A[1],E[0],E[1],.05,y+.1,y+2.4)}}
 /* Өрөөний шал */
 rooms.forEach((rs,f)=>rs.forEach(r=>{r.f=f;const m=fType[r.type];if(!m)return;const e=2,x0=X(r.x0-e),x1=X(r.x1+e),z0=Z(r.y0-e),z1=Z(r.y1+e),y=f*H+.006;
  const uv=m=='gym'?[0,0,1,0,1,1,0,1]:[x0,-z1,x1,-z1,x1,-z0,x0,-z0];
@@ -528,7 +544,7 @@ if(lite||cl)R.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.re
 const P={x:envInfo.gate[0]+.5,y:0,z:envInfo.gate[1]-1.5,yaw:-.12,pitch:.06};let mode='intro',orb={a:.42,e:.42,d:70,tx:2,ty:3,tz:8};
 const inPoly=(f,px,py)=>inP(f==2?poly3:poly,px,py);
 function ground(x,z,y){const px=PX(x),py=PY(z);let best=-1e9,block=false;const t=h=>{if(h<=y+.5){if(h>best)best=h}else if(h<y+1.72)block=true};t(0);
- for(const f of[1,2])if(inPoly(f,px,py)&&!voids[f].some(v=>inP(v,px,py)))t(f*H);
+ for(const f of[1,2])if(inPoly(f,px,py)&&!voids[f].some(v=>inP(v,px,py)))t(f*H);if(y>6.4&&onRoofP(px,py))t(roofY(x,z));
  for(const s of surf)if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1){const k=s.ax=='x'?(x-s.x0)/(s.x1-s.x0):(z-s.z0)/(s.z1-s.z0);t(s.h0+(s.h1-s.h0)*k)}return{h:best,block}}
 const RAD=.27;function push(x,z,y){for(let it=0;it<3;it++){const l=grid.get(Math.floor(x/cell)+','+Math.floor(z/cell));if(!l)break;let hit=false;for(const c of l){if(y+.5>=c.y1||y+1.6<=c.y0)continue;let qx,qz;if(c.seg){const dx=c.x1-c.x0,dz=c.z1-c.z0,q=dx*dx+dz*dz,t=q?Math.max(0,Math.min(1,((x-c.x0)*dx+(z-c.z0)*dz)/q)):0;qx=c.x0+dx*t;qz=c.z0+dz*t}else{qx=Math.max(c.x0,Math.min(c.x1,x));qz=Math.max(c.z0,Math.min(c.z1,z))}
   const r=RAD+(c.r||0);let ex=x-qx,ez=z-qz,d=Math.hypot(ex,ez);if(d>=r)continue;hit=true;if(d<1e-5){const o=[[x-c.x0,-1,0],[c.x1-x,1,0],[z-c.z0,0,-1],[c.z1-z,0,1]].sort((a,b)=>a[0]-b[0])[0];x+=o[1]*(o[0]+r);z+=o[2]*(o[0]+r)}else{x=qx+ex/d*r;z=qz+ez/d*r}}if(!hit)break}return[x,z]}
@@ -597,7 +613,7 @@ api.music=MU.info;led.bars=MU.bars;
 let isWin=false;api.winter=()=>isWin;const swap=w=>{sun.position.set(...(w?[27,33,68]:[-32,42,66]));sky.material.uniforms.sd.value.copy(sun.position).normalize();for(const [k,v] of[['env|leaf',!w],['env|grass',!w],['env|twig',w]])if(meshes[k])meshes[k].visible=v;R.shadowMap.needsUpdate=true};
 api.season=(w,soft)=>{isWin=w;life.season(w,soft);if(soft){sGo=w?1:0;sMid=false;return}sGo=null;WX.snow.value=w?1:0;WX.wet.value=0;WX.rain.value=0;swap(w);life.season(w);UI.season?.(w)};// 30 минутын эргэлт: 20 минут өдөр, 10 минут шөнө, 2 минутын турш аажмаар шилжинэ. Тог зөвхөн 1 давхрын товчоор асч унтарна
 api.setClock=t=>{cOff=t-Date.now();nk0=true};const PH=()=>{const m=NOW()/3e5,k=((Math.floor(m)%6)+6)%6+m%1;return{night:k>=4,u:(k>=4?k-4:k)*300}};let pwS={v:1,t:0},nk=0,nk0=true,pk=1,lastOn=true,force=null,sGo=null,sMid=false,wetGo=null;const DUSK=120,cl1=(v,m)=>Math.max(-m,Math.min(m,v));
-api.locked=LKD;api.lockRoom=[X(737),Z(398.5),X(805),Z(472)];api.power=()=>!!pwS.v;api.isNight=()=>(force??PH()).night;api.light=(v,t)=>{pwS={v:v?1:0,t:t??NOW()}};api.force=(n,on)=>{force=n==null?null:{night:n,u:1e9};if(on!=null)pwS={v:on?1:0,t:1};nk=n?1:0;pk=on?1:0};
+api.locked=LKD;api.roofW={px:RW,th:TH};api.roofY=roofY;api.onRoof=()=>P.y>6.9&&onRoofP(PX(P.x),PY(P.z));api.lockRoom=[X(737),Z(398.5),X(805),Z(472)];api.power=()=>!!pwS.v;api.isNight=()=>(force??PH()).night;api.light=(v,t)=>{pwS={v:v?1:0,t:t??NOW()}};api.force=(n,on)=>{force=n==null?null:{night:n,u:1e9};if(on!=null)pwS={v:on?1:0,t:1};nk=n?1:0;pk=on?1:0};
 const dirV=new T.Vector3();api.dark=()=>nk;api.nightTick=dt=>{const h=force??PH(),on=api.power(),q=Math.min(1,h.u/DUSK),e=q*q*(3-2*q),to=h.night?e:1-e;if(nk0){nk=to;nk0=false}else nk+=cl1(to-nk,dt/20);if(on!=lastOn){lastOn=on;life.night?.clunk(on)}pk+=cl1((on?1:0)-pk,dt/.9);life.calm(q<1||sGo!=null);
  if(sGo!=null){const v=WX.snow.value+=cl1(sGo-WX.snow.value,dt/40);if(!sMid&&Math.abs(v-sGo)<=.5){sMid=true;swap(isWin)}if(v==sGo)sGo=null}else if(wetGo!=null){life.wet(wetGo);wetGo=null}
  const inn=mode=='walk'&&!!api.room(),dk=nk*(inn?1-pk:1);const u=NT.uNt.value;u.x=nk;u.y=pk;u.z+=((mode=='walk'?Math.max(0,dk*1.25-.25):0)-u.z)*Math.min(1,dt*3);u.w=1;cam.getWorldDirection(dirV);NT.uNd.value.lerp(dirV,Math.min(1,dt*14)).normalize();

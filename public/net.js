@@ -23,7 +23,7 @@ function robot(n,name){const k=n%COL.length,o=new T.Group(),b=new T.Group(),h=ne
  const A=[-1,1].map(i=>{const a=add(b,G.arm,SHELL,i*.245,.77,0);a.rotation.z=i*.3;return a});
  const l=tag(name||'Зочин '+n,COL[k]);l.position.y=1.62;b.add(l);const hi=new T.Sprite(HI[1]);hi.scale.set(.8,.32,1);hi.visible=false;b.add(hi);const sh=add(o,G.shade,SHADE,0,.025,0,-Math.PI/2);o.add(b);o.scale.setScalar(1.12);scene.add(o);
  return{o,b,h,A,l,sh,n,hi,k}}
-const place=p=>{const f=Math.max(0,Math.min(2,Math.floor((p.t[1]+.6)/3.6))),x=app.PX(p.t[0]),y=app.PY(p.t[2]),r=app.rooms[f].find(r=>x>=r.x0-1&&x<=r.x1+1&&y>=r.y0-1&&y<=r.y1+1);if(r)return(r.id&&/^\d/.test(r.id)?r.id+' ':'')+r.name+', '+(f+1)+'-р давхар';return p.t[1]<1&&(y>700||x<125||x>890||y<130)?'сургуулийн хашаа':(f+1)+'-р давхар'};
+const place=p=>{const f=Math.max(0,Math.min(2,Math.floor((p.t[1]+.6)/3.6))),x=app.PX(p.t[0]),y=app.PY(p.t[2]),r=app.rooms[f].find(r=>x>=r.x0-1&&x<=r.x1+1&&y>=r.y0-1&&y<=r.y1+1);if(r)return(r.id&&/^\d/.test(r.id)?r.id+' ':'')+r.name+', '+(f+1)+'-р давхар';if(p.t[1]>6.9&&x>124&&x<333&&y>223&&y<576)return'спорт заалны дээвэр';return p.t[1]<1&&(y>700||x<125||x>890||y<130)?'сургуулийн хашаа':(f+1)+'-р давхар'};
 const names=new Map(),retag=p=>{const l=tag(names.get(p.id)||'Зочин '+p.r.n,COL[p.r.k]);l.position.copy(p.r.l.position);p.r.b.remove(p.r.l);p.r.l.material.map.dispose();p.r.l.material.dispose();p.r.b.add(p.r.l=l)};
 const drop=id=>{const p=peers.get(id);if(!p)return;scene.remove(p.r.o);p.end?.();p.r.l.material.map.dispose();p.r.l.material.dispose();peers.delete(id);count()};
 /* ---------- Өгөгдөл: "x,y,z,yaw,pitch,үйлдэл,дугаар" ---------- */
