@@ -129,41 +129,6 @@ M.nyb=mat('flat',{map:tex(cv(1024,1024,g=>{const W=616,Hh=916,F=(w,s,f=FONT)=>g.
  // Түлхүүрийн самбар
  {const x=636,y=0,w=388,h=500;g.fillStyle='#1f8f4a';g.fillRect(x,y,w,h);F(700,19);g.fillStyle='#d9f0df';['1-р давхар','2-р давхар','3-р давхар'].forEach((c,i)=>g.fillText(c,x+80+i*118,24));const R0=[['101','102','103','104','105','106'],['107','110','112','201','202','203'],['205','206','207','208','209','210'],['301','302','303','304','305','306'],['307','308','309','310','311','']];R0.forEach((r,j)=>r.forEach((c,i)=>{const X0=x+20+i*60,Y0=58+j*88;g.fillStyle='#f4f6f2';g.fillRect(X0,Y0,44,20);g.fillStyle='#22303a';F(700,15);g.fillText(c,X0+22,Y0+11);g.fillStyle='#d5dadd';g.fillRect(X0+19,Y0+24,6,8)}))}
 }))});
-const ART=((g,w,h)=>{const P=(pts,c)=>{g.beginPath();pts.forEach((p,i)=>p.length==2?(i?g.lineTo(...p):g.moveTo(...p)):p.length==4?g.quadraticCurveTo(...p):g.bezierCurveTo(...p));g.closePath();if(c){g.fillStyle=c;g.fill()}},INK='#101426',st=(lw=4,c=INK)=>{g.lineWidth=lw;g.strokeStyle=c;g.lineJoin=g.lineCap='round';g.stroke()},lg=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q};
- let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
- g.fillStyle=lg(0,0,0,h,'#141a4a','#43308c','#c24a86','#ff9a5c');g.fillRect(0,0,w,h);
- // Сар, цацраг, од
- g.save();g.translate(830,330);for(let i=0;i<46;i++){const a=i/46*6.283,b=a+.03+rn()*.05;g.fillStyle='rgba(255,236,190,.13)';g.beginPath();g.moveTo(Math.cos(a)*230,Math.sin(a)*230);g.lineTo(Math.cos(a)*1100,Math.sin(a)*1100);g.lineTo(Math.cos(b)*1100,Math.sin(b)*1100);g.fill()}
- g.fillStyle='#ffe9b8';g.beginPath();g.arc(0,0,222,0,7);g.fill();g.fillStyle='#ffd98a';for(const [x,y,r] of[[-70,-60,44],[60,40,58],[-40,90,26],[95,-85,24]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.restore();
- for(let i=0;i<70;i++){g.fillStyle=`rgba(255,255,255,${.3+rn()*.6})`;const r=1+rn()*2.4;g.fillRect(rn()*w,rn()*330,r,r)}
- // Уулс, тал нутаг
- P([[0,620],[150,520],[260,590],[420,470],[560,600],[700,520],[860,610],[1010,500],[1200,600],[1200,800],[0,800]],'#4a2a72');P([[0,690],[220,620],[470,690],[760,630],[1010,690],[1200,640],[1200,800],[0,800]],'#241a4c');
- for(const [x,s] of[[960,1],[1075,.7]]){const y=672;P([[x-46*s,y],[x-46*s,y-26*s],[x-30*s,y-44*s,x,y-52*s],[x+30*s,y-44*s,x+46*s,y-26*s],[x+46*s,y]],'#f3ead8');g.fillStyle='#ff9a4a';g.fillRect(x-9*s,y-26*s,18*s,26*s)}
- // Гэрэлтсэн кодын сум: нум
- g.save();g.shadowColor='#4df3ff';g.shadowBlur=30;g.beginPath();g.moveTo(735,70);g.bezierCurveTo(960,190,960,560,735,690);st(13,'#7ff6ff');g.beginPath();g.moveTo(735,70);g.lineTo(560,392);g.lineTo(735,690);st(3,'#d9fdff');g.beginPath();g.moveTo(540,392);g.lineTo(1040,372);st(8,'#eaffff');P([[1100,369],[1030,340],[1046,372],[1034,402]],'#eaffff');g.fillStyle='#c8fbff';g.font='700 34px monospace';g.textAlign='left';[['{ }',950,290],['for( ; ; )',1000,520],['01',1110,330],['</>',1080,438],['if',690,300]].forEach(([t,x,y])=>{const m=Math.hypot(x+25-830,y-10-330)<225;g.shadowBlur=m?0:24;g.fillStyle=m?'#27408f':'#c8fbff';g.fillText(t,x,y)});g.restore();
- // Ар талын гэзэг, ороолт
- P([[230,250],[120,330,60,470,110,640],[150,560,190,560],[170,660,250,720],[300,600,330,420]],'#171c3a');st(5);
- P([[270,560],[150,560,40,470,-20,500],[-20,590],[90,560,150,650,280,650]],'#19b3b0');st(5);P([[280,600],[170,640,90,620,10,700],[60,745],[140,690,220,700,300,650]],'#0f8f93');st(5);
- // Бие: дээл
- P([[190,800],[210,690,290,620],[380,590],[470,615],[590,660,620,800]],'#2456b8');st(6);P([[470,615],[590,660,620,800],[520,800],[520,700,440,620]],'#183d8c');P([[352,604],[400,690],[470,620],[452,596],[400,640],[372,590]],'#f2c14a');st(4);P([[400,690],[470,620],[486,640],[430,730],[430,800],[404,800]],'#f2c14a');st(4);
- // Сум татсан гар
- P([[500,650],[600,600,650,520],[628,440],[590,392],[560,404],[566,470],[520,560,450,620]],'#2456b8');st(6);P([[556,440],[545,400],[556,374],[590,366],[612,384],[606,430]],'#f4c9a6');st(5);P([[548,452],[618,432],[626,462],[556,484]],'#f2c14a');st(4);
- // Хүзүү, нүүр
- P([[352,520],[350,610],[400,640],[450,600],[446,520]],'#e3ab86');st(4);
- P([[262,330],[262,450,310,520],[352,560,398,572],[450,556,486,510],[530,440,526,330],[500,200,390,200],[280,210,262,330]],'#f8d3b2');st(6);
- P([[262,330],[262,450,310,520],[352,560,398,572],[330,500,300,420],[290,360,296,300]],'#e9b592');
- // Нүд
- for(const [x,s] of[[336,1],[458,.92]]){g.save();g.translate(x,408);g.scale(s,1);P([[-44,-14],[-10,-46,40,-18],[42,16],[8,40,-30,26]],'#fff');g.save();g.clip();g.fillStyle=lg(0,-34,0,34,'#0c3f66','#1fb7c4','#8ff7ea');g.beginPath();g.ellipse(4,-2,23,33,0,0,7);g.fill();g.fillStyle='#06182b';g.beginPath();g.ellipse(4,-4,10,17,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(-5,-16,8,10,0,0,7);g.fill();g.beginPath();g.arc(13,14,4.5,0,7);g.fill();g.restore();g.beginPath();g.moveTo(-50,-10);g.quadraticCurveTo(-8,-54,46,-18);st(10);g.beginPath();g.moveTo(-26,28);g.quadraticCurveTo(6,40,32,22);st(3.5);g.beginPath();g.moveTo(-46,-52);g.quadraticCurveTo(0,-82,42,-56);st(7,'#171c3a');g.restore()}
- g.beginPath();g.moveTo(408,440);g.lineTo(400,470);g.lineTo(410,474);st(4,'#b87455');g.beginPath();g.moveTo(376,512);g.quadraticCurveTo(404,526,436,506);st(5,'#8a3c3c');for(const x of[308,478]){g.fillStyle='rgba(240,110,100,.35)';g.beginPath();g.ellipse(x,466,24,11,0,0,7);g.fill()}
- // Үс
- const HR=lg(260,120,520,420,'#2b3566','#171c3a');P([[250,430],[205,300,250,200],[310,95,420,110],[530,120,552,250],[570,350,536,450],[520,380,516,330],[500,360,488,372],[492,320,470,280],[462,340,436,366],[438,310,420,276],[392,350,350,374],[362,320,352,290],[320,360,286,380],[280,410,250,430]],HR);st(6);
- g.beginPath();g.moveTo(290,215);g.quadraticCurveTo(380,150,500,200);st(13,'#6f86d6');g.beginPath();g.moveTo(300,246);g.quadraticCurveTo(360,205,420,208);st(6,'#6f86d6');
- // Чихэвч, гэзэгний зүүлт
- P([[228,330],[222,300,250,292],[284,296,288,340],[290,400,262,412],[232,408,228,330]],'#f4f7fb');st(5);P([[244,350],[244,322,260,320],[274,324,274,352],[272,384,260,386],[246,382,244,350]],'#19b3b0');st(3);
- g.beginPath();g.moveTo(254,296);g.bezierCurveTo(260,60,520,50,548,280);st(20,INK);g.beginPath();g.moveTo(254,296);g.bezierCurveTo(260,60,520,50,548,280);st(12,'#f4f7fb');
- // Бичиг
- g.textAlign='right';g.textBaseline='alphabetic';g.font='800 76px "Golos Text",sans-serif';g.lineJoin='round';g.lineWidth=16;g.strokeStyle='#141a4a';g.strokeText('КОДЫН ХАРВААЧ',1168,752);g.fillStyle=lg(0,690,0,760,'#fff3c4','#ffc13a');g.fillText('КОДЫН ХАРВААЧ',1168,752);
- g.lineWidth=16;g.strokeStyle='#f7f2e6';g.strokeRect(8,8,w-16,h-16)});M.art=mat('flat',{map:tex(cv(1200,800,ART))});
 M.gblk=mat('flat',{map:tex(cv(512,256,(g,w,h)=>{g.fillStyle='#c9d0d2';g.fillRect(0,0,w,h);const a=14,b=7;for(let i=0;i<a;i++)for(let j=0;j<b;j++){const x=i*w/a+2,y=j*h/b+2,s=w/a-4,q=g.createLinearGradient(x,y,x+s,y+s);q.addColorStop(0,'#5a6a76');q.addColorStop(.5,'#39454f');q.addColorStop(1,'#66788a');g.fillStyle=q;g.fillRect(x,y,s,h/b-4);g.fillStyle='rgba(210,228,238,.22)';g.fillRect(x+4,y+4,s*.35,h/b*.3)}}))});
 M.gart=mat('flat',{transparent:true,alphaTest:.35,map:tex(cv(2048,512,(g,w,h)=>{// Далбаа
  g.fillStyle='#c4202f';g.fillRect(0,0,204,102);g.fillStyle='#0f5fae';g.fillRect(68,0,68,102);g.fillStyle='#f6cf3a';const X0=34;g.beginPath();g.moveTo(X0,8);g.quadraticCurveTo(X0+10,18,X0,27);g.quadraticCurveTo(X0-10,18,X0,8);g.fill();g.beginPath();g.arc(X0,33,5,0,7);g.fill();g.beginPath();g.arc(X0,37,10,.1,3.04);g.arc(X0,33,9,2.9,.24,true);g.fill();for(const k of[-1,1])g.fillRect(X0+k*17-3,50,6,44);g.beginPath();g.moveTo(X0-12,50);g.lineTo(X0+12,50);g.lineTo(X0,57);g.fill();g.beginPath();g.moveTo(X0-12,88);g.lineTo(X0+12,88);g.lineTo(X0,95);g.fill();g.fillRect(X0-12,59,24,3);g.fillRect(X0-12,83,24,3);g.beginPath();g.arc(X0,72.5,9,0,7);g.fill();g.fillStyle='#c4202f';g.beginPath();g.arc(X0,68,4.5,1.57,4.71);g.arc(X0,77,4.5,4.71,1.57);g.fill();
@@ -480,8 +445,6 @@ for(const f of[0,1,2]){const y=f*H,cx=[693.5,693,693.5][f],wy=[560,559,559.5][f]
  {const x=X(800),z=Z(566),h=.23;bin(2,'paint').box(x-h,2*H,z-h,x+h,2*H+CL,z+h,TE3);bin(2,'paint').box(x-h-.02,2*H,z-h-.02,x+h+.02,2*H+.12,z+h+.02,OR);solid(x-h,z-h,x+h,z+h,2*H,3*H)}
  for(const [px,py] of[[812,512],[870,512],[772,618]])plant(2,X(px),Z(py),1.1)}
 
-/* 309: ханын зураг */
-{const L=at(2,'W',331.5,543.5),c=C('#2a2430');quad(bin(2,'art'),L,0,.035,2.5,1.36,3.027,UV([0,0,1,1]));for(const s of[-1,1])L.b(s*1.27,.02,.04,.05,1.32,3.067,c);L.b(0,.02,2.5,.05,1.32,1.36,c);L.b(0,.02,2.5,.05,3.027,3.067,c)}
 /* ================= 210.д БАГШ ХӨГЖЛИЙН ӨРӨӨ: голд нь зуйван том ширээ ================= */
 {const f=1,y=H,B=bin(1,'furn'),cx=X(260),cz=Z(661),a=1.75,b=.8,n=36,WD=C('#b9824c'),WE=C('#8f5f33'),DK=C('#2b2f33'),BL=C('#2f7d8f'),WH=C('#f1efe9');
  const P=(t,k,h)=>[cx+Math.cos(t)*a*k,y+h,cz+Math.sin(t)*b*k];
